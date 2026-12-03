@@ -118,4 +118,28 @@ final class UploadController extends Controller
         readfile($fullPath);
         exit;
     }
+
+    /**
+     * DELETE /api/uploads/{filename} -> Elimina una portada pujada si cap llibre (ni a la paperera) la fa servir.
+     */
+    public function destroy(string $filename): void
+    {
+        if (!preg_match('/^[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp|gif)$/i', $filename)) {
+            $this->json(['error' => 'Nom de fitxer no vàlid.'], 400);
+        }
+
+        $coverUrl = '/uploads/' . $filename;
+        $pdo = Database::getConnection();
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM books WHERE cover_url = :cover_url');
+        $stmt->execute([':cover_url' => $coverUrl]);
+
+        if ((int) $stmt->fetchColumn() > 0) {
+            $this->json(['deleted' => false, 'reason' => 'in_use']);
+        }
+
+        $fullPath = Database::getUploadsDir() . DIRECTORY_SEPARATOR . $filename;
+        $deleted = is_file($fullPath) && @unlink($fullPath);
+
+        $this->json(['deleted' => $deleted]);
+    }
 }

@@ -71,7 +71,8 @@ final class ApiBookController extends Controller
         } catch (InvalidArgumentException $e) {
             $this->json(['error' => $e->getMessage()], 422);
         } catch (Throwable $e) {
-            $this->json(['error' => 'Error intern en guardar el llibre: ' . $e->getMessage()], 500);
+            error_log('[NeusiiReads] Error en guardar llibre: ' . $e->getMessage());
+            $this->json(['error' => 'S’ha produït un error intern en guardar el llibre.'], 500);
         }
     }
 
@@ -148,7 +149,8 @@ final class ApiBookController extends Controller
         } catch (InvalidArgumentException $e) {
             $this->json(['error' => $e->getMessage()], 422);
         } catch (Throwable $e) {
-            $this->json(['error' => 'Error intern en actualitzar el llibre: ' . $e->getMessage()], 500);
+            error_log('[NeusiiReads] Error en actualitzar llibre: ' . $e->getMessage());
+            $this->json(['error' => 'S’ha produït un error intern en actualitzar el llibre.'], 500);
         }
     }
 

@@ -58,6 +58,11 @@ final class BackupController extends Controller
     {
         try {
             $zipPath = $this->backupService->createFullZipExport();
+            register_shutdown_function(static function () use ($zipPath): void {
+                if (is_file($zipPath)) {
+                    @unlink($zipPath);
+                }
+            });
             $downloadName = 'NeusiiReads_copia_' . date('Y-m-d_Hi') . '.zip';
 
             header('Content-Type: application/zip');
@@ -69,8 +74,9 @@ final class BackupController extends Controller
             @unlink($zipPath);
             exit;
         } catch (Throwable $e) {
+            error_log('[NeusiiReads] Error generant ZIP: ' . $e->getMessage());
             http_response_code(500);
-            echo 'No s’ha pogut generar la còpia de seguretat: ' . e($e->getMessage());
+            echo 'No s’ha pogut generar la còpia de seguretat.';
             exit;
         }
     }
@@ -122,12 +128,25 @@ final class BackupController extends Controller
     public function restoreUpload(): void
     {
         if (!isset($_FILES['backup']) || !is_array($_FILES['backup'])) {
+            $contentLength = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0);
+            if ($contentLength > 0) {
+                $this->json(['error' => 'El fitxer supera la mida màxima permesa pel servidor (70 MB).'], 413);
+            }
             $this->json(['error' => 'No s’ha seleccionat cap fitxer de còpia de seguretat.'], 400);
         }
 
         $file = $_FILES['backup'];
         if ($file['error'] !== UPLOAD_ERR_OK) {
-            $this->json(['error' => 'Error en pujar el fitxer de còpia de seguretat.'], 400);
+            $errorMessages = [
+                UPLOAD_ERR_INI_SIZE   => 'El fitxer supera la mida màxima permesa pel servidor (64 MB).',
+                UPLOAD_ERR_FORM_SIZE  => 'El fitxer supera la mida màxima permesa.',
+                UPLOAD_ERR_PARTIAL    => 'La pujada del fitxer s’ha interromput.',
+                UPLOAD_ERR_NO_FILE    => 'No has seleccionat cap fitxer.',
+                UPLOAD_ERR_NO_TMP_DIR => 'Falta la carpeta temporal del servidor.',
+                UPLOAD_ERR_CANT_WRITE => 'No s’ha pogut escriure el fitxer al disc.',
+            ];
+            $msg = $errorMessages[$file['error']] ?? 'Error en pujar el fitxer de còpia de seguretat.';
+            $this->json(['error' => $msg], 400);
         }
 
         try {

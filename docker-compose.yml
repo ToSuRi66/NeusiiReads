@@ -3,7 +3,8 @@ services:
     build: .
     container_name: neusiireads
     ports:
-      - "2626:80"
+      # Només escolta en local (evita exposar el diari a xarxes Wi-Fi públiques)
+      - "127.0.0.1:2626:80"
     restart: unless-stopped
     volumes:
       # Volum persistent local (fora de public/): guarda books.db i les portades a data/uploads/

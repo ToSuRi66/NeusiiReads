@@ -39,6 +39,39 @@ document.addEventListener('DOMContentLoaded', () => {
     const addInitialQuoteBtn = document.getElementById('add-initial-quote-btn');
     const submitBtn = document.getElementById('submit-book-btn');
 
+    const sessionUploadedCovers = new Set();
+    let isSubmittingSuccess = false;
+
+    function deleteOrphanUpload(coverUrl, keepalive = false) {
+        if (!coverUrl || !coverUrl.startsWith('/uploads/')) return;
+        const filename = coverUrl.slice('/uploads/'.length);
+        if (!filename) return;
+
+        fetch(`/api/uploads/${encodeURIComponent(filename)}`, {
+            method: 'DELETE',
+            keepalive,
+            headers: {
+                Accept: 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+        }).catch(() => {});
+    }
+
+    function cleanupUnusedSessionUploads(keepUrl = '', keepalive = false) {
+        sessionUploadedCovers.forEach((url) => {
+            if (url !== keepUrl) {
+                deleteOrphanUpload(url, keepalive);
+                sessionUploadedCovers.delete(url);
+            }
+        });
+    }
+
+    window.addEventListener('pagehide', () => {
+        if (!isSubmittingSuccess) {
+            cleanupUnusedSessionUploads('', true);
+        }
+    });
+
     function updateCoverPreview(url) {
         const clean = String(url || '').trim();
         if (clean !== '') {
@@ -64,9 +97,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     coverClearBtn?.addEventListener('click', () => {
+        const previousUrl = coverUrlInput.value.trim();
         coverUrlInput.value = '';
         if (coverFileInput) coverFileInput.value = '';
         updateCoverPreview('');
+        if (sessionUploadedCovers.has(previousUrl)) {
+            deleteOrphanUpload(previousUrl);
+            sessionUploadedCovers.delete(previousUrl);
+        }
     });
 
     coverFileInput?.addEventListener('change', async () => {
@@ -84,6 +122,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 method: 'POST',
                 body: formData,
             });
+            cleanupUnusedSessionUploads(res.url);
+            sessionUploadedCovers.add(res.url);
             coverUrlInput.value = res.url;
             updateCoverPreview(res.url);
             showToast('Portada pujada correctament.');
@@ -205,7 +245,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     : (isbn ? `https://covers.openlibrary.org/b/isbn/${encodeURIComponent(isbn)}-M.jpg?default=false` : '');
                 const coverLarge = doc.cover_i
                     ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`
-                    : (isbn ? `https://covers.openlibrary.org/b/isbn/${encodeURIComponent(isbn)}-L.jpg` : '');
+                    : (isbn ? `https://covers.openlibrary.org/b/isbn/${encodeURIComponent(isbn)}-L.jpg?default=false` : '');
 
                 const card = document.createElement('button');
                 card.type = 'button';
@@ -308,6 +348,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 body: JSON.stringify(payload),
             });
 
+            isSubmittingSuccess = true;
+            cleanupUnusedSessionUploads(payload.cover_url, true);
             const savedId = res.book?.id || bookId;
             window.location.href = `/llibres/${encodeURIComponent(savedId)}`;
         } catch (err) {

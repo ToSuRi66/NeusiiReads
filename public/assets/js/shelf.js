@@ -42,6 +42,14 @@ document.addEventListener('DOMContentLoaded', () => {
             pill.classList.toggle('text-ink-700', !isSelected);
             pill.classList.toggle('border-paper-300', !isSelected);
             pill.classList.toggle('hover:bg-paper-200', !isSelected);
+
+            const countEl = pill.querySelector('[data-pill-count]');
+            if (countEl) {
+                countEl.classList.toggle('bg-paper-50/20', isSelected);
+                countEl.classList.toggle('text-paper-50', isSelected);
+                countEl.classList.toggle('bg-paper-200', !isSelected);
+                countEl.classList.toggle('text-ink-500', !isSelected);
+            }
         });
     }
 
@@ -108,7 +116,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 const dB = b.dataset.endDate || '0000-00-00';
                 return dB.localeCompare(dA);
             }
-            return (b.dataset.updatedAt || '').localeCompare(a.dataset.updatedAt || '');
+            const dateCmp = (b.dataset.updatedAt || '').localeCompare(a.dataset.updatedAt || '');
+            if (dateCmp !== 0) return dateCmp;
+            return Number(b.dataset.id || 0) - Number(a.dataset.id || 0);
         });
 
         visibleCards.forEach((card) => grid.appendChild(card));

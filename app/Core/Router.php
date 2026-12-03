@@ -100,17 +100,31 @@ final class Router
         $path = parse_url($uri, PHP_URL_PATH) ?: '/';
         $normalizedPath = '/' . trim($path, '/');
 
+        // Protecció CSRF per a peticions d'escriptura (bloqueja peticions cross-site cap a localhost)
+        if (in_array($httpMethod, ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
+            $csrfError = $this->validateSameOriginAndAjax($normalizedPath);
+            if ($csrfError !== null) {
+                http_response_code(403);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['error' => $csrfError], JSON_UNESCAPED_UNICODE);
+                return;
+            }
+        }
+
         foreach ($this->routes as $route) {
             if ($route['method'] !== $httpMethod) {
                 continue;
             }
 
             if (preg_match($route['regex'], $normalizedPath, $matches)) {
-                // Extraiem només els paràmetres amb nom (ex: 'id', 'filename')
-                $params = array_filter(
-                    $matches,
-                    static fn(int|string $key): bool => is_string($key),
-                    ARRAY_FILTER_USE_KEY
+                // Extraiem només els paràmetres amb nom (ex: 'id', 'filename') i els descodifiquem
+                $params = array_map(
+                    static fn(string $value): string => rawurldecode($value),
+                    array_filter(
+                        $matches,
+                        static fn(int|string $key): bool => is_string($key),
+                        ARRAY_FILTER_USE_KEY
+                    )
                 );
 
                 [$controllerClass, $action] = $route['handler'];
@@ -134,5 +148,33 @@ final class Router
             'pageTitle' => 'Pàgina no trobada',
             'activeNav' => '',
         ]);
+    }
+
+    /**
+     * Comprova que les peticions d'escriptura provinguin del mateix origen i d'una crida AJAX pròpia.
+     */
+    private function validateSameOriginAndAjax(string $normalizedPath): ?string
+    {
+        $host = strtolower(trim((string) ($_SERVER['HTTP_HOST'] ?? '')));
+        $origin = trim((string) ($_SERVER['HTTP_ORIGIN'] ?? ''));
+
+        if ($origin !== '' && $host !== '') {
+            $originHost = strtolower((string) parse_url($origin, PHP_URL_HOST));
+            $originPort = parse_url($origin, PHP_URL_PORT);
+            $originAuthority = $originPort !== null ? ($originHost . ':' . $originPort) : $originHost;
+
+            if ($originAuthority !== $host) {
+                return 'Petició bloquejada per seguretat (origen no autoritzat).';
+            }
+        }
+
+        if (str_starts_with($normalizedPath, '/api/')) {
+            $requestedWith = strtolower(trim((string) ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')));
+            if ($requestedWith !== 'xmlhttprequest') {
+                return 'Petició bloquejada per seguretat (falta la capçalera X-Requested-With).';
+            }
+        }
+
+        return null;
     }
 }

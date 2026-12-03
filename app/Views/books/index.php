@@ -80,7 +80,7 @@ declare(strict_types=1);
                 data-status-filter="ALL"
                 class="status-pill active inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-colors bg-forest-600 text-paper-50 border-forest-600">
             <span>Tots</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[11px] bg-paper-50/20"><?= (int) $stats['total_books'] ?></span>
+            <span data-pill-count class="px-1.5 py-0.5 rounded-full text-[11px] bg-paper-50/20 text-paper-50"><?= (int) $stats['total_books'] ?></span>
         </button>
 
         <?php foreach (BOOK_STATUSES as $statusKey => $meta): ?>
@@ -89,7 +89,7 @@ declare(strict_types=1);
                     class="status-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-colors bg-paper-100 text-ink-700 border-paper-300 hover:bg-paper-200">
                 <span class="w-1.5 h-1.5 rounded-full <?= e($meta['dot_class']) ?>"></span>
                 <span><?= e($meta['label']) ?></span>
-                <span class="text-[11px] text-ink-400">(<?= (int) ($stats['counts_by_status'][$statusKey] ?? 0) ?>)</span>
+                <span data-pill-count class="px-1.5 py-0.5 rounded-full text-[11px] bg-paper-200 text-ink-500"><?= (int) ($stats['counts_by_status'][$statusKey] ?? 0) ?></span>
             </button>
         <?php endforeach; ?>
     </div>

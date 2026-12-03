@@ -29,56 +29,8 @@ $pageScripts = $pageScripts ?? [];
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
 
-    <!-- Tailwind CSS via CDN amb paleta personalitzada de paper càlid, verd bosc i terra -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        paper: {
-                            50:  '#FFFDF9',
-                            100: '#FAF7F2',
-                            200: '#F3EDE3',
-                            300: '#E8E0D4',
-                            400: '#D5C8B6',
-                        },
-                        ink: {
-                            900: '#2B2520',
-                            700: '#4A4038',
-                            500: '#6B5E53',
-                            400: '#8C7D70',
-                        },
-                        forest: {
-                            50:  '#EEF4F0',
-                            100: '#D7E6DC',
-                            200: '#B5D1BF',
-                            500: '#3D6A54',
-                            600: '#2F5241',
-                            700: '#233F32',
-                        },
-                        terracotta: {
-                            50:  '#FBF1EC',
-                            100: '#F5DDD1',
-                            200: '#E8BEAA',
-                            500: '#B86B47',
-                            600: '#9E5636',
-                            700: '#7E4328',
-                        },
-                        amberstar: {
-                            400: '#D99B38',
-                            500: '#C48625',
-                        }
-                    },
-                    fontFamily: {
-                        serif: ['Newsreader', 'Georgia', 'Cambria', 'Times New Roman', 'serif'],
-                        sans:  ['DM Sans', 'system-ui', '-apple-system', 'sans-serif'],
-                    }
-                }
-            }
-        };
-    </script>
-
+    <!-- Tailwind CSS compilat en local (funciona 100% offline i sense flash d'estils) -->
+    <link rel="stylesheet" href="/assets/css/tailwind.css">
     <link rel="stylesheet" href="/assets/css/styles.css">
 </head>
 <body class="bg-paper-100 text-ink-900 font-sans antialiased min-h-screen flex flex-col selection:bg-forest-100 selection:text-forest-700">

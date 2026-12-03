@@ -10,6 +10,11 @@
 
 declare(strict_types=1);
 
+$appTimezone = getenv('TZ');
+if ($appTimezone !== false && trim($appTimezone) !== '') {
+    @date_default_timezone_set(trim($appTimezone));
+}
+
 /**
  * Estats possibles d'un llibre al diari de lectura.
  */
@@ -202,6 +207,24 @@ function formatDateCatalan(?string $isoDate): string
     $year  = (int) date('Y', $timestamp);
 
     return sprintf('%d %s de %d', $day, $months[$month] ?? '', $year);
+}
+
+/**
+ * Converteix una marca temporal UTC de SQLite (`CURRENT_TIMESTAMP`) a la zona horària local de PHP.
+ */
+function formatUtcTimestampLocal(?string $utcTimestamp, string $format = 'd/m/Y H:i'): string
+{
+    if ($utcTimestamp === null || trim($utcTimestamp) === '') {
+        return '';
+    }
+
+    try {
+        $dt = new DateTimeImmutable(trim($utcTimestamp), new DateTimeZone('UTC'));
+        $localTz = new DateTimeZone(date_default_timezone_get());
+        return $dt->setTimezone($localTz)->format($format);
+    } catch (Throwable) {
+        return '';
+    }
 }
 
 /**

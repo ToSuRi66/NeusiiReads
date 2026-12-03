@@ -298,7 +298,7 @@ final class Book
 
                 $refDate = !empty($book['end_date'])
                     ? (string) $book['end_date']
-                    : (string) ($book['updated_at'] ?? '');
+                    : (string) ($book['created_at'] ?? '');
                 if ($refDate !== '' && (int) substr($refDate, 0, 4) === $currentYear) {
                     $readThisYear++;
                 }
@@ -370,6 +370,12 @@ final class Book
             }
         }
 
+        $startDate = sanitizeDate(isset($input['start_date']) ? (string) $input['start_date'] : null);
+        $endDate = sanitizeDate(isset($input['end_date']) ? (string) $input['end_date'] : null);
+        if ($startDate !== null && $endDate !== null && $endDate < $startDate) {
+            throw new InvalidArgumentException("La data de finalització no pot ser anterior a la data d'inici.");
+        }
+
         return [
             'title'          => mb_substr($title, 0, 255, 'UTF-8'),
             'author'         => mb_substr($author, 0, 255, 'UTF-8'),
@@ -380,8 +386,8 @@ final class Book
             'format'         => $format,
             'genres'         => normalizeGenres((string) ($input['genres'] ?? '')),
             'page_count'     => $pageCount,
-            'start_date'     => sanitizeDate(isset($input['start_date']) ? (string) $input['start_date'] : null),
-            'end_date'       => sanitizeDate(isset($input['end_date']) ? (string) $input['end_date'] : null),
+            'start_date'     => $startDate,
+            'end_date'       => $endDate,
             'rating'         => sanitizeRating($input['rating'] ?? null),
             'review'         => trim((string) ($input['review'] ?? '')),
             'notes'          => trim((string) ($input['notes'] ?? '')),

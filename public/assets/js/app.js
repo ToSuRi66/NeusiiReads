@@ -54,6 +54,7 @@ window.NeusiiApp = (() => {
         const config = {
             headers: {
                 Accept: 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
                 ...(options.body && !(options.body instanceof FormData)
                     ? { 'Content-Type': 'application/json' }
                     : {}),

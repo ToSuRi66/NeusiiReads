@@ -41,6 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const quickStatusSelect = document.getElementById('quick-status-select');
     const detailStatusBadge = document.getElementById('detail-status-badge');
+    let lastSavedStatus = quickStatusSelect?.value || 'PER_LLEGIR';
 
     quickStatusSelect?.addEventListener('change', async () => {
         const newStatus = quickStatusSelect.value;
@@ -50,6 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 body: JSON.stringify({ status: newStatus }),
             });
 
+            lastSavedStatus = newStatus;
             const meta = STATUS_STYLES[newStatus] || STATUS_STYLES.PER_LLEGIR;
             if (detailStatusBadge) {
                 detailStatusBadge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border ${meta.badge}`;
@@ -57,6 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             showToast(`Estat actualitzat a «${meta.label}».`);
         } catch (err) {
+            quickStatusSelect.value = lastSavedStatus;
             showToast(err.message, 'error');
         }
     });
@@ -65,8 +68,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const detailRatingLabel = document.getElementById('detail-rating-label');
 
     if (detailStarPickerEl) {
-        createStarPicker(detailStarPickerEl, {
-            initialValue: detailStarPickerEl.dataset.initialRating || null,
+        let lastSavedRating = detailStarPickerEl.dataset.initialRating !== ''
+            ? Number(detailStarPickerEl.dataset.initialRating)
+            : null;
+        if (Number.isNaN(lastSavedRating)) lastSavedRating = null;
+
+        const detailStarPicker = createStarPicker(detailStarPickerEl, {
+            initialValue: lastSavedRating,
             sizeClass: 'w-6 h-6',
             onChange: async (newRating) => {
                 try {
@@ -74,6 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         method: 'PATCH',
                         body: JSON.stringify({ rating: newRating }),
                     });
+                    lastSavedRating = newRating;
                     if (detailRatingLabel) {
                         detailRatingLabel.textContent = newRating !== null
                             ? `${formatRating(newRating)} / 5`
@@ -85,6 +94,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             : 'Puntuació esborrada.'
                     );
                 } catch (err) {
+                    detailStarPicker.setValue(lastSavedRating);
                     showToast(err.message, 'error');
                 }
             },
@@ -110,15 +120,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!toggleBtn || !displayEl || !inlineForm || !textarea) return;
 
+        let savedValue = textarea.value;
+
         function setEditing(isOpen) {
             displayEl.classList.toggle('hidden', isOpen);
             inlineForm.classList.toggle('hidden', !isOpen);
             toggleBtn.classList.toggle('hidden', isOpen);
-            if (isOpen) textarea.focus();
+            if (isOpen) {
+                textarea.value = savedValue;
+                textarea.focus();
+            }
         }
 
         toggleBtn.addEventListener('click', () => setEditing(true));
-        cancelBtn?.addEventListener('click', () => setEditing(false));
+        cancelBtn?.addEventListener('click', () => {
+            textarea.value = savedValue;
+            setEditing(false);
+        });
 
         inlineForm.addEventListener('submit', async (event) => {
             event.preventDefault();
@@ -130,6 +148,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     body: JSON.stringify({ [fieldName]: value }),
                 });
 
+                savedValue = value;
+                textarea.value = value;
                 if (value !== '') {
                     displayEl.innerHTML = `<div class="${textClass} whitespace-pre-line">${escapeHtml(value)}</div>`;
                 } else {
@@ -291,8 +311,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     confirmDeleteBtn?.addEventListener('click', async () => {
+        const originalText = confirmDeleteBtn.textContent;
         confirmDeleteBtn.disabled = true;
-        confirmDeleteBtn.textContent = 'Eliminant...';
+        confirmDeleteBtn.textContent = 'Movent a la paperera...';
 
         try {
             await apiRequest(`/api/books/${bookId}`, { method: 'DELETE' });
@@ -300,7 +321,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (err) {
             showToast(err.message, 'error');
             confirmDeleteBtn.disabled = false;
-            confirmDeleteBtn.textContent = 'Sí, eliminar';
+            confirmDeleteBtn.textContent = originalText;
         }
     });
 });

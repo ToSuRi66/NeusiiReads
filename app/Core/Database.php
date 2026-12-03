@@ -79,6 +79,8 @@ final class Database
         $pdo->exec('PRAGMA foreign_keys = ON;');
         // Mode WAL per a més estabilitat i rendiment contra talls inesperats
         $pdo->exec('PRAGMA journal_mode = WAL;');
+        // Espera fins a 5 segons si una altra petició està escrivint (evita errors "database is locked")
+        $pdo->exec('PRAGMA busy_timeout = 5000;');
 
         self::$instance = $pdo;
         return self::$instance;

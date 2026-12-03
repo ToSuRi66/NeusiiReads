@@ -35,8 +35,11 @@ final class ApiQuoteController extends Controller
     public function index(string $id): void
     {
         $bookId = $this->parseId($id);
-        $quotes = $this->quoteModel->findByBookId($bookId);
+        if ($this->bookModel->find($bookId) === null) {
+            $this->json(['error' => 'No s’ha trobat el llibre indicat.'], 404);
+        }
 
+        $quotes = $this->quoteModel->findByBookId($bookId);
         $this->json(['quotes' => $quotes]);
     }
 
@@ -65,7 +68,8 @@ final class ApiQuoteController extends Controller
         } catch (InvalidArgumentException $e) {
             $this->json(['error' => $e->getMessage()], 422);
         } catch (Throwable $e) {
-            $this->json(['error' => 'Error intern en guardar la cita: ' . $e->getMessage()], 500);
+            error_log('[NeusiiReads] Error en guardar cita: ' . $e->getMessage());
+            $this->json(['error' => 'S’ha produït un error intern en guardar la cita.'], 500);
         }
     }
 
@@ -75,11 +79,13 @@ final class ApiQuoteController extends Controller
     public function destroy(string $id): void
     {
         $quoteId = $this->parseId($id);
-        $deleted = $this->quoteModel->delete($quoteId);
-
-        if (!$deleted) {
+        $existing = $this->quoteModel->find($quoteId);
+        if ($existing === null) {
             $this->json(['error' => 'No s’ha trobat cap cita amb aquest identificador.'], 404);
         }
+
+        $this->quoteModel->delete($quoteId);
+        $this->bookModel->touch((int) $existing['book_id']);
 
         $this->json(['message' => 'Cita eliminada correctament.']);
     }

@@ -116,7 +116,7 @@ declare(strict_types=1);
                             <p class="text-xs text-ink-500">
                                 <?= e($trashed['author']) ?>
                                 <?php if (!empty($trashed['deleted_at'])): ?>
-                                    · Mogut a la paperera el <?= e(date('d/m/Y H:i', strtotime((string) $trashed['deleted_at']))) ?>
+                                    · Mogut a la paperera el <?= e(formatUtcTimestampLocal((string) $trashed['deleted_at'])) ?>
                                 <?php endif; ?>
                             </p>
                         </div>

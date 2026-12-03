@@ -28,9 +28,8 @@ spl_autoload_register(static function (string $class): void {
     }
 });
 
-// 2. Helpers i migracions automàtiques (idempotents + backup pre-migració)
+// 2. Helpers (les migracions s'executen a entrypoint.sh en arrencar; aquí només com a xarxa de seguretat si falta la BD)
 require_once BASE_PATH . '/config/helpers.php';
-require_once BASE_PATH . '/config/migrate.php';
 
 use App\Controllers\ApiBookController;
 use App\Controllers\ApiQuoteController;
@@ -40,7 +39,11 @@ use App\Controllers\UploadController;
 use App\Core\Database;
 use App\Core\Router;
 
-runMigrations(Database::getConnection());
+$requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+if (!str_starts_with($requestPath, '/uploads/') && !is_file(Database::getDatabasePath())) {
+    require_once BASE_PATH . '/config/migrate.php';
+    runMigrations(Database::getConnection());
+}
 
 // 3. Registre centralitzat de rutes MVC
 $router = new Router();
@@ -74,8 +77,9 @@ $router->get('/api/books/{id}/quotes', [ApiQuoteController::class, 'index']);
 $router->post('/api/books/{id}/quotes', [ApiQuoteController::class, 'store']);
 $router->delete('/api/quotes/{id}', [ApiQuoteController::class, 'destroy']);
 
-// --- API REST JSON (Pujada de portades) ---
+// --- API REST JSON (Pujada i neteja de portades) ---
 $router->post('/api/uploads', [UploadController::class, 'store']);
+$router->delete('/api/uploads/{filename}', [UploadController::class, 'destroy']);
 
 // --- API REST JSON (Còpies de seguretat i restauració) ---
 $router->post('/api/backups', [BackupController::class, 'createManual']);

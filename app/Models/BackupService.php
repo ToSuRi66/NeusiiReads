@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Core\Database;
+use finfo;
 use PDO;
 use RuntimeException;
 use ZipArchive;
@@ -26,6 +27,13 @@ use ZipArchive;
 final class BackupService
 {
     private const MAX_AUTO_BACKUPS = 15;
+    private const MAX_COVER_BYTES = 8 * 1024 * 1024; // 8 MB
+    private const ALLOWED_COVER_MIMES = [
+        'image/jpeg',
+        'image/png',
+        'image/webp',
+        'image/gif',
+    ];
 
     /**
      * Crea una còpia de seguretat consistent de SQLite dins `data/backups/` mitjançant `VACUUM INTO`.
@@ -44,7 +52,10 @@ final class BackupService
         $filename = $customFilename ?? ($safePrefix . '_' . date('Ymd_His') . '.db');
         $targetPath = $backupsDir . DIRECTORY_SEPARATOR . $filename;
 
-        if (is_file($targetPath)) {
+        if ($customFilename === null && is_file($targetPath)) {
+            $filename = $safePrefix . '_' . date('Ymd_His') . '_' . bin2hex(random_bytes(3)) . '.db';
+            $targetPath = $backupsDir . DIRECTORY_SEPARATOR . $filename;
+        } elseif (is_file($targetPath)) {
             @unlink($targetPath);
         }
 
@@ -231,26 +242,73 @@ final class BackupService
                 // Guardem còpia d'emergència i substituïm la base de dades
                 $safetyBackup = $this->replaceLiveDatabase($extractedDbPath);
 
-                // Restaurem les portades de `uploads/`
+                // Restaurem les portades de `uploads/` verificant mida i tipus MIME real
                 $uploadsDir = Database::getUploadsDir();
                 if (!is_dir($uploadsDir)) {
                     mkdir($uploadsDir, 0775, true);
                 }
 
+                $finfo = new finfo(FILEINFO_MIME_TYPE);
                 $coversRestored = 0;
                 for ($i = 0; $i < $zip->numFiles; $i++) {
                     $entryName = (string) $zip->getNameIndex($i);
-                    if (preg_match('#^uploads/([a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp|gif))$#i', $entryName, $m)) {
-                        $stream = $zip->getStream($entryName);
-                        if ($stream !== false) {
-                            file_put_contents($uploadsDir . DIRECTORY_SEPARATOR . $m[1], $stream);
-                            fclose($stream);
-                            $coversRestored++;
+                    if (!preg_match('#^uploads/([a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp|gif))$#i', $entryName, $m)) {
+                        continue;
+                    }
+
+                    $stat = $zip->statIndex($i);
+                    if (is_array($stat) && isset($stat['size']) && (int) $stat['size'] > self::MAX_COVER_BYTES) {
+                        continue;
+                    }
+
+                    $stream = $zip->getStream($entryName);
+                    if ($stream === false) {
+                        continue;
+                    }
+
+                    $tmpCover = $extractDir . DIRECTORY_SEPARATOR . 'cover_' . $i . '_' . $m[1];
+                    $out = fopen($tmpCover, 'wb');
+                    if ($out === false) {
+                        fclose($stream);
+                        continue;
+                    }
+
+                    $bytesCopied = 0;
+                    $exceeded = false;
+                    while (!feof($stream)) {
+                        $chunk = fread($stream, 65536);
+                        if ($chunk === false) {
+                            break;
                         }
+                        $bytesCopied += strlen($chunk);
+                        if ($bytesCopied > self::MAX_COVER_BYTES) {
+                            $exceeded = true;
+                            break;
+                        }
+                        fwrite($out, $chunk);
+                    }
+                    fclose($out);
+                    fclose($stream);
+
+                    if ($exceeded || $bytesCopied === 0) {
+                        @unlink($tmpCover);
+                        continue;
+                    }
+
+                    $detectedMime = $finfo->file($tmpCover);
+                    if (!is_string($detectedMime) || !in_array($detectedMime, self::ALLOWED_COVER_MIMES, true)) {
+                        @unlink($tmpCover);
+                        continue;
+                    }
+
+                    $destPath = $uploadsDir . DIRECTORY_SEPARATOR . $m[1];
+                    if (@rename($tmpCover, $destPath) || copy($tmpCover, $destPath)) {
+                        @unlink($tmpCover);
+                        $coversRestored++;
+                    } else {
+                        @unlink($tmpCover);
                     }
                 }
-
-                $zip->close();
 
                 return [
                     'books_restored'  => $this->countLiveBooks(),
@@ -258,6 +316,7 @@ final class BackupService
                     'safety_backup'   => $safetyBackup,
                 ];
             } finally {
+                $zip->close();
                 $this->removeDirectoryRecursive($extractDir);
             }
         }
@@ -330,6 +389,7 @@ final class BackupService
             if (!in_array('books', $tables, true)) {
                 throw new RuntimeException('El fitxer no sembla una base de dades vàlida de NeusiiReads.');
             }
+            $testPdo = null;
         } catch (RuntimeException $e) {
             throw $e;
         } catch (\Throwable $e) {
@@ -338,7 +398,7 @@ final class BackupService
     }
 
     /**
-     * Guarda una còpia d'emergència de l'estat actual, substitueix `books.db` i executa migracions pendents.
+     * Guarda una còpia d'emergència de l'estat actual, substitueix `books.db` atòmicament i executa migracions pendents.
      */
     private function replaceLiveDatabase(string $newDbSourcePath): string
     {
@@ -346,14 +406,20 @@ final class BackupService
         $safetyBackup = $this->createSnapshot('abans_restaurar');
 
         $liveDbPath = Database::getDatabasePath();
+        $stagedPath = $liveDbPath . '.restoring_' . bin2hex(random_bytes(4));
 
-        // 2. Tanquem la connexió PDO activa i netegem els fitxers WAL/SHM antics
+        if (!copy($newDbSourcePath, $stagedPath)) {
+            throw new RuntimeException('No s’ha pogut preparar el fitxer de la base de dades per restaurar.');
+        }
+
+        // 2. Tanquem la connexió PDO activa, netegem els fitxers WAL/SHM antics i reanomenem atòmicament
         Database::resetConnection();
         @unlink($liveDbPath . '-wal');
         @unlink($liveDbPath . '-shm');
         @unlink($liveDbPath . '-journal');
 
-        if (!copy($newDbSourcePath, $liveDbPath)) {
+        if (!rename($stagedPath, $liveDbPath)) {
+            @unlink($stagedPath);
             throw new RuntimeException('No s’ha pogut substituir el fitxer de la base de dades.');
         }
 

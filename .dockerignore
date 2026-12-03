@@ -9,3 +9,5 @@ data
 obrir-journal.bat
 obrir-journal.command
 README.md
+tailwind.config.js
+public/assets/css/tailwind-input.css
