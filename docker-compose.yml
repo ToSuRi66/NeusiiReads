@@ -1,0 +1,14 @@
+services:
+  neusiireads:
+    build: .
+    container_name: neusiireads
+    ports:
+      - "2626:80"
+    restart: unless-stopped
+    volumes:
+      # Volum persistent local (fora de public/): guarda books.db i les portades a data/uploads/
+      - ./data:/var/www/html/data
+    environment:
+      - DB_PATH=/var/www/html/data/books.db
+      - UPLOADS_DIR=/var/www/html/data/uploads
+      - TZ=Europe/Madrid

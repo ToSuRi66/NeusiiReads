@@ -1,0 +1,21 @@
+# Dades personals, base de dades local i portades pujades (no rastrejar mai!)
+/data
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Fitxers d'entorn locals
+.env
+.env.local
+
+# Fitxers temporals del sistema operatiu i editors
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+.vscode/
+.idea/

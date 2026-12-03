@@ -1,0 +1,162 @@
+/**
+ * Lògica de la vista principal (Prestatgeria):
+ * Filtratge instantani en temps real per estat, cerca (títol/autor), gènere, puntuació i ordenació.
+ */
+
+document.addEventListener('DOMContentLoaded', () => {
+    'use strict';
+
+    const grid = document.getElementById('books-grid');
+    if (!grid) return;
+
+    const cards = Array.from(grid.querySelectorAll('[data-book-card]'));
+    const statusPills = Array.from(document.querySelectorAll('[data-status-filter]'));
+    const searchInput = document.getElementById('shelf-search');
+    const genreSelect = document.getElementById('shelf-genre');
+    const ratingSelect = document.getElementById('shelf-rating');
+    const sortSelect = document.getElementById('shelf-sort');
+
+    const filterMeta = document.getElementById('shelf-filter-meta');
+    const resultsCount = document.getElementById('shelf-results-count');
+    const resetBtn = document.getElementById('shelf-reset-filters');
+    const emptyFiltered = document.getElementById('shelf-empty-filtered');
+    const emptyResetBtn = document.getElementById('shelf-empty-reset-btn');
+
+    let activeStatus = 'ALL';
+
+    function normalizeText(str) {
+        return String(str || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function updateActivePillUI() {
+        statusPills.forEach((pill) => {
+            const isSelected = pill.dataset.statusFilter === activeStatus;
+            pill.classList.toggle('bg-forest-600', isSelected);
+            pill.classList.toggle('text-paper-50', isSelected);
+            pill.classList.toggle('border-forest-600', isSelected);
+
+            pill.classList.toggle('bg-paper-100', !isSelected);
+            pill.classList.toggle('text-ink-700', !isSelected);
+            pill.classList.toggle('border-paper-300', !isSelected);
+            pill.classList.toggle('hover:bg-paper-200', !isSelected);
+        });
+    }
+
+    function applyFiltersAndSort() {
+        const query = normalizeText(searchInput?.value.trim() || '');
+        const selectedGenre = (genreSelect?.value || '').toLowerCase();
+        const selectedRating = ratingSelect?.value || '';
+        const sortBy = sortSelect?.value || 'recent';
+
+        const visibleCards = [];
+
+        cards.forEach((card) => {
+            const cardStatus = card.dataset.status || '';
+            const cardTitle = normalizeText(card.dataset.title || '');
+            const cardAuthor = normalizeText(card.dataset.author || '');
+            const cardGenres = (card.dataset.genres || '').split('|').filter(Boolean);
+            const cardRatingRaw = card.dataset.rating || '';
+            const cardRating = cardRatingRaw !== '' ? Number(cardRatingRaw) : null;
+
+            let matches = true;
+
+            if (activeStatus !== 'ALL' && cardStatus !== activeStatus) {
+                matches = false;
+            }
+
+            if (matches && query !== '') {
+                const textMatch = cardTitle.includes(query) || cardAuthor.includes(query);
+                if (!textMatch) matches = false;
+            }
+
+            if (matches && selectedGenre !== '') {
+                if (!cardGenres.includes(selectedGenre)) matches = false;
+            }
+
+            if (matches && selectedRating !== '') {
+                if (selectedRating === 'UNRATED') {
+                    if (cardRating !== null) matches = false;
+                } else {
+                    const minRating = Number(selectedRating);
+                    if (cardRating === null || cardRating < minRating) matches = false;
+                }
+            }
+
+            card.classList.toggle('hidden', !matches);
+            if (matches) {
+                visibleCards.push(card);
+            }
+        });
+
+        visibleCards.sort((a, b) => {
+            if (sortBy === 'title') {
+                return (a.dataset.title || '').localeCompare(b.dataset.title || '', 'ca');
+            }
+            if (sortBy === 'author') {
+                return (a.dataset.author || '').localeCompare(b.dataset.author || '', 'ca');
+            }
+            if (sortBy === 'rating') {
+                const rA = a.dataset.rating !== '' ? Number(a.dataset.rating) : -1;
+                const rB = b.dataset.rating !== '' ? Number(b.dataset.rating) : -1;
+                return rB - rA;
+            }
+            if (sortBy === 'end_date') {
+                const dA = a.dataset.endDate || '0000-00-00';
+                const dB = b.dataset.endDate || '0000-00-00';
+                return dB.localeCompare(dA);
+            }
+            return (b.dataset.updatedAt || '').localeCompare(a.dataset.updatedAt || '');
+        });
+
+        visibleCards.forEach((card) => grid.appendChild(card));
+
+        const hasActiveFilter =
+            activeStatus !== 'ALL' ||
+            query !== '' ||
+            selectedGenre !== '' ||
+            selectedRating !== '';
+
+        if (filterMeta && resultsCount) {
+            filterMeta.classList.toggle('hidden', !hasActiveFilter);
+            const total = cards.length;
+            const shown = visibleCards.length;
+            resultsCount.textContent =
+                shown === 1
+                    ? `Mostrant 1 llibre de ${total}`
+                    : `Mostrant ${shown} llibres de ${total}`;
+        }
+
+        if (emptyFiltered) {
+            emptyFiltered.classList.toggle('hidden', visibleCards.length > 0);
+        }
+        grid.classList.toggle('hidden', visibleCards.length === 0);
+    }
+
+    function resetAllFilters() {
+        activeStatus = 'ALL';
+        if (searchInput) searchInput.value = '';
+        if (genreSelect) genreSelect.value = '';
+        if (ratingSelect) ratingSelect.value = '';
+        if (sortSelect) sortSelect.value = 'recent';
+        updateActivePillUI();
+        applyFiltersAndSort();
+    }
+
+    statusPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+            activeStatus = pill.dataset.statusFilter || 'ALL';
+            updateActivePillUI();
+            applyFiltersAndSort();
+        });
+    });
+
+    searchInput?.addEventListener('input', applyFiltersAndSort);
+    genreSelect?.addEventListener('change', applyFiltersAndSort);
+    ratingSelect?.addEventListener('change', applyFiltersAndSort);
+    sortSelect?.addEventListener('change', applyFiltersAndSort);
+    resetBtn?.addEventListener('click', resetAllFilters);
+    emptyResetBtn?.addEventListener('click', resetAllFilters);
+});

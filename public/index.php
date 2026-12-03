@@ -1,0 +1,89 @@
+<?php
+/**
+ * Front Controller únic de NeusiiReads (`public/index.php`).
+ *
+ * Totes les peticions HTTP passen per aquí gràcies a `public/.htaccess`:
+ * 1. Registra un autoloader PSR-4 senzill per a l'espai de noms `App\` -> `app/`.
+ * 2. Carrega els helpers i garanteix que les migracions SQLite estiguin aplicades.
+ * 3. Defineix les rutes MVC (Vistes HTML, API REST JSON, còpies de seguretat i portades).
+ * 4. Despatxa la petició al Controlador corresponent.
+ */
+
+declare(strict_types=1);
+
+define('BASE_PATH', dirname(__DIR__));
+
+// 1. Autoloader natiu de PHP per carregar automàticament les classes de `App\`
+spl_autoload_register(static function (string $class): void {
+    $prefix = 'App\\';
+    if (!str_starts_with($class, $prefix)) {
+        return;
+    }
+
+    $relativeClass = substr($class, strlen($prefix));
+    $file = BASE_PATH . '/app/' . str_replace('\\', '/', $relativeClass) . '.php';
+
+    if (is_file($file)) {
+        require_once $file;
+    }
+});
+
+// 2. Helpers i migracions automàtiques (idempotents + backup pre-migració)
+require_once BASE_PATH . '/config/helpers.php';
+require_once BASE_PATH . '/config/migrate.php';
+
+use App\Controllers\ApiBookController;
+use App\Controllers\ApiQuoteController;
+use App\Controllers\BackupController;
+use App\Controllers\BookController;
+use App\Controllers\UploadController;
+use App\Core\Database;
+use App\Core\Router;
+
+runMigrations(Database::getConnection());
+
+// 3. Registre centralitzat de rutes MVC
+$router = new Router();
+
+// --- Vistes HTML ---
+$router->get('/', [BookController::class, 'index']);
+$router->get('/llibres/nou', [BookController::class, 'create']);
+$router->get('/llibres/{id}', [BookController::class, 'show']);
+$router->get('/llibres/{id}/editar', [BookController::class, 'edit']);
+
+// --- Còpies de seguretat i Paperera ---
+$router->get('/copies', [BackupController::class, 'index']);
+$router->get('/copies/descarregar-zip', [BackupController::class, 'downloadZip']);
+$router->get('/copies/descarregar/{filename}', [BackupController::class, 'downloadLocal']);
+
+// --- Servei segur de portades pujades (fora del DocumentRoot) ---
+$router->get('/uploads/{filename}', [UploadController::class, 'show']);
+
+// --- API REST JSON (Llibres i Paperera) ---
+$router->get('/api/books', [ApiBookController::class, 'index']);
+$router->post('/api/books', [ApiBookController::class, 'store']);
+$router->get('/api/books/{id}', [ApiBookController::class, 'show']);
+$router->put('/api/books/{id}', [ApiBookController::class, 'update']);
+$router->patch('/api/books/{id}', [ApiBookController::class, 'patch']);
+$router->delete('/api/books/{id}', [ApiBookController::class, 'destroy']);
+$router->post('/api/books/{id}/restore', [ApiBookController::class, 'restore']);
+$router->delete('/api/books/{id}/permanent', [ApiBookController::class, 'destroyPermanent']);
+
+// --- API REST JSON (Cites preferides) ---
+$router->get('/api/books/{id}/quotes', [ApiQuoteController::class, 'index']);
+$router->post('/api/books/{id}/quotes', [ApiQuoteController::class, 'store']);
+$router->delete('/api/quotes/{id}', [ApiQuoteController::class, 'destroy']);
+
+// --- API REST JSON (Pujada de portades) ---
+$router->post('/api/uploads', [UploadController::class, 'store']);
+
+// --- API REST JSON (Còpies de seguretat i restauració) ---
+$router->post('/api/backups', [BackupController::class, 'createManual']);
+$router->post('/api/backups/restore-upload', [BackupController::class, 'restoreUpload']);
+$router->post('/api/backups/restore-local', [BackupController::class, 'restoreLocal']);
+
+// 4. Despatxem la petició HTTP actual
+$router->dispatch(
+    $_SERVER['REQUEST_METHOD'] ?? 'GET',
+    $_SERVER['REQUEST_URI'] ?? '/'
+);

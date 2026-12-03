@@ -1,0 +1,11 @@
+.git
+.gitignore
+data
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+obrir-journal.bat
+obrir-journal.command
+README.md

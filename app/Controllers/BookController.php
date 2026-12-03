@@ -1,0 +1,112 @@
+<?php
+/**
+ * Controlador de vistes HTML per als llibres (`BookController`).
+ *
+ * Responsabilitat (capa Controller en MVC):
+ * Coordina els Models (`Book`, `Quote`) i passa les dades netes a les Vistes (`app/Views/books/`).
+ */
+
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Core\Controller;
+use App\Models\Book;
+use App\Models\Quote;
+
+final class BookController extends Controller
+{
+    private Book $bookModel;
+    private Quote $quoteModel;
+
+    public function __construct()
+    {
+        $this->bookModel = new Book();
+        $this->quoteModel = new Quote();
+    }
+
+    /**
+     * GET / -> Prestatgeria principal amb estadístiques i graella de portades.
+     */
+    public function index(): void
+    {
+        $books = $this->bookModel->all();
+        $stats = $this->bookModel->computeStats($books);
+
+        $this->render('books/index', [
+            'pageTitle'   => 'Prestatgeria',
+            'activeNav'   => 'shelf',
+            'pageScripts' => ['/assets/js/shelf.js'],
+            'books'       => $books,
+            'stats'       => $stats,
+        ]);
+    }
+
+    /**
+     * GET /llibres/nou -> Formulari per afegir un llibre nou.
+     */
+    public function create(): void
+    {
+        $this->render('books/form', [
+            'pageTitle'   => 'Afegir llibre',
+            'activeNav'   => 'new',
+            'pageScripts' => ['/assets/js/book-form.js'],
+            'isEditing'   => false,
+            'book'        => null,
+        ]);
+    }
+
+    /**
+     * GET /llibres/{id} -> Fitxa detallada del llibre (pàgina del diari).
+     */
+    public function show(string $id): void
+    {
+        if (!ctype_digit($id)) {
+            $this->render('books/not-found', ['pageTitle' => 'Llibre no trobat', 'activeNav' => ''], 404);
+            return;
+        }
+
+        $bookId = (int) $id;
+        $book = $this->bookModel->find($bookId);
+
+        if ($book === null) {
+            $this->render('books/not-found', ['pageTitle' => 'Llibre no trobat', 'activeNav' => ''], 404);
+            return;
+        }
+
+        $quotes = $this->quoteModel->findByBookId($bookId);
+
+        $this->render('books/show', [
+            'pageTitle'   => $book['title'],
+            'activeNav'   => 'detail',
+            'pageScripts' => ['/assets/js/book-detail.js'],
+            'book'        => $book,
+            'quotes'      => $quotes,
+        ]);
+    }
+
+    /**
+     * GET /llibres/{id}/editar -> Formulari per editar un llibre existent.
+     */
+    public function edit(string $id): void
+    {
+        if (!ctype_digit($id)) {
+            $this->render('books/not-found', ['pageTitle' => 'Llibre no trobat', 'activeNav' => ''], 404);
+            return;
+        }
+
+        $book = $this->bookModel->find((int) $id);
+        if ($book === null) {
+            $this->render('books/not-found', ['pageTitle' => 'Llibre no trobat', 'activeNav' => ''], 404);
+            return;
+        }
+
+        $this->render('books/form', [
+            'pageTitle'   => 'Editar: ' . $book['title'],
+            'activeNav'   => 'detail',
+            'pageScripts' => ['/assets/js/book-form.js'],
+            'isEditing'   => true,
+            'book'        => $book,
+        ]);
+    }
+}

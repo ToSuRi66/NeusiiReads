@@ -1,0 +1,384 @@
+<?php
+/**
+ * Vista detallada d'un llibre (pàgina del diari: `/llibres/{id}`).
+ * Rep `$book` i `$quotes` des de `BookController::show()`.
+ */
+
+declare(strict_types=1);
+
+$status = (string) ($book['status'] ?? 'PER_LLEGIR');
+$statusMeta = BOOK_STATUSES[$status] ?? BOOK_STATUSES['PER_LLEGIR'];
+$format = (string) ($book['format'] ?? 'PAPER');
+$formatLabel = BOOK_FORMATS[$format] ?? 'Paper';
+$coverUrl = $book['cover_url'] !== null ? (string) $book['cover_url'] : '';
+$rating = $book['rating'] !== null ? (float) $book['rating'] : null;
+$genresList = parseGenres((string) ($book['genres'] ?? ''));
+?>
+
+<div id="book-detail-page" data-book-id="<?= (int) $book['id'] ?>">
+    <!-- Barra superior -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <a href="/"
+           class="inline-flex items-center gap-1.5 text-sm text-ink-500 hover:text-forest-700 transition-colors">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6"/>
+            </svg>
+            <span>Tornar a la prestatgeria</span>
+        </a>
+
+        <div class="flex items-center gap-2">
+            <a href="/llibres/<?= (int) $book['id'] ?>/editar"
+               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-paper-300 bg-paper-50 text-ink-700 text-sm font-medium hover:bg-paper-200 transition-colors">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 20h9"/>
+                    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+                </svg>
+                <span>Editar fitxa</span>
+            </a>
+
+            <button type="button"
+                    id="open-delete-modal-btn"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-terracotta-200 bg-terracotta-50 text-terracotta-700 text-sm font-medium hover:bg-terracotta-100 transition-colors">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 6h18"/>
+                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                </svg>
+                <span>Eliminar</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Doble pàgina de diari -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+
+        <!-- Columna esquerra: Portada i metadades -->
+        <aside class="lg:col-span-4 space-y-5">
+            <div class="bg-paper-50 border border-paper-300/90 rounded-3xl p-5 sm:p-6 shadow-sm">
+                <div class="max-w-[240px] mx-auto aspect-[2/3] rounded-xl overflow-hidden bg-paper-200 book-cover-frame book-cover-large relative">
+                    <?php if ($coverUrl !== ''): ?>
+                        <img src="<?= e($coverUrl) ?>"
+                             alt="Portada de <?= e($book['title']) ?>"
+                             class="w-full h-full object-cover"
+                             onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
+                        <div class="hidden w-full h-full bg-gradient-to-br from-forest-700 to-forest-600 text-paper-50 p-6 flex flex-col justify-between">
+                            <span class="text-[10px] uppercase tracking-[0.2em] opacity-75">NeusiiReads</span>
+                            <div>
+                                <p class="font-serif text-xl font-semibold leading-snug"><?= e($book['title']) ?></p>
+                                <p class="text-xs opacity-80 mt-2"><?= e($book['author']) ?></p>
+                            </div>
+                            <div class="w-10 h-0.5 bg-paper-50/40 rounded-full"></div>
+                        </div>
+                    <?php else: ?>
+                        <div class="w-full h-full bg-gradient-to-br from-forest-700 to-forest-600 text-paper-50 p-6 flex flex-col justify-between">
+                            <span class="text-[10px] uppercase tracking-[0.2em] opacity-75">NeusiiReads</span>
+                            <div>
+                                <p class="font-serif text-xl font-semibold leading-snug"><?= e($book['title']) ?></p>
+                                <p class="text-xs opacity-80 mt-2"><?= e($book['author']) ?></p>
+                            </div>
+                            <div class="w-10 h-0.5 bg-paper-50/40 rounded-full"></div>
+                        </div>
+                    <?php endif; ?>
+                </div>
+
+                <!-- Canvi ràpid d'estat i puntuació -->
+                <div class="mt-6 pt-5 border-t border-paper-200 space-y-4">
+                    <div>
+                        <label for="quick-status-select" class="block text-xs uppercase tracking-wider text-ink-400 font-semibold mb-1.5">
+                            Estat de lectura
+                        </label>
+                        <select id="quick-status-select"
+                                class="w-full px-3.5 py-2 text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 font-medium focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+                            <?php foreach (BOOK_STATUSES as $key => $meta): ?>
+                                <option value="<?= e($key) ?>" <?= $status === $key ? 'selected' : '' ?>>
+                                    <?= e($meta['label']) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+
+                    <div>
+                        <span class="block text-xs uppercase tracking-wider text-ink-400 font-semibold mb-1.5">
+                            Puntuació
+                        </span>
+                        <div class="flex items-center justify-between gap-2">
+                            <div id="detail-star-picker"
+                                 class="inline-flex items-center gap-0.5"
+                                 data-initial-rating="<?= $rating !== null ? e((string) $rating) : '' ?>"></div>
+                            <span id="detail-rating-label" class="text-xs font-medium text-ink-500">
+                                <?= $rating !== null ? e(formatRating($rating)) . ' / 5' : 'Sense nota' ?>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fitxa tècnica -->
+                <dl class="mt-5 pt-5 border-t border-paper-200 space-y-2.5 text-sm">
+                    <div class="flex items-center justify-between gap-2">
+                        <dt class="text-ink-400">Format</dt>
+                        <dd class="font-medium text-ink-900"><?= e($formatLabel) ?></dd>
+                    </div>
+
+                    <?php if ($book['page_count'] !== null): ?>
+                        <div class="flex items-center justify-between gap-2">
+                            <dt class="text-ink-400">Pàgines</dt>
+                            <dd class="font-medium text-ink-900"><?= (int) $book['page_count'] ?> pàg.</dd>
+                        </div>
+                    <?php endif; ?>
+
+                    <?php if ($book['published_year'] !== null): ?>
+                        <div class="flex items-center justify-between gap-2">
+                            <dt class="text-ink-400">Any de publicació</dt>
+                            <dd class="font-medium text-ink-900"><?= (int) $book['published_year'] ?></dd>
+                        </div>
+                    <?php endif; ?>
+
+                    <?php if (!empty($book['start_date'])): ?>
+                        <div class="flex items-center justify-between gap-2">
+                            <dt class="text-ink-400">Inici lectura</dt>
+                            <dd class="font-medium text-ink-900 text-right"><?= e(formatDateCatalan((string) $book['start_date'])) ?></dd>
+                        </div>
+                    <?php endif; ?>
+
+                    <?php if (!empty($book['end_date'])): ?>
+                        <div class="flex items-center justify-between gap-2">
+                            <dt class="text-ink-400">Final lectura</dt>
+                            <dd class="font-medium text-ink-900 text-right"><?= e(formatDateCatalan((string) $book['end_date'])) ?></dd>
+                        </div>
+                    <?php endif; ?>
+
+                    <?php if (!empty($book['isbn'])): ?>
+                        <div class="flex items-center justify-between gap-2">
+                            <dt class="text-ink-400">ISBN</dt>
+                            <dd class="font-mono text-xs text-ink-700"><?= e($book['isbn']) ?></dd>
+                        </div>
+                    <?php endif; ?>
+                </dl>
+
+                <?php if (!empty($genresList)): ?>
+                    <div class="mt-5 pt-4 border-t border-paper-200">
+                        <span class="block text-xs uppercase tracking-wider text-ink-400 font-semibold mb-2">Gèneres</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            <?php foreach ($genresList as $genre): ?>
+                                <span class="px-2.5 py-1 rounded-full text-xs bg-paper-200/90 text-ink-700 font-medium">
+                                    <?= e($genre) ?>
+                                </span>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </aside>
+
+        <!-- Columna dreta: Títol + Ressenya + Cites + Notes -->
+        <div class="lg:col-span-8 space-y-6">
+            <section class="bg-paper-50 border border-paper-300/90 rounded-3xl p-6 sm:p-8 shadow-sm">
+                <div class="flex flex-wrap items-center gap-2 mb-3">
+                    <span id="detail-status-badge"
+                          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border <?= e($statusMeta['badge_class']) ?>">
+                        <span class="w-1.5 h-1.5 rounded-full <?= e($statusMeta['dot_class']) ?>"></span>
+                        <span><?= e($statusMeta['label']) ?></span>
+                    </span>
+                    <span class="text-xs text-ink-400">·</span>
+                    <span class="text-xs text-ink-500"><?= e($formatLabel) ?></span>
+                </div>
+
+                <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-ink-900 leading-tight">
+                    <?= e($book['title']) ?>
+                </h1>
+                <p class="font-serif italic text-lg sm:text-xl text-ink-500 mt-1.5">
+                    per <?= e($book['author']) ?>
+                </p>
+            </section>
+
+            <!-- Ressenya -->
+            <section class="bg-paper-50 border border-paper-300/90 rounded-3xl p-6 sm:p-8 shadow-sm">
+                <div class="flex items-center justify-between gap-2 pb-3 border-b border-paper-200 mb-4">
+                    <h2 class="font-serif text-2xl font-semibold text-ink-900">Ressenya i opinions personals</h2>
+                    <button type="button"
+                            id="toggle-review-edit-btn"
+                            class="text-xs font-medium text-forest-700 hover:text-forest-600 px-2.5 py-1 rounded-lg hover:bg-forest-50 transition-colors">
+                        Editar
+                    </button>
+                </div>
+
+                <div id="review-display">
+                    <?php if (trim((string) $book['review']) !== ''): ?>
+                        <div class="text-[15px] leading-7 text-ink-700 whitespace-pre-line"><?= e($book['review']) ?></div>
+                    <?php else: ?>
+                        <p class="text-sm text-ink-400 italic">
+                            Encara no has escrit cap ressenya per a aquest llibre. Clica «Editar» per anotar les teves impressions.
+                        </p>
+                    <?php endif; ?>
+                </div>
+
+                <form id="review-inline-form" class="hidden space-y-3">
+                    <textarea id="review-inline-textarea"
+                              rows="6"
+                              placeholder="Escriu aquí la teva ressenya personal..."
+                              class="w-full px-4 py-3 text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 leading-relaxed focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600"><?= e($book['review']) ?></textarea>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" id="cancel-review-edit-btn"
+                                class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-ink-500 hover:bg-paper-200 transition-colors">
+                            Cancel·lar
+                        </button>
+                        <button type="submit"
+                                class="px-4 py-1.5 rounded-lg text-xs font-medium bg-forest-600 text-paper-50 hover:bg-forest-700 transition-colors">
+                            Guardar ressenya
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Cites preferides -->
+            <section class="bg-paper-50 border border-paper-300/90 rounded-3xl p-6 sm:p-8 shadow-sm">
+                <div class="flex items-center justify-between gap-2 pb-3 border-b border-paper-200 mb-5">
+                    <div>
+                        <h2 class="font-serif text-2xl font-semibold text-ink-900">Cites preferides</h2>
+                        <p class="text-xs text-ink-400 mt-0.5">Fragments i frases que vols recordar</p>
+                    </div>
+                    <span id="quotes-count-badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-paper-200 text-ink-700">
+                        <?= count($quotes) ?> <?= count($quotes) === 1 ? 'cita' : 'cites' ?>
+                    </span>
+                </div>
+
+                <form id="add-quote-form" class="bg-paper-100 border border-paper-300/80 rounded-2xl p-4 mb-5 space-y-3">
+                    <label for="new-quote-text" class="block text-xs font-semibold uppercase tracking-wider text-ink-500">
+                        Afegir una nova cita
+                    </label>
+                    <textarea id="new-quote-text"
+                              rows="2"
+                              required
+                              placeholder="«Escriu aquí la frase o fragment preferit...»"
+                              class="w-full px-3.5 py-2.5 text-sm bg-paper-50 border border-paper-300 rounded-xl text-ink-900 font-serif italic focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600"></textarea>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-2">
+                            <label for="new-quote-page" class="text-xs text-ink-500">Pàgina (opcional):</label>
+                            <input type="number"
+                                   id="new-quote-page"
+                                   min="1"
+                                   max="50000"
+                                   placeholder="Ex: 142"
+                                   class="w-24 px-3 py-1.5 text-xs bg-paper-50 border border-paper-300 rounded-lg text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+                        </div>
+
+                        <button type="submit"
+                                id="add-quote-submit"
+                                class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-forest-600 text-paper-50 text-xs font-medium hover:bg-forest-700 transition-colors">
+                            <span>Guardar cita</span>
+                        </button>
+                    </div>
+                </form>
+
+                <div id="quotes-list" class="space-y-3.5">
+                    <?php foreach ($quotes as $quote): ?>
+                        <blockquote data-quote-id="<?= (int) $quote['id'] ?>"
+                                    class="quote-card bg-paper-100/90 border border-paper-300/80 rounded-2xl pl-10 pr-4 py-4">
+                            <p class="font-serif italic text-base sm:text-[17px] leading-relaxed text-ink-900 whitespace-pre-line">
+                                <?= e($quote['text']) ?>
+                            </p>
+                            <div class="mt-2.5 flex items-center justify-between gap-2 text-xs text-ink-400">
+                                <span>
+                                    <?php if ($quote['page'] !== null): ?>
+                                        <span class="px-2 py-0.5 rounded-md bg-paper-200 text-ink-700 font-medium">
+                                            pàg. <?= (int) $quote['page'] ?>
+                                        </span>
+                                    <?php else: ?>
+                                        <span>Fragment guardat</span>
+                                    <?php endif; ?>
+                                </span>
+
+                                <button type="button"
+                                        data-delete-quote="<?= (int) $quote['id'] ?>"
+                                        class="text-ink-400 hover:text-terracotta-600 transition-colors font-medium">
+                                    Eliminar
+                                </button>
+                            </div>
+                        </blockquote>
+                    <?php endforeach; ?>
+                </div>
+
+                <p id="quotes-empty-msg" class="<?= empty($quotes) ? '' : 'hidden' ?> text-sm text-ink-400 italic text-center py-4">
+                    Encara no has guardat cap cita d'aquest llibre.
+                </p>
+            </section>
+
+            <!-- Sensacions / Notes lliures -->
+            <section class="journal-notebook border border-paper-300/90 rounded-3xl p-6 sm:p-8 shadow-sm">
+                <div class="flex items-center justify-between gap-2 pb-3 border-b border-paper-300/70 mb-4">
+                    <h2 class="font-serif text-2xl font-semibold text-ink-900">Sensacions i notes lliures</h2>
+                    <button type="button"
+                            id="toggle-notes-edit-btn"
+                            class="text-xs font-medium text-forest-700 hover:text-forest-600 px-2.5 py-1 rounded-lg hover:bg-forest-50 transition-colors">
+                        Editar
+                    </button>
+                </div>
+
+                <div id="notes-display">
+                    <?php if (trim((string) $book['notes']) !== ''): ?>
+                        <div class="text-[15px] leading-8 text-ink-700 whitespace-pre-line"><?= e($book['notes']) ?></div>
+                    <?php else: ?>
+                        <p class="text-sm text-ink-400 italic leading-8">
+                            Espai obert per a apunts ràpids, emocions, context de lectura o reflexions lliures.
+                        </p>
+                    <?php endif; ?>
+                </div>
+
+                <form id="notes-inline-form" class="hidden space-y-3">
+                    <textarea id="notes-inline-textarea"
+                              rows="5"
+                              placeholder="Anota aquí les teves sensacions i notes lliures..."
+                              class="w-full px-4 py-3 text-sm bg-paper-50 border border-paper-300 rounded-xl text-ink-900 leading-relaxed focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600"><?= e($book['notes']) ?></textarea>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" id="cancel-notes-edit-btn"
+                                class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-ink-500 hover:bg-paper-200 transition-colors">
+                            Cancel·lar
+                        </button>
+                        <button type="submit"
+                                class="px-4 py-1.5 rounded-lg text-xs font-medium bg-forest-600 text-paper-50 hover:bg-forest-700 transition-colors">
+                            Guardar notes
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmació per eliminar el llibre -->
+<div id="delete-modal"
+     class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-900/45 backdrop-blur-[2px]"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="delete-modal-title">
+    <div class="bg-paper-50 border border-paper-300 rounded-2xl max-w-md w-full p-6 shadow-xl">
+        <div class="w-11 h-11 rounded-xl bg-terracotta-50 text-terracotta-600 flex items-center justify-center mb-4">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" x2="12" y1="9" y2="13"/>
+                <line x1="12" x2="12.01" y1="17" y2="17"/>
+            </svg>
+        </div>
+
+        <h3 id="delete-modal-title" class="font-serif text-xl font-semibold text-ink-900">
+            Moure aquest llibre a la paperera?
+        </h3>
+        <p class="text-sm text-ink-500 mt-2 leading-relaxed">
+            «<strong class="text-ink-900"><?= e($book['title']) ?></strong>» desapareixerà de la prestatgeria, però <strong>no es perdran ni la ressenya ni les cites</strong>: el podràs restaurar en qualsevol moment des de la secció <a href="/copies" class="text-forest-700 underline">Còpies</a>.
+        </p>
+
+        <div class="mt-6 flex items-center justify-end gap-2.5">
+            <button type="button"
+                    id="cancel-delete-btn"
+                    class="px-4 py-2 rounded-xl border border-paper-300 text-sm font-medium text-ink-700 hover:bg-paper-200 transition-colors">
+                Cancel·lar
+            </button>
+            <button type="button"
+                    id="confirm-delete-btn"
+                    class="px-4 py-2 rounded-xl bg-terracotta-600 text-paper-50 text-sm font-medium hover:bg-terracotta-700 transition-colors">
+                Sí, moure a la paperera
+            </button>
+        </div>
+    </div>
+</div>

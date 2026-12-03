@@ -1,0 +1,13 @@
+# Regles d'Apache per al Front Controller MVC (`public/index.php`)
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Si el fitxer o carpeta estàtic existeix dins public/ (ex: /assets/...), serveix-lo directament
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+
+    # Qualsevol altra ruta passa pel Front Controller MVC
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
