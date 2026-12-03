@@ -1,0 +1,44 @@
+# Roadmap i llista de TODO — NeusiiReads
+
+Full de ruta d'idees, millores i tasques pendents per evolucionar el diari de lectura a la branca `develop`.
+
+---
+
+## Prioritat alta (més valor per al dia a dia)
+
+- [ ] **Autocompletar o suggerir gèneres del llibre:** aprofitar les matèries (`subject` d'Open Library / categories d'altres fonts) per omplir automàticament o suggerir els gèneres en català quan se selecciona un llibre, mantenint sempre la llibertat d'afegir-ne o treure'n de personalitzats.
+- [ ] **Progrés de lectura en curs (`LLEGINT`):** camp de pàgina actual (o percentatge) amb una barra de progrés discreta a la targeta i a la fitxa del llibre.
+- [ ] **Repte anual de lectura:** definir un objectiu de llibres per any (ex. 20 llibres) amb progrés visible a la capçalera de la prestatgeria.
+- [ ] **Guardar en local les portades d'Open Library:** opció (o comportament automàtic) de descarregar la portada a `data/uploads/` en guardar el llibre, perquè funcioni 100% offline i no depengui d'URLs externes.
+- [ ] **Pàgina de Cites (`/cites`) i cerca dins les cites:** vista dedicada per repassar totes les cites del diari, filtrar per llibre/text, editar cites existents i mostrar una *cita aleatòria* a la prestatgeria.
+- [ ] **Pàgina d'Estadístiques (`/estadistiques`):** gràfics senzills de llibres i pàgines llegides per mes/any, gèneres més llegits, distribució de puntuacions i formats (`Paper` vs `eBook` vs `Audiollibre`).
+
+## Millores de funcionalitat (diari més complet)
+
+- [ ] **Enllaços on comprar el llibre:** secció discreta a la fitxa del llibre (especialment útil per a llibres «Per llegir» o recomanacions) amb enllaços automàtics per ISBN o títol + autor cap a diverses llibreries (ex. TodosTusLibros / llibreries independents, Abacus, La Central, Casa del Llibre, Amazon, etc.).
+- [ ] **Col·leccions o prestatgeries personalitzades:** agrupar llibres en llistes pròpies (ex. *Preferits*, *Sagues*, *Per regalar*, *Club de lectura*).
+- [ ] **Suport per a sagues / sèries:** nom de la saga i número de volum (ex. *L'arxiu de les tempestes #1*) per ordenar i agrupar fàcilment.
+- [ ] **Rerelectures:** poder registrar més d'una lectura (dates d'inici/fi) per a un mateix llibre sense perdre l'historial anterior.
+- [ ] **Importació des de Goodreads / StoryGraph (`.csv`):** facilitar portar una biblioteca existent cap a NeusiiReads.
+- [ ] **Exportació bonica (Markdown / imprimir a PDF):** botó per exportar una fitxa o el resum anual (*Resum de l'any*) llest per imprimir o guardar.
+- [ ] **Cercador alternatiu per a llibres en català/castellà:** complementar Open Library (ex. Google Books API o ISBN) quan no trobi edicions locals.
+
+## Experiència d'usuari i disseny
+
+- [ ] **Mode lectura nocturna (tema fosc càlid):** paleta sèpia/fosc suau per llegir i escriure ressenyes de nit, guardada a `localStorage`.
+- [ ] **Tipografies autoallotjades (100% offline):** incloure `Newsreader` i `DM Sans` en local (`public/assets/fonts/`) per no dependre tampoc de Google Fonts sense connexió.
+- [ ] **Vista compacta / llista a la prestatgeria:** interruptor entre graella de portades i vista de taula/llista per a biblioteques grans.
+- [ ] **Recordatori discret de còpia externa (`.zip`):** avís suau quan faci més de 30 dies que no es descarrega una còpia al núvol o USB.
+
+## Tècnic, manteniment i qualitat
+
+- [ ] **Suport `HEAD` al `Router`:** fer que les peticions `HEAD` sobre rutes `GET` responguin `200 OK` (útil per a *healthchecks* i `curl -I`).
+- [ ] **Tests automatitzats:** suite de proves CLI en PHP dins Docker per verificar automàticament Models, API REST, CSRF, migracions i restauració de `.zip` abans de cada release.
+- [ ] **Eina de neteja i diagnòstic a `/copies`:** mostrar l'espai ocupat per `books.db`, `uploads/` i `backups/`, i botó per netejar portades òrfenes si n'hi hagués.
+- [ ] **Ordre de compilació de Tailwind documentat:** script curt per recompilar `public/assets/css/tailwind.css` via Docker quan s'afegeixin classes noves a les vistes.
+
+## Visió a llarg termini (versió pública / comunitat)
+
+- [ ] **Sistema d'usuaris i perfils:** registre i inici de sessió segurs (`password_hash`, sessions segures), prestatgeries per usuari i control de privacitat (diari privat vs perfil públic).
+- [ ] **Comentaris i fòrum de lectura:** permetre que altres lectors comentin ressenyes, comparteixin impressions o debatin sobre un llibre (estil club de lectura / fòrum), amb eines bàsiques de moderació.
+- [ ] **Enduriment per a desplegament públic a Internet:** HTTPS, tokens CSRF per sessió, *rate limiting* (antispam/força bruta), separació del panell de `/copies` només per a administradors i avaluació de PostgreSQL/MySQL si la comunitat creix.
