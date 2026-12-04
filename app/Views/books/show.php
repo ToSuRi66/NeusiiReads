@@ -195,19 +195,22 @@ $genresList = parseGenres((string) ($book['genres'] ?? ''));
             <section class="bg-paper-50 border border-paper-300/90 rounded-3xl p-6 sm:p-8 shadow-sm">
                 <div class="flex items-center justify-between gap-2 pb-3 border-b border-paper-200 mb-4">
                     <h2 class="font-serif text-2xl font-semibold text-ink-900">Ressenya i opinions personals</h2>
-                    <button type="button"
-                            id="toggle-review-edit-btn"
-                            class="text-xs font-medium text-forest-700 hover:text-forest-600 px-2.5 py-1 rounded-lg hover:bg-forest-50 transition-colors">
-                        Editar
-                    </button>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span id="review-save-status" class="text-xs font-medium text-ink-400" aria-live="polite"></span>
+                        <button type="button"
+                                id="toggle-review-edit-btn"
+                                class="text-xs font-medium text-forest-700 hover:text-forest-600 px-2.5 py-1 rounded-lg hover:bg-forest-50 transition-colors">
+                            Editar
+                        </button>
+                    </div>
                 </div>
 
-                <div id="review-display">
+                <div id="review-display" class="cursor-text rounded-xl -mx-2 px-2 py-1 hover:bg-paper-100/70 transition-colors" title="Clica per escriure o editar">
                     <?php if (trim((string) $book['review']) !== ''): ?>
                         <div class="text-[15px] leading-7 text-ink-700 whitespace-pre-line"><?= e($book['review']) ?></div>
                     <?php else: ?>
                         <p class="text-sm text-ink-400 italic">
-                            Encara no has escrit cap ressenya per a aquest llibre. Clica «Editar» per anotar les teves impressions.
+                            Encara no has escrit cap ressenya per a aquest llibre. Clica aquí o a «Editar» per anotar les teves impressions.
                         </p>
                     <?php endif; ?>
                 </div>
@@ -217,14 +220,12 @@ $genresList = parseGenres((string) ($book['genres'] ?? ''));
                               rows="6"
                               placeholder="Escriu aquí la teva ressenya personal..."
                               class="w-full px-4 py-3 text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 leading-relaxed focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600"><?= e($book['review']) ?></textarea>
-                    <div class="flex justify-end gap-2">
-                        <button type="button" id="cancel-review-edit-btn"
-                                class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-ink-500 hover:bg-paper-200 transition-colors">
-                            Cancel·lar
-                        </button>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] text-ink-400">Es guarda automàticament mentre escrius</span>
                         <button type="submit"
+                                id="done-review-edit-btn"
                                 class="px-4 py-1.5 rounded-lg text-xs font-medium bg-forest-600 text-paper-50 hover:bg-forest-700 transition-colors">
-                            Guardar ressenya
+                            Fet
                         </button>
                     </div>
                 </form>
@@ -308,19 +309,22 @@ $genresList = parseGenres((string) ($book['genres'] ?? ''));
             <section class="journal-notebook border border-paper-300/90 rounded-3xl p-6 sm:p-8 shadow-sm">
                 <div class="flex items-center justify-between gap-2 pb-3 border-b border-paper-300/70 mb-4">
                     <h2 class="font-serif text-2xl font-semibold text-ink-900">Sensacions i notes lliures</h2>
-                    <button type="button"
-                            id="toggle-notes-edit-btn"
-                            class="text-xs font-medium text-forest-700 hover:text-forest-600 px-2.5 py-1 rounded-lg hover:bg-forest-50 transition-colors">
-                        Editar
-                    </button>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span id="notes-save-status" class="text-xs font-medium text-ink-400" aria-live="polite"></span>
+                        <button type="button"
+                                id="toggle-notes-edit-btn"
+                                class="text-xs font-medium text-forest-700 hover:text-forest-600 px-2.5 py-1 rounded-lg hover:bg-forest-50 transition-colors">
+                            Editar
+                        </button>
+                    </div>
                 </div>
 
-                <div id="notes-display">
+                <div id="notes-display" class="cursor-text rounded-xl -mx-2 px-2 py-1 hover:bg-paper-50/70 transition-colors" title="Clica per escriure o editar">
                     <?php if (trim((string) $book['notes']) !== ''): ?>
                         <div class="text-[15px] leading-8 text-ink-700 whitespace-pre-line"><?= e($book['notes']) ?></div>
                     <?php else: ?>
                         <p class="text-sm text-ink-400 italic leading-8">
-                            Espai obert per a apunts ràpids, emocions, context de lectura o reflexions lliures.
+                            Espai obert per a apunts ràpids, emocions, context de lectura o reflexions lliures. Clica aquí per començar a escriure.
                         </p>
                     <?php endif; ?>
                 </div>
@@ -330,14 +334,12 @@ $genresList = parseGenres((string) ($book['genres'] ?? ''));
                               rows="5"
                               placeholder="Anota aquí les teves sensacions i notes lliures..."
                               class="w-full px-4 py-3 text-sm bg-paper-50 border border-paper-300 rounded-xl text-ink-900 leading-relaxed focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600"><?= e($book['notes']) ?></textarea>
-                    <div class="flex justify-end gap-2">
-                        <button type="button" id="cancel-notes-edit-btn"
-                                class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-ink-500 hover:bg-paper-200 transition-colors">
-                            Cancel·lar
-                        </button>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] text-ink-400">Es guarda automàticament mentre escrius</span>
                         <button type="submit"
+                                id="done-notes-edit-btn"
                                 class="px-4 py-1.5 rounded-lg text-xs font-medium bg-forest-600 text-paper-50 hover:bg-forest-700 transition-colors">
-                            Guardar notes
+                            Fet
                         </button>
                     </div>
                 </form>

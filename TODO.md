@@ -25,7 +25,7 @@ Full de ruta d'idees, millores i tasques pendents per evolucionar el diari de le
 
 ## Experiència d'usuari i disseny
 
-- [ ] **Autoguardat discret de ressenyes i notes:** desar automàticament els canvis mentre s'escriu a la fitxa del llibre (amb *debounce* i avís suau «Guardat»), seguint la mateixa filosofia instantània de l'estat i la puntuació.
+- [x] **Autoguardat discret de ressenyes i notes:** desar automàticament els canvis mentre s'escriu a la fitxa del llibre (amb *debounce* de 900 ms, `keepalive` en tancar/canviar d'app i indicador «Guardant… / Guardat»).
 - [ ] **Mode lectura nocturna (tema fosc càlid):** paleta sèpia/fosc suau per llegir i escriure ressenyes de nit, guardada a `localStorage`.
 - [ ] **Tipografies autoallotjades (100% offline):** incloure `Newsreader` i `DM Sans` en local (`public/assets/fonts/`) per no dependre tampoc de Google Fonts sense connexió.
 - [ ] **Vista compacta / llista a la prestatgeria:** interruptor entre graella de portades i vista de taula/llista per a biblioteques grans.

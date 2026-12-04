@@ -107,40 +107,70 @@ document.addEventListener('DOMContentLoaded', () => {
         displayId,
         formId,
         textareaId,
-        cancelBtnId,
+        statusId,
         emptyHtml,
         textClass,
-        successMsg,
     }) {
         const toggleBtn = document.getElementById(toggleBtnId);
         const displayEl = document.getElementById(displayId);
         const inlineForm = document.getElementById(formId);
         const textarea = document.getElementById(textareaId);
-        const cancelBtn = document.getElementById(cancelBtnId);
+        const statusEl = document.getElementById(statusId);
 
         if (!toggleBtn || !displayEl || !inlineForm || !textarea) return;
 
-        let savedValue = textarea.value;
+        let savedValue = textarea.value.trim();
+        let debounceTimer = null;
+        let hideStatusTimer = null;
+        let isSaving = false;
+        let needsFollowUpSave = false;
 
-        function setEditing(isOpen) {
-            displayEl.classList.toggle('hidden', isOpen);
-            inlineForm.classList.toggle('hidden', !isOpen);
-            toggleBtn.classList.toggle('hidden', isOpen);
-            if (isOpen) {
-                textarea.value = savedValue;
-                textarea.focus();
+        function setStatus(state, text = '') {
+            if (!statusEl) return;
+            clearTimeout(hideStatusTimer);
+            statusEl.textContent = text;
+            statusEl.className = 'text-xs font-medium transition-opacity ' + (
+                state === 'saved'
+                    ? 'text-forest-600'
+                    : state === 'error'
+                        ? 'text-terracotta-600'
+                        : 'text-ink-400'
+            );
+            if (state === 'saved') {
+                hideStatusTimer = setTimeout(() => {
+                    if (statusEl.textContent === text) {
+                        statusEl.textContent = '';
+                    }
+                }, 2600);
             }
         }
 
-        toggleBtn.addEventListener('click', () => setEditing(true));
-        cancelBtn?.addEventListener('click', () => {
-            textarea.value = savedValue;
-            setEditing(false);
-        });
+        function autoResize() {
+            textarea.style.height = 'auto';
+            textarea.style.height = `${Math.max(textarea.scrollHeight, 130)}px`;
+        }
 
-        inlineForm.addEventListener('submit', async (event) => {
-            event.preventDefault();
+        function updateDisplay(value) {
+            if (value !== '') {
+                displayEl.innerHTML = `<div class="${textClass} whitespace-pre-line">${escapeHtml(value)}</div>`;
+            } else {
+                displayEl.innerHTML = emptyHtml;
+            }
+        }
+
+        async function persistValue() {
             const value = textarea.value.trim();
+            if (value === savedValue) {
+                return true;
+            }
+
+            if (isSaving) {
+                needsFollowUpSave = true;
+                return true;
+            }
+
+            isSaving = true;
+            setStatus('saving', 'Guardant...');
 
             try {
                 await apiRequest(`/api/books/${bookId}`, {
@@ -149,19 +179,105 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
 
                 savedValue = value;
-                textarea.value = value;
-                if (value !== '') {
-                    displayEl.innerHTML = `<div class="${textClass} whitespace-pre-line">${escapeHtml(value)}</div>`;
-                } else {
-                    displayEl.innerHTML = emptyHtml;
-                }
+                updateDisplay(value);
 
-                setEditing(false);
-                showToast(successMsg);
+                if (textarea.value.trim() === savedValue) {
+                    setStatus('saved', 'Guardat');
+                }
+                return true;
             } catch (err) {
+                setStatus('error', 'Error en guardar');
                 showToast(err.message, 'error');
+                return false;
+            } finally {
+                isSaving = false;
+                if (needsFollowUpSave) {
+                    needsFollowUpSave = false;
+                    if (textarea.value.trim() !== savedValue) {
+                        persistValue();
+                    }
+                }
+            }
+        }
+
+        function flushKeepalive() {
+            clearTimeout(debounceTimer);
+            const value = textarea.value.trim();
+            if (value === savedValue) return;
+
+            savedValue = value;
+            updateDisplay(value);
+            fetch(`/api/books/${bookId}`, {
+                method: 'PATCH',
+                keepalive: true,
+                headers: {
+                    Accept: 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: JSON.stringify({ [fieldName]: value }),
+            }).catch(() => {});
+        }
+
+        function setEditing(isOpen) {
+            displayEl.classList.toggle('hidden', isOpen);
+            inlineForm.classList.toggle('hidden', !isOpen);
+            toggleBtn.classList.toggle('hidden', isOpen);
+            if (isOpen) {
+                autoResize();
+                textarea.focus();
+                textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+            }
+        }
+
+        toggleBtn.addEventListener('click', () => setEditing(true));
+
+        displayEl.addEventListener('click', () => {
+            const selectedText = window.getSelection?.()?.toString() || '';
+            if (selectedText.length > 0) return;
+            setEditing(true);
+        });
+
+        textarea.addEventListener('input', () => {
+            autoResize();
+            clearTimeout(debounceTimer);
+
+            const current = textarea.value.trim();
+            if (current === savedValue) {
+                setStatus('idle', '');
+                return;
+            }
+
+            setStatus('pending', 'Canvis pendents...');
+            debounceTimer = setTimeout(() => {
+                persistValue();
+            }, 900);
+        });
+
+        textarea.addEventListener('keydown', async (event) => {
+            if (event.key === 'Escape' || ((event.ctrlKey || event.metaKey) && event.key === 'Enter')) {
+                event.preventDefault();
+                clearTimeout(debounceTimer);
+                await persistValue();
+                setEditing(false);
             }
         });
+
+        inlineForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            clearTimeout(debounceTimer);
+            const ok = await persistValue();
+            if (ok) {
+                setEditing(false);
+            }
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                flushKeepalive();
+            }
+        });
+        window.addEventListener('pagehide', flushKeepalive);
     }
 
     setupInlineSection({
@@ -170,10 +286,9 @@ document.addEventListener('DOMContentLoaded', () => {
         displayId: 'review-display',
         formId: 'review-inline-form',
         textareaId: 'review-inline-textarea',
-        cancelBtnId: 'cancel-review-edit-btn',
-        emptyHtml: '<p class="text-sm text-ink-400 italic">Encara no has escrit cap ressenya per a aquest llibre. Clica «Editar» per anotar les teves impressions.</p>',
+        statusId: 'review-save-status',
+        emptyHtml: '<p class="text-sm text-ink-400 italic">Encara no has escrit cap ressenya per a aquest llibre. Clica aquí o a «Editar» per anotar les teves impressions.</p>',
         textClass: 'text-[15px] leading-7 text-ink-700',
-        successMsg: 'Ressenya guardada correctament.',
     });
 
     setupInlineSection({
@@ -182,10 +297,9 @@ document.addEventListener('DOMContentLoaded', () => {
         displayId: 'notes-display',
         formId: 'notes-inline-form',
         textareaId: 'notes-inline-textarea',
-        cancelBtnId: 'cancel-notes-edit-btn',
-        emptyHtml: '<p class="text-sm text-ink-400 italic leading-8">Espai obert per a apunts ràpids, emocions, context de lectura o reflexions lliures.</p>',
+        statusId: 'notes-save-status',
+        emptyHtml: '<p class="text-sm text-ink-400 italic leading-8">Espai obert per a apunts ràpids, emocions, context de lectura o reflexions lliures. Clica aquí per començar a escriure.</p>',
         textClass: 'text-[15px] leading-8 text-ink-700',
-        successMsg: 'Notes guardades correctament.',
     });
 
     const addQuoteForm = document.getElementById('add-quote-form');
