@@ -50,31 +50,31 @@ $pageScripts = $pageScripts ?? [];
 
     <!-- Barra de navegació superior -->
     <header class="sticky top-0 z-30 bg-paper-50/95 backdrop-blur-sm border-b border-paper-300/80">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <a href="/" class="flex items-center gap-3 group">
-                <span class="w-9 h-9 rounded-xl bg-forest-600 text-paper-50 flex items-center justify-center shadow-sm group-hover:bg-forest-700 transition-colors">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
+            <a href="/" class="flex items-center gap-2.5 sm:gap-3 group min-w-0">
+                <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-forest-600 text-paper-50 flex items-center justify-center shadow-sm group-hover:bg-forest-700 transition-colors shrink-0">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
                         <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
                     </svg>
                 </span>
-                <div class="leading-tight">
-                    <span class="font-serif text-xl sm:text-2xl font-semibold tracking-tight text-ink-900 block">NeusiiReads</span>
+                <div class="leading-tight truncate">
+                    <span class="font-serif text-lg sm:text-2xl font-semibold tracking-tight text-ink-900 block truncate">NeusiiReads</span>
                     <span class="text-[11px] uppercase tracking-widest text-ink-400 hidden sm:block">Diari personal de lectura</span>
                 </div>
             </a>
 
-            <nav class="flex items-center gap-1.5 sm:gap-3" aria-label="Navegació principal">
+            <nav class="flex items-center gap-1.5 sm:gap-3 shrink-0" aria-label="Navegació principal">
                 <a href="/"
-                   class="px-2.5 sm:px-3 py-2 rounded-lg text-sm font-medium transition-colors <?= $activeNav === 'shelf' ? 'bg-paper-200 text-ink-900' : 'text-ink-500 hover:text-ink-900 hover:bg-paper-200/60' ?>">
+                   class="hidden sm:inline-flex px-3 py-2 rounded-lg text-sm font-medium transition-colors <?= $activeNav === 'shelf' ? 'bg-paper-200 text-ink-900' : 'text-ink-500 hover:text-ink-900 hover:bg-paper-200/60' ?>">
                     Prestatgeria
                 </a>
                 <a href="/copies"
-                   class="px-2.5 sm:px-3 py-2 rounded-lg text-sm font-medium transition-colors <?= $activeNav === 'backups' ? 'bg-paper-200 text-ink-900' : 'text-ink-500 hover:text-ink-900 hover:bg-paper-200/60' ?>">
+                   class="hidden sm:inline-flex px-3 py-2 rounded-lg text-sm font-medium transition-colors <?= $activeNav === 'backups' ? 'bg-paper-200 text-ink-900' : 'text-ink-500 hover:text-ink-900 hover:bg-paper-200/60' ?>">
                     Còpies
                 </a>
                 <a href="/llibres/nou"
-                   class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-sm font-medium bg-forest-600 text-paper-50 hover:bg-forest-700 shadow-sm transition-colors">
+                   class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-forest-600 text-paper-50 hover:bg-forest-700 shadow-sm transition-colors">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M12 5v14M5 12h14"/>
                     </svg>
@@ -98,21 +98,55 @@ $pageScripts = $pageScripts ?? [];
     </header>
 
     <!-- Contingut dinàmic de cada vista -->
-    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9">
+    <main class="flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-5 pb-24 sm:py-9">
         <?= $content ?>
     </main>
 
     <!-- Peu de pàgina discret i literari -->
-    <footer class="border-t border-paper-300/70 bg-paper-50/70 mt-12">
+    <footer class="hidden sm:block border-t border-paper-300/70 bg-paper-50/70 mt-12">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-ink-400">
             <p class="font-serif italic text-sm text-ink-500">NeusiiReads — Cada lectura deixa una empremta.</p>
             <p>Dades guardades en local (SQLite)</p>
         </div>
     </footer>
 
+    <!-- Barra de navegació inferior exclusiva per a mòbil (estil app nativa) -->
+    <nav class="sm:hidden mobile-bottom-nav fixed bottom-0 inset-x-0 z-40 bg-paper-50/95 backdrop-blur-md border-t border-paper-300/90 shadow-lg"
+         aria-label="Navegació mòbil">
+        <div class="grid grid-cols-3 items-center h-16 px-2">
+            <a href="/"
+               class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-colors <?= $activeNav === 'shelf' ? 'text-forest-700 font-semibold' : 'text-ink-500' ?>">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                </svg>
+                <span class="text-[11px]">Prestatgeria</span>
+            </a>
+
+            <a href="/llibres/nou"
+               class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-colors">
+                <span class="w-10 h-7 rounded-full inline-flex items-center justify-center bg-forest-600 text-paper-50 shadow-sm">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 5v14M5 12h14"/>
+                    </svg>
+                </span>
+                <span class="text-[11px] font-medium <?= $activeNav === 'new' ? 'text-forest-700 font-semibold' : 'text-ink-700' ?>">Afegir</span>
+            </a>
+
+            <a href="/copies"
+               class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-colors <?= $activeNav === 'backups' ? 'text-forest-700 font-semibold' : 'text-ink-500' ?>">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+                    <path d="m9 12 2 2 4-4"/>
+                </svg>
+                <span class="text-[11px]">Còpies</span>
+            </a>
+        </div>
+    </nav>
+
     <!-- Contenidor de notificacions flotants (toasts) -->
     <div id="toast-container"
-         class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2.5rem)] pointer-events-none"
+         class="fixed bottom-20 sm:bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none"
          aria-live="polite"
          aria-atomic="true"></div>
 

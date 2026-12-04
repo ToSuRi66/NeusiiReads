@@ -8,77 +8,77 @@ declare(strict_types=1);
 ?>
 
 <!-- Capçalera de la prestatgeria i estadístiques -->
-<section class="mb-8">
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+<section class="mb-6 sm:mb-8">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-2 sm:gap-4 mb-4 sm:mb-6">
         <div>
-            <p class="text-xs uppercase tracking-[0.2em] text-forest-600 font-semibold mb-1">La teva biblioteca</p>
-            <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-ink-900 tracking-tight">
+            <p class="text-[11px] sm:text-xs uppercase tracking-[0.2em] text-forest-600 font-semibold mb-1">La teva biblioteca</p>
+            <h1 class="font-serif text-2xl sm:text-4xl font-semibold text-ink-900 tracking-tight">
                 Prestatgeria de lectura
             </h1>
         </div>
-        <p class="text-sm text-ink-500 max-w-md">
+        <p class="text-xs sm:text-sm text-ink-500 max-w-md hidden sm:block">
             Guarda les teves lectures, ressenyes, cites preferides i sensacions en un únic diari personal.
         </p>
     </div>
 
     <!-- Targetes de resum estadístic -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-paper-50 border border-paper-300/90 rounded-2xl p-4 sm:p-5 shadow-sm">
-            <div class="flex items-center justify-between text-ink-400 mb-2">
-                <span class="text-xs font-medium uppercase tracking-wider">Llegits el <?= e($stats['current_year']) ?></span>
-                <svg class="w-4 h-4 text-amberstar-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+        <div class="bg-paper-50 border border-paper-300/90 rounded-2xl p-3.5 sm:p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-1 text-ink-400 mb-1.5 sm:mb-2">
+                <span class="text-[11px] sm:text-xs font-medium uppercase tracking-wider truncate">Llegits el <?= e($stats['current_year']) ?></span>
+                <svg class="w-4 h-4 text-amberstar-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
                 </svg>
             </div>
-            <p class="font-serif text-3xl font-semibold text-ink-900"><?= (int) $stats['read_this_year'] ?></p>
-            <p class="text-xs text-ink-400 mt-1">Llibres acabats enguany</p>
+            <p class="font-serif text-2xl sm:text-3xl font-semibold text-ink-900"><?= (int) $stats['read_this_year'] ?></p>
+            <p class="text-[11px] sm:text-xs text-ink-400 mt-0.5 sm:mt-1">Llibres acabats enguany</p>
         </div>
 
-        <div class="bg-paper-50 border border-paper-300/90 rounded-2xl p-4 sm:p-5 shadow-sm">
-            <div class="flex items-center justify-between text-ink-400 mb-2">
-                <span class="text-xs font-medium uppercase tracking-wider">Pàgines llegides</span>
-                <svg class="w-4 h-4 text-forest-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <div class="bg-paper-50 border border-paper-300/90 rounded-2xl p-3.5 sm:p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-1 text-ink-400 mb-1.5 sm:mb-2">
+                <span class="text-[11px] sm:text-xs font-medium uppercase tracking-wider truncate">Pàgines</span>
+                <svg class="w-4 h-4 text-forest-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
                 </svg>
             </div>
-            <p class="font-serif text-3xl font-semibold text-ink-900">
+            <p class="font-serif text-2xl sm:text-3xl font-semibold text-ink-900">
                 <?= e(number_format((int) $stats['total_pages_read'], 0, ',', '.')) ?>
             </p>
-            <p class="text-xs text-ink-400 mt-1">Sumades dels llibres llegits</p>
+            <p class="text-[11px] sm:text-xs text-ink-400 mt-0.5 sm:mt-1">Dels llibres llegits</p>
         </div>
 
-        <div class="bg-paper-50 border border-paper-300/90 rounded-2xl p-4 sm:p-5 shadow-sm">
-            <div class="flex items-center justify-between text-ink-400 mb-2">
-                <span class="text-xs font-medium uppercase tracking-wider">En curs</span>
-                <svg class="w-4 h-4 text-terracotta-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <div class="bg-paper-50 border border-paper-300/90 rounded-2xl p-3.5 sm:p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-1 text-ink-400 mb-1.5 sm:mb-2">
+                <span class="text-[11px] sm:text-xs font-medium uppercase tracking-wider truncate">En curs</span>
+                <svg class="w-4 h-4 text-terracotta-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
                     <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
                 </svg>
             </div>
-            <p class="font-serif text-3xl font-semibold text-ink-900"><?= (int) $stats['currently_reading'] ?></p>
-            <p class="text-xs text-ink-400 mt-1">Llibres que estàs llegint ara</p>
+            <p class="font-serif text-2xl sm:text-3xl font-semibold text-ink-900"><?= (int) $stats['currently_reading'] ?></p>
+            <p class="text-[11px] sm:text-xs text-ink-400 mt-0.5 sm:mt-1">Llegint ara mateix</p>
         </div>
 
-        <div class="bg-paper-50 border border-paper-300/90 rounded-2xl p-4 sm:p-5 shadow-sm">
-            <div class="flex items-center justify-between text-ink-400 mb-2">
-                <span class="text-xs font-medium uppercase tracking-wider">Total al diari</span>
-                <svg class="w-4 h-4 text-ink-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <div class="bg-paper-50 border border-paper-300/90 rounded-2xl p-3.5 sm:p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-1 text-ink-400 mb-1.5 sm:mb-2">
+                <span class="text-[11px] sm:text-xs font-medium uppercase tracking-wider truncate">Total</span>
+                <svg class="w-4 h-4 text-ink-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
                     <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
                 </svg>
             </div>
-            <p class="font-serif text-3xl font-semibold text-ink-900"><?= (int) $stats['total_books'] ?></p>
-            <p class="text-xs text-ink-400 mt-1">Títols registrats</p>
+            <p class="font-serif text-2xl sm:text-3xl font-semibold text-ink-900"><?= (int) $stats['total_books'] ?></p>
+            <p class="text-[11px] sm:text-xs text-ink-400 mt-0.5 sm:mt-1">Títols registrats</p>
         </div>
     </div>
 </section>
 
 <!-- Barra de filtres i cerca en temps real -->
-<section class="bg-paper-50 border border-paper-300/90 rounded-2xl p-4 sm:p-5 shadow-sm mb-7" aria-label="Filtres de la prestatgeria">
-    <div class="flex flex-wrap items-center gap-2 pb-4 border-b border-paper-200" role="tablist" aria-label="Filtrar per estat">
+<section class="bg-paper-50 border border-paper-300/90 rounded-2xl p-3.5 sm:p-5 shadow-sm mb-5 sm:mb-7" aria-label="Filtres de la prestatgeria">
+    <div class="flex items-center gap-2 pb-3.5 border-b border-paper-200 overflow-x-auto no-scrollbar sm:flex-wrap sm:overflow-visible" role="tablist" aria-label="Filtrar per estat">
         <button type="button"
                 data-status-filter="ALL"
-                class="status-pill active inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-colors bg-forest-600 text-paper-50 border-forest-600">
+                class="status-pill active shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-colors bg-forest-600 text-paper-50 border-forest-600">
             <span>Tots</span>
             <span data-pill-count class="px-1.5 py-0.5 rounded-full text-[11px] bg-paper-50/20 text-paper-50"><?= (int) $stats['total_books'] ?></span>
         </button>
@@ -86,7 +86,7 @@ declare(strict_types=1);
         <?php foreach (BOOK_STATUSES as $statusKey => $meta): ?>
             <button type="button"
                     data-status-filter="<?= e($statusKey) ?>"
-                    class="status-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-colors bg-paper-100 text-ink-700 border-paper-300 hover:bg-paper-200">
+                    class="status-pill shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-colors bg-paper-100 text-ink-700 border-paper-300 hover:bg-paper-200">
                 <span class="w-1.5 h-1.5 rounded-full <?= e($meta['dot_class']) ?>"></span>
                 <span><?= e($meta['label']) ?></span>
                 <span data-pill-count class="px-1.5 py-0.5 rounded-full text-[11px] bg-paper-200 text-ink-500"><?= (int) ($stats['counts_by_status'][$statusKey] ?? 0) ?></span>
@@ -94,8 +94,8 @@ declare(strict_types=1);
         <?php endforeach; ?>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 pt-4">
-        <div class="lg:col-span-5 relative">
+    <div class="grid grid-cols-2 lg:grid-cols-12 gap-2.5 sm:gap-3 pt-3.5">
+        <div class="col-span-2 lg:col-span-5 relative">
             <label for="shelf-search" class="sr-only">Cerca per títol o autor</label>
             <svg class="w-4 h-4 text-ink-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
@@ -103,13 +103,13 @@ declare(strict_types=1);
             <input type="search"
                    id="shelf-search"
                    placeholder="Cerca per títol o autor..."
-                   class="w-full pl-10 pr-4 py-2.5 text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600 transition">
+                   class="w-full pl-10 pr-4 py-2.5 text-base sm:text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600 transition">
         </div>
 
-        <div class="lg:col-span-3">
+        <div class="col-span-1 lg:col-span-3">
             <label for="shelf-genre" class="sr-only">Filtrar per gènere</label>
             <select id="shelf-genre"
-                    class="w-full px-3.5 py-2.5 text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600 transition">
+                    class="w-full px-3 py-2.5 text-base sm:text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600 transition">
                 <option value="">Tots els gèneres</option>
                 <?php foreach ($stats['all_genres'] as $genre): ?>
                     <option value="<?= e(mb_strtolower($genre, 'UTF-8')) ?>"><?= e($genre) ?></option>
@@ -117,27 +117,27 @@ declare(strict_types=1);
             </select>
         </div>
 
-        <div class="lg:col-span-2">
+        <div class="col-span-1 lg:col-span-2">
             <label for="shelf-rating" class="sr-only">Filtrar per puntuació</label>
             <select id="shelf-rating"
-                    class="w-full px-3.5 py-2.5 text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600 transition">
+                    class="w-full px-3 py-2.5 text-base sm:text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600 transition">
                 <option value="">Qualsevol nota</option>
                 <option value="4.5">4,5+ estrelles</option>
                 <option value="4">4+ estrelles</option>
                 <option value="3">3+ estrelles</option>
-                <option value="UNRATED">Sense puntuació</option>
+                <option value="UNRATED">Sense nota</option>
             </select>
         </div>
 
-        <div class="lg:col-span-2">
+        <div class="col-span-2 lg:col-span-2">
             <label for="shelf-sort" class="sr-only">Ordenar llibres</label>
             <select id="shelf-sort"
-                    class="w-full px-3.5 py-2.5 text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600 transition">
-                <option value="recent">Més recents</option>
-                <option value="rating">Millor puntuats</option>
-                <option value="end_date">Data lectura</option>
-                <option value="title">Títol (A–Z)</option>
-                <option value="author">Autor (A–Z)</option>
+                    class="w-full px-3 py-2.5 text-base sm:text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600 transition">
+                <option value="recent">Ordenar: Més recents</option>
+                <option value="rating">Ordenar: Millor puntuats</option>
+                <option value="end_date">Ordenar: Data lectura</option>
+                <option value="title">Ordenar: Títol (A–Z)</option>
+                <option value="author">Ordenar: Autor (A–Z)</option>
             </select>
         </div>
     </div>
@@ -172,7 +172,7 @@ declare(strict_types=1);
         </a>
     </section>
 <?php else: ?>
-    <section id="books-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
+    <section id="books-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-5">
         <?php foreach ($books as $book): ?>
             <?php require dirname(__DIR__) . '/partials/book-card.php'; ?>
         <?php endforeach; ?>

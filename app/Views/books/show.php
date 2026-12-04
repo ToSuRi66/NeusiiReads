@@ -17,29 +17,30 @@ $genresList = parseGenres((string) ($book['genres'] ?? ''));
 
 <div id="book-detail-page" data-book-id="<?= (int) $book['id'] ?>">
     <!-- Barra superior -->
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+    <div class="flex flex-wrap items-center justify-between gap-2.5 mb-5 sm:mb-6">
         <a href="/"
            class="inline-flex items-center gap-1.5 text-sm text-ink-500 hover:text-forest-700 transition-colors">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="m15 18-6-6 6-6"/>
             </svg>
-            <span>Tornar a la prestatgeria</span>
+            <span class="hidden sm:inline">Tornar a la prestatgeria</span>
+            <span class="sm:hidden">Prestatgeria</span>
         </a>
 
         <div class="flex items-center gap-2">
             <a href="/llibres/<?= (int) $book['id'] ?>/editar"
-               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-paper-300 bg-paper-50 text-ink-700 text-sm font-medium hover:bg-paper-200 transition-colors">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+               class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl border border-paper-300 bg-paper-50 text-ink-700 text-xs sm:text-sm font-medium hover:bg-paper-200 transition-colors">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M12 20h9"/>
                     <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
                 </svg>
-                <span>Editar fitxa</span>
+                <span>Editar</span>
             </a>
 
             <button type="button"
                     id="open-delete-modal-btn"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-terracotta-200 bg-terracotta-50 text-terracotta-700 text-sm font-medium hover:bg-terracotta-100 transition-colors">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl border border-terracotta-200 bg-terracotta-50 text-terracotta-700 text-xs sm:text-sm font-medium hover:bg-terracotta-100 transition-colors">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M3 6h18"/>
                     <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
                     <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
@@ -50,12 +51,12 @@ $genresList = parseGenres((string) ($book['genres'] ?? ''));
     </div>
 
     <!-- Doble pàgina de diari -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-7 items-start">
 
         <!-- Columna esquerra: Portada i metadades -->
         <aside class="lg:col-span-4 space-y-5">
-            <div class="bg-paper-50 border border-paper-300/90 rounded-3xl p-5 sm:p-6 shadow-sm">
-                <div class="max-w-[240px] mx-auto aspect-[2/3] rounded-xl overflow-hidden bg-paper-200 book-cover-frame book-cover-large relative">
+            <div class="bg-paper-50 border border-paper-300/90 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm">
+                <div class="max-w-[175px] sm:max-w-[240px] mx-auto aspect-[2/3] rounded-xl overflow-hidden bg-paper-200 book-cover-frame book-cover-large relative">
                     <?php if ($coverUrl !== ''): ?>
                         <img src="<?= e($coverUrl) ?>"
                              alt="Portada de <?= e($book['title']) ?>"
@@ -186,8 +187,8 @@ $genresList = parseGenres((string) ($book['genres'] ?? ''));
         </aside>
 
         <!-- Columna dreta: Títol + Ressenya + Cites + Notes -->
-        <div class="lg:col-span-8 space-y-6">
-            <section class="bg-paper-50 border border-paper-300/90 rounded-3xl p-6 sm:p-8 shadow-sm">
+        <div class="lg:col-span-8 space-y-5 sm:space-y-6">
+            <section class="bg-paper-50 border border-paper-300/90 rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-sm">
                 <div class="flex flex-wrap items-center gap-2 mb-3">
                     <span id="detail-status-badge"
                           class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border <?= e($statusMeta['badge_class']) ?>">
@@ -198,18 +199,18 @@ $genresList = parseGenres((string) ($book['genres'] ?? ''));
                     <span class="text-xs text-ink-500"><?= e($formatLabel) ?></span>
                 </div>
 
-                <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-ink-900 leading-tight">
+                <h1 class="font-serif text-2xl sm:text-4xl font-semibold text-ink-900 leading-tight break-words">
                     <?= e($book['title']) ?>
                 </h1>
-                <p class="font-serif italic text-lg sm:text-xl text-ink-500 mt-1.5">
+                <p class="font-serif italic text-base sm:text-xl text-ink-500 mt-1.5 break-words">
                     per <?= e($book['author']) ?>
                 </p>
             </section>
 
             <!-- Ressenya -->
-            <section class="bg-paper-50 border border-paper-300/90 rounded-3xl p-6 sm:p-8 shadow-sm">
+            <section class="bg-paper-50 border border-paper-300/90 rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-sm">
                 <div class="flex items-center justify-between gap-2 pb-3 border-b border-paper-200 mb-4">
-                    <h2 class="font-serif text-2xl font-semibold text-ink-900">Ressenya i opinions personals</h2>
+                    <h2 class="font-serif text-xl sm:text-2xl font-semibold text-ink-900">Ressenya i opinions personals</h2>
                     <div class="flex items-center gap-2 shrink-0">
                         <span id="review-save-status" class="text-xs font-medium text-ink-400" aria-live="polite"></span>
                         <button type="button"
@@ -220,7 +221,7 @@ $genresList = parseGenres((string) ($book['genres'] ?? ''));
                     </div>
                 </div>
 
-                <div id="review-display" class="cursor-text rounded-xl -mx-2 px-2 py-1 hover:bg-paper-100/70 transition-colors" title="Clica per escriure o editar">
+                <div id="review-display" class="cursor-text rounded-xl -mx-2 px-2 py-1 hover:bg-paper-100/70 transition-colors break-words" title="Clica per escriure o editar">
                     <?php if (trim((string) $book['review']) !== ''): ?>
                         <div class="text-[15px] leading-7 text-ink-700 whitespace-pre-line"><?= e($book['review']) ?></div>
                     <?php else: ?>
@@ -234,12 +235,12 @@ $genresList = parseGenres((string) ($book['genres'] ?? ''));
                     <textarea id="review-inline-textarea"
                               rows="6"
                               placeholder="Escriu aquí la teva ressenya personal..."
-                              class="w-full px-4 py-3 text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 leading-relaxed focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600"><?= e($book['review']) ?></textarea>
+                              class="w-full px-3.5 sm:px-4 py-3 text-base sm:text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 leading-relaxed focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600"><?= e($book['review']) ?></textarea>
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-[11px] text-ink-400">Es guarda automàticament mentre escrius</span>
                         <button type="submit"
                                 id="done-review-edit-btn"
-                                class="px-4 py-1.5 rounded-lg text-xs font-medium bg-forest-600 text-paper-50 hover:bg-forest-700 transition-colors">
+                                class="px-4 py-1.5 rounded-lg text-xs font-medium bg-forest-600 text-paper-50 hover:bg-forest-700 transition-colors shrink-0">
                             Fet
                         </button>
                     </div>
@@ -247,18 +248,18 @@ $genresList = parseGenres((string) ($book['genres'] ?? ''));
             </section>
 
             <!-- Cites preferides -->
-            <section class="bg-paper-50 border border-paper-300/90 rounded-3xl p-6 sm:p-8 shadow-sm">
+            <section class="bg-paper-50 border border-paper-300/90 rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-sm">
                 <div class="flex items-center justify-between gap-2 pb-3 border-b border-paper-200 mb-5">
                     <div>
-                        <h2 class="font-serif text-2xl font-semibold text-ink-900">Cites preferides</h2>
+                        <h2 class="font-serif text-xl sm:text-2xl font-semibold text-ink-900">Cites preferides</h2>
                         <p class="text-xs text-ink-400 mt-0.5">Fragments i frases que vols recordar</p>
                     </div>
-                    <span id="quotes-count-badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-paper-200 text-ink-700">
+                    <span id="quotes-count-badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-paper-200 text-ink-700 shrink-0">
                         <?= count($quotes) ?> <?= count($quotes) === 1 ? 'cita' : 'cites' ?>
                     </span>
                 </div>
 
-                <form id="add-quote-form" class="bg-paper-100 border border-paper-300/80 rounded-2xl p-4 mb-5 space-y-3">
+                <form id="add-quote-form" class="bg-paper-100 border border-paper-300/80 rounded-2xl p-3.5 sm:p-4 mb-5 space-y-3">
                     <label for="new-quote-text" class="block text-xs font-semibold uppercase tracking-wider text-ink-500">
                         Afegir una nova cita
                     </label>
@@ -266,7 +267,7 @@ $genresList = parseGenres((string) ($book['genres'] ?? ''));
                               rows="2"
                               required
                               placeholder="«Escriu aquí la frase o fragment preferit...»"
-                              class="w-full px-3.5 py-2.5 text-sm bg-paper-50 border border-paper-300 rounded-xl text-ink-900 font-serif italic focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600"></textarea>
+                              class="w-full px-3.5 py-2.5 text-base sm:text-sm bg-paper-50 border border-paper-300 rounded-xl text-ink-900 font-serif italic focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600"></textarea>
 
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                         <div class="flex items-center gap-2">
@@ -276,12 +277,12 @@ $genresList = parseGenres((string) ($book['genres'] ?? ''));
                                    min="1"
                                    max="50000"
                                    placeholder="Ex: 142"
-                                   class="w-24 px-3 py-1.5 text-xs bg-paper-50 border border-paper-300 rounded-lg text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+                                   class="w-24 px-3 py-1.5 text-base sm:text-xs bg-paper-50 border border-paper-300 rounded-lg text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
                         </div>
 
                         <button type="submit"
                                 id="add-quote-submit"
-                                class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-forest-600 text-paper-50 text-xs font-medium hover:bg-forest-700 transition-colors">
+                                class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-xl bg-forest-600 text-paper-50 text-xs font-medium hover:bg-forest-700 transition-colors">
                             <span>Guardar cita</span>
                         </button>
                     </div>
@@ -290,7 +291,7 @@ $genresList = parseGenres((string) ($book['genres'] ?? ''));
                 <div id="quotes-list" class="space-y-3.5">
                     <?php foreach ($quotes as $quote): ?>
                         <blockquote data-quote-id="<?= (int) $quote['id'] ?>"
-                                    class="quote-card bg-paper-100/90 border border-paper-300/80 rounded-2xl pl-10 pr-4 py-4">
+                                    class="quote-card bg-paper-100/90 border border-paper-300/80 rounded-2xl pl-8 sm:pl-10 pr-3.5 sm:pr-4 py-3.5 sm:py-4 break-words">
                             <p class="font-serif italic text-base sm:text-[17px] leading-relaxed text-ink-900 whitespace-pre-line">
                                 <?= e($quote['text']) ?>
                             </p>
@@ -321,9 +322,9 @@ $genresList = parseGenres((string) ($book['genres'] ?? ''));
             </section>
 
             <!-- Sensacions / Notes lliures -->
-            <section class="journal-notebook border border-paper-300/90 rounded-3xl p-6 sm:p-8 shadow-sm">
+            <section class="journal-notebook border border-paper-300/90 rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-sm">
                 <div class="flex items-center justify-between gap-2 pb-3 border-b border-paper-300/70 mb-4">
-                    <h2 class="font-serif text-2xl font-semibold text-ink-900">Sensacions i notes lliures</h2>
+                    <h2 class="font-serif text-xl sm:text-2xl font-semibold text-ink-900">Sensacions i notes lliures</h2>
                     <div class="flex items-center gap-2 shrink-0">
                         <span id="notes-save-status" class="text-xs font-medium text-ink-400" aria-live="polite"></span>
                         <button type="button"
@@ -334,7 +335,7 @@ $genresList = parseGenres((string) ($book['genres'] ?? ''));
                     </div>
                 </div>
 
-                <div id="notes-display" class="cursor-text rounded-xl -mx-2 px-2 py-1 hover:bg-paper-50/70 transition-colors" title="Clica per escriure o editar">
+                <div id="notes-display" class="cursor-text rounded-xl -mx-2 px-2 py-1 hover:bg-paper-50/70 transition-colors break-words" title="Clica per escriure o editar">
                     <?php if (trim((string) $book['notes']) !== ''): ?>
                         <div class="text-[15px] leading-8 text-ink-700 whitespace-pre-line"><?= e($book['notes']) ?></div>
                     <?php else: ?>
@@ -348,12 +349,12 @@ $genresList = parseGenres((string) ($book['genres'] ?? ''));
                     <textarea id="notes-inline-textarea"
                               rows="5"
                               placeholder="Anota aquí les teves sensacions i notes lliures..."
-                              class="w-full px-4 py-3 text-sm bg-paper-50 border border-paper-300 rounded-xl text-ink-900 leading-relaxed focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600"><?= e($book['notes']) ?></textarea>
+                              class="w-full px-3.5 sm:px-4 py-3 text-base sm:text-sm bg-paper-50 border border-paper-300 rounded-xl text-ink-900 leading-relaxed focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600"><?= e($book['notes']) ?></textarea>
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-[11px] text-ink-400">Es guarda automàticament mentre escrius</span>
                         <button type="submit"
                                 id="done-notes-edit-btn"
-                                class="px-4 py-1.5 rounded-lg text-xs font-medium bg-forest-600 text-paper-50 hover:bg-forest-700 transition-colors">
+                                class="px-4 py-1.5 rounded-lg text-xs font-medium bg-forest-600 text-paper-50 hover:bg-forest-700 transition-colors shrink-0">
                             Fet
                         </button>
                     </div>

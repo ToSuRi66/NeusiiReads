@@ -36,41 +36,41 @@ $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
         </a>
     </div>
 
-    <div class="mb-7">
-        <p class="text-xs uppercase tracking-[0.2em] text-forest-600 font-semibold mb-1">
+    <div class="mb-5 sm:mb-7">
+        <p class="text-[11px] sm:text-xs uppercase tracking-[0.2em] text-forest-600 font-semibold mb-1">
             <?= $isEditing ? 'Edició de fitxa' : 'Nova entrada al diari' ?>
         </p>
-        <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-ink-900">
+        <h1 class="font-serif text-2xl sm:text-4xl font-semibold text-ink-900 break-words">
             <?= $isEditing ? 'Editar «' . e($book['title']) . '»' : 'Afegir un llibre nou' ?>
         </h1>
     </div>
 
     <!-- Cerca automàtica a Apple Books i Open Library -->
-    <section class="bg-forest-50/70 border border-forest-200/80 rounded-2xl p-5 sm:p-6 mb-7">
-        <div class="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+    <section class="bg-forest-50/70 border border-forest-200/80 rounded-2xl p-4 sm:p-6 mb-5 sm:mb-7">
+        <div class="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
             <div>
                 <h2 class="font-serif text-lg sm:text-xl font-semibold text-forest-700 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-forest-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <svg class="w-5 h-5 text-forest-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
                     </svg>
-                    Autocompleta des del catàleg de llibres
+                    Autocompleta des del catàleg
                 </h2>
                 <p class="text-xs sm:text-sm text-ink-500 mt-0.5">
-                    Cerca per títol, autor o ISBN a <strong>Apple Books</strong> i <strong>Open Library</strong> per omplir automàticament títol, autor, portada, pàgines i any.
+                    Cerca per títol, autor o ISBN a <strong>Apple Books</strong> i <strong>Open Library</strong>.
                 </p>
             </div>
 
-            <div class="inline-flex items-center gap-1 shrink-0" role="group" aria-label="Font de cerca">
+            <div class="grid grid-cols-3 sm:inline-flex items-center gap-1.5 shrink-0" role="group" aria-label="Font de cerca">
                 <button type="button" data-search-source="all"
-                        class="px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors bg-forest-600 text-paper-50 border-forest-600">
+                        class="px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-medium border transition-colors bg-forest-600 text-paper-50 border-forest-600 text-center">
                     Tots
                 </button>
                 <button type="button" data-search-source="apple"
-                        class="px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors bg-paper-50 text-ink-700 border-paper-300 hover:bg-paper-200">
+                        class="px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-medium border transition-colors bg-paper-50 text-ink-700 border-paper-300 hover:bg-paper-200 text-center">
                     Apple Books
                 </button>
                 <button type="button" data-search-source="openlibrary"
-                        class="px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors bg-paper-50 text-ink-700 border-paper-300 hover:bg-paper-200">
+                        class="px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-medium border transition-colors bg-paper-50 text-ink-700 border-paper-300 hover:bg-paper-200 text-center">
                     Open Library
                 </button>
             </div>
@@ -79,8 +79,8 @@ $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
         <div class="flex flex-col sm:flex-row gap-2.5">
             <input type="text"
                    id="ol-search-input"
-                   placeholder="Ex: La plaça del Diamant, Alas de sangre, 9788408280491..."
-                   class="flex-1 px-4 py-2.5 text-sm bg-paper-50 border border-forest-200 rounded-xl text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+                   placeholder="Ex: La plaça del Diamant, Alas de sangre, ISBN..."
+                   class="flex-1 min-w-0 px-3.5 sm:px-4 py-2.5 text-base sm:text-sm bg-paper-50 border border-forest-200 rounded-xl text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
             <button type="button"
                     id="ol-search-btn"
                     class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-forest-600 text-paper-50 text-sm font-medium hover:bg-forest-700 transition-colors shrink-0">
@@ -89,24 +89,24 @@ $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
         </div>
 
         <p id="ol-search-status" class="hidden text-xs text-ink-500 mt-3"></p>
-        <div id="ol-results" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4"></div>
+        <div id="ol-results" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 mt-4"></div>
     </section>
 
     <!-- Formulari principal -->
     <form id="book-form"
           data-mode="<?= $isEditing ? 'edit' : 'create' ?>"
           data-book-id="<?= $isEditing ? (int) $book['id'] : '' ?>"
-          class="space-y-6">
+          class="space-y-5 sm:space-y-6">
 
-        <section class="bg-paper-50 border border-paper-300/90 rounded-2xl p-5 sm:p-7 shadow-sm">
+        <section class="bg-paper-50 border border-paper-300/90 rounded-2xl p-4 sm:p-7 shadow-sm">
             <h2 class="font-serif text-xl font-semibold text-ink-900 pb-3 border-b border-paper-200 mb-5">
                 Dades del llibre
             </h2>
 
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6">
                 <!-- Columna de portada -->
                 <div class="md:col-span-4 flex flex-col items-center">
-                    <div class="w-44 aspect-[2/3] rounded-xl bg-paper-200 border border-paper-300 overflow-hidden book-cover-frame relative shadow-sm flex items-center justify-center">
+                    <div class="w-36 sm:w-44 aspect-[2/3] rounded-xl bg-paper-200 border border-paper-300 overflow-hidden book-cover-frame relative shadow-sm flex items-center justify-center">
                         <img id="cover-preview-img"
                              src="<?= e($currentCover) ?>"
                              alt="Previsualització de la portada"
@@ -164,7 +164,7 @@ $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
                                required
                                value="<?= $isEditing ? e($book['title']) : '' ?>"
                                placeholder="Títol del llibre"
-                               class="w-full px-3.5 py-2.5 text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+                               class="w-full px-3.5 py-2.5 text-base sm:text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
                     </div>
 
                     <div>
@@ -177,7 +177,7 @@ $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
                                required
                                value="<?= $isEditing ? e($book['author']) : '' ?>"
                                placeholder="Nom de l'autor o autora"
-                               class="w-full px-3.5 py-2.5 text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+                               class="w-full px-3.5 py-2.5 text-base sm:text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
                     </div>
 
                     <!-- Selector visual destacat d'estat de lectura -->
@@ -214,7 +214,7 @@ $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
                         <label for="format" class="block text-sm font-medium text-ink-700 mb-1">Format</label>
                         <select id="format"
                                 name="format"
-                                class="w-full px-3.5 py-2.5 text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+                                class="w-full px-3.5 py-2.5 text-base sm:text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
                             <?php foreach (BOOK_FORMATS as $key => $label): ?>
                                 <option value="<?= e($key) ?>" <?= $currentFormat === $key ? 'selected' : '' ?>>
                                     <?= e($label) ?>
@@ -223,7 +223,7 @@ $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
                         </select>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
                         <div>
                             <label for="page_count" class="block text-sm font-medium text-ink-700 mb-1">Pàgines</label>
                             <input type="number"
@@ -233,7 +233,7 @@ $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
                                    max="50000"
                                    value="<?= $isEditing && $book['page_count'] !== null ? (int) $book['page_count'] : '' ?>"
                                    placeholder="Ex: 320"
-                                   class="w-full px-3.5 py-2.5 text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+                                   class="w-full px-3.5 py-2.5 text-base sm:text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
                         </div>
 
                         <div>
@@ -245,37 +245,37 @@ $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
                                    max="2100"
                                    value="<?= $isEditing && $book['published_year'] !== null ? (int) $book['published_year'] : '' ?>"
                                    placeholder="Ex: 1962"
-                                   class="w-full px-3.5 py-2.5 text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+                                   class="w-full px-3.5 py-2.5 text-base sm:text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
                         </div>
 
-                        <div>
+                        <div class="col-span-2 sm:col-span-1">
                             <label for="isbn" class="block text-sm font-medium text-ink-700 mb-1">ISBN</label>
                             <input type="text"
                                    id="isbn"
                                    name="isbn"
                                    value="<?= $isEditing && $book['isbn'] !== null ? e($book['isbn']) : '' ?>"
                                    placeholder="Opcional"
-                                   class="w-full px-3.5 py-2.5 text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+                                   class="w-full px-3.5 py-2.5 text-base sm:text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                        <div class="min-w-0">
                             <label for="start_date" class="block text-sm font-medium text-ink-700 mb-1">Data d'inici</label>
                             <input type="date"
                                    id="start_date"
                                    name="start_date"
                                    value="<?= $isEditing && $book['start_date'] !== null ? e($book['start_date']) : '' ?>"
-                                   class="w-full px-3.5 py-2.5 text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+                                   class="w-full min-w-0 px-3.5 py-2.5 text-base sm:text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
                         </div>
 
-                        <div>
+                        <div class="min-w-0">
                             <label for="end_date" class="block text-sm font-medium text-ink-700 mb-1">Data de finalització</label>
                             <input type="date"
                                    id="end_date"
                                    name="end_date"
                                    value="<?= $isEditing && $book['end_date'] !== null ? e($book['end_date']) : '' ?>"
-                                   class="w-full px-3.5 py-2.5 text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+                                   class="w-full min-w-0 px-3.5 py-2.5 text-base sm:text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
                         </div>
                     </div>
 
@@ -288,7 +288,7 @@ $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
                                name="genres"
                                value="<?= e($currentGenres) ?>"
                                placeholder="Ex: Novel·la, Històrica, Clàssic"
-                               class="w-full px-3.5 py-2.5 text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+                               class="w-full px-3.5 py-2.5 text-base sm:text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
 
                         <!-- Gèneres suggerits automàticament pel llibre cercat -->
                         <div id="book-detected-genres" class="hidden mt-2 flex flex-wrap items-center gap-1.5"></div>
@@ -342,7 +342,7 @@ $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
             </div>
         </section>
 
-        <section class="bg-paper-50 border border-paper-300/90 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+        <section class="bg-paper-50 border border-paper-300/90 rounded-2xl p-4 sm:p-7 shadow-sm space-y-5">
             <h2 class="font-serif text-xl font-semibold text-ink-900 pb-3 border-b border-paper-200">
                 Pàgines del diari
             </h2>
@@ -355,7 +355,7 @@ $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
                           name="review"
                           rows="5"
                           placeholder="Què t'ha semblat la història, els personatges, l'estil de l'autor...?"
-                          class="w-full px-4 py-3 text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 leading-relaxed focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600"><?= $isEditing ? e($book['review']) : '' ?></textarea>
+                          class="w-full px-3.5 sm:px-4 py-3 text-base sm:text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 leading-relaxed focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600"><?= $isEditing ? e($book['review']) : '' ?></textarea>
             </div>
 
             <div>
@@ -366,7 +366,7 @@ $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
                           name="notes"
                           rows="4"
                           placeholder="On l'has llegit, records associats, teories, recomanacions..."
-                          class="w-full px-4 py-3 text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 leading-relaxed focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600"><?= $isEditing ? e($book['notes']) : '' ?></textarea>
+                          class="w-full px-3.5 sm:px-4 py-3 text-base sm:text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 leading-relaxed focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600"><?= $isEditing ? e($book['notes']) : '' ?></textarea>
             </div>
 
             <?php if (!$isEditing): ?>
@@ -386,14 +386,14 @@ $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
             <?php endif; ?>
         </section>
 
-        <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-1">
+        <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 pt-1">
             <a href="<?= e($backUrl) ?>"
-               class="px-5 py-2.5 rounded-xl border border-paper-300 bg-paper-50 text-ink-700 text-sm font-medium text-center hover:bg-paper-200 transition-colors">
+               class="px-5 py-3 sm:py-2.5 rounded-xl border border-paper-300 bg-paper-50 text-ink-700 text-sm font-medium text-center hover:bg-paper-200 transition-colors">
                 Cancel·lar
             </a>
             <button type="submit"
                     id="submit-book-btn"
-                    class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-forest-600 text-paper-50 text-sm font-medium hover:bg-forest-700 shadow-sm transition-colors">
+                    class="inline-flex items-center justify-center gap-2 px-6 py-3 sm:py-2.5 rounded-xl bg-forest-600 text-paper-50 text-sm font-medium hover:bg-forest-700 shadow-sm transition-colors">
                 <span><?= $isEditing ? 'Guardar canvis' : 'Guardar al diari' ?></span>
             </button>
         </div>

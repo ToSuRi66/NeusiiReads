@@ -65,6 +65,11 @@ html.dark {
     --color-amberstar-500: 212 151 48;
 }
 
+html,
+body {
+    overflow-x: clip;
+}
+
 body {
     background-color: rgb(var(--color-paper-100));
     background-image:
@@ -72,6 +77,26 @@ body {
         linear-gradient(180deg, rgba(255, 253, 249, 0.65) 0%, rgba(250, 247, 242, 1) 300px);
     background-size: 24px 24px, 100% 100%;
     transition: background-color 0.2s ease, color 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.mobile-bottom-nav {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (pointer: coarse) {
+    .star-picker-item {
+        padding: 4px 2px;
+    }
 }
 
 html.dark body {

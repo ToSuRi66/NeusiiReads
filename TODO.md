@@ -6,7 +6,7 @@ Full de ruta d'idees, millores i tasques pendents per evolucionar el diari de le
 
 ## Prioritat alta (més valor per al dia a dia)
 
-- [ ] **Revisió completa del disseny *responsive* per a mòbil:** arreglar la barra de navegació superior (evitar que els botons s'apretin o desbordin en pantalles petites), adaptar formularis, píndoles de filtre, fitxa del llibre, noms de fitxers a `/copies` i mides tàctils (estrelles, botons i inputs) perquè al mòbil es vegi i s'usi com una app nativa.
+- [x] **Revisió completa del disseny *responsive* per a mòbil:** barra inferior tipus app nativa en mòbil, capçalera neta, píndoles amb scroll horitzontal, inputs 16px (sense auto-zoom a iOS), targetes/fitxa/còpies sense desbordaments i àrees tàctils còmodes.
 - [ ] **Simplificar selecció de dates / calendari:** botons ràpids (`Avui`, `Ahir`), assignació automàtica en canviar d'estat (`Llegint` / `Llegit`) i selector ràpid Dia/Mes/Any per a llibres antics.
 - [x] **Autocompletar o suggerir gèneres del llibre:** els gèneres d'Apple Books i Open Library es mapegen automàticament al català en cercar un llibre, i tots els gèneres creats per la usuària apareixen com a botons clicables reutilitzables al formulari.
 - [ ] **Progrés de lectura en curs (`LLEGINT`):** camp de pàgina actual (o percentatge) amb una barra de progrés discreta a la targeta i a la fitxa del llibre.

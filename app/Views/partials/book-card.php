@@ -73,16 +73,16 @@ $paletteClass = $fallbackPalettes[$id % count($fallbackPalettes)];
             <?php endif; ?>
 
             <!-- Etiqueta d'estat superposada -->
-            <span class="absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border shadow-sm backdrop-blur-sm <?= e($statusMeta['badge_class']) ?>">
+            <span class="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-medium border shadow-sm backdrop-blur-sm <?= e($statusMeta['badge_class']) ?>">
                 <span class="w-1.5 h-1.5 rounded-full <?= e($statusMeta['dot_class']) ?>"></span>
                 <?= e($statusMeta['label']) ?>
             </span>
         </div>
 
         <!-- Informació principal de la targeta -->
-        <div class="p-4 flex flex-col flex-1 justify-between gap-2.5">
+        <div class="p-3 sm:p-4 flex flex-col flex-1 justify-between gap-2">
             <div>
-                <h2 class="font-serif text-base sm:text-[17px] font-semibold text-ink-900 leading-snug line-clamp-2 group-hover:text-forest-700 transition-colors">
+                <h2 class="font-serif text-[15px] sm:text-[17px] font-semibold text-ink-900 leading-snug line-clamp-2 group-hover:text-forest-700 transition-colors">
                     <?= e($title) ?>
                 </h2>
                 <p class="text-xs sm:text-sm text-ink-500 mt-0.5 line-clamp-1">
@@ -91,9 +91,9 @@ $paletteClass = $fallbackPalettes[$id % count($fallbackPalettes)];
             </div>
 
             <div class="pt-2 border-t border-paper-200 flex flex-col gap-1.5">
-                <div class="flex items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                     <?= renderStarsHtml($rating, 'w-3.5 h-3.5') ?>
-                    <span class="text-[11px] text-ink-400 shrink-0"><?= e($formatLabel) ?></span>
+                    <span class="text-[10px] sm:text-[11px] text-ink-400 shrink-0"><?= e($formatLabel) ?></span>
                 </div>
 
                 <?php if (!empty($genresList)): ?>

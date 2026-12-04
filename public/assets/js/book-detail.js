@@ -352,7 +352,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function buildQuoteElement(quote) {
         const el = document.createElement('blockquote');
         el.dataset.quoteId = String(quote.id);
-        el.className = 'quote-card bg-paper-100/90 border border-paper-300/80 rounded-2xl pl-10 pr-4 py-4';
+        el.className = 'quote-card bg-paper-100/90 border border-paper-300/80 rounded-2xl pl-8 sm:pl-10 pr-3.5 sm:pr-4 py-3.5 sm:py-4 break-words';
 
         const pageHtml = quote.page !== null && quote.page !== undefined
             ? `<span class="px-2 py-0.5 rounded-md bg-paper-200 text-ink-700 font-medium">pàg. ${escapeHtml(quote.page)}</span>`
