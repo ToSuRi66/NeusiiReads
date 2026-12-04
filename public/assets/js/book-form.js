@@ -8,7 +8,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     'use strict';
 
-    const { escapeHtml, formatRating, showToast, apiRequest, createStarPicker } = window.NeusiiApp;
+    const { escapeHtml, formatRating, getLocalIsoDate, showToast, apiRequest, createStarPicker } = window.NeusiiApp;
 
     const form = document.getElementById('book-form');
     if (!form) return;
@@ -70,10 +70,57 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    const startDateInput = document.getElementById('start_date');
+    const endDateInput = document.getElementById('end_date');
+
+    function syncDateClearButton(fieldId) {
+        const input = document.getElementById(fieldId);
+        const clearBtn = document.querySelector(`[data-date-clear="${fieldId}"]`);
+        if (input && clearBtn) {
+            clearBtn.classList.toggle('hidden', input.value.trim() === '');
+        }
+    }
+
+    document.querySelectorAll('[data-date-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.dataset.dateTarget;
+            const offset = Number(btn.dataset.datePreset || 0);
+            const input = targetId ? document.getElementById(targetId) : null;
+            if (!input) return;
+            input.value = getLocalIsoDate(offset);
+            syncDateClearButton(targetId);
+        });
+    });
+
+    document.querySelectorAll('[data-date-clear]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.dataset.dateClear;
+            const input = targetId ? document.getElementById(targetId) : null;
+            if (!input) return;
+            input.value = '';
+            syncDateClearButton(targetId);
+        });
+    });
+
+    startDateInput?.addEventListener('change', () => syncDateClearButton('start_date'));
+    endDateInput?.addEventListener('change', () => syncDateClearButton('end_date'));
+
     statusOptionBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
             const val = btn.dataset.statusOption;
-            if (val) updateFormStatusUI(val);
+            if (!val) return;
+            updateFormStatusUI(val);
+
+            const today = getLocalIsoDate(0);
+            if (val === 'LLEGINT' && startDateInput && startDateInput.value === '') {
+                startDateInput.value = today;
+                syncDateClearButton('start_date');
+            } else if (val === 'LLEGIT' && endDateInput && endDateInput.value === '') {
+                if (!startDateInput || startDateInput.value === '' || startDateInput.value <= today) {
+                    endDateInput.value = today;
+                    syncDateClearButton('end_date');
+                }
+            }
         });
     });
     const starPickerEl = document.getElementById('star-picker');

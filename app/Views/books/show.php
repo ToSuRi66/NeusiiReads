@@ -126,6 +126,62 @@ $genresList = parseGenres((string) ($book['genres'] ?? ''));
                             </span>
                         </div>
                     </div>
+                    <!-- Dates ràpides amb autoguardat -->
+                    <div class="pt-3 border-t border-paper-200 space-y-3">
+                        <span class="block text-xs uppercase tracking-wider text-ink-400 font-semibold">
+                            Dates de lectura
+                        </span>
+
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <label for="quick-start-date" class="text-xs font-medium text-ink-500">Inici</label>
+                                <div class="inline-flex items-center gap-1">
+                                    <button type="button" data-quick-date-preset="0" data-quick-date-field="start_date"
+                                            class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-paper-200 hover:bg-forest-100 hover:text-forest-700 text-ink-700 transition-colors">
+                                        Avui
+                                    </button>
+                                    <button type="button" data-quick-date-preset="-1" data-quick-date-field="start_date"
+                                            class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-paper-200 hover:bg-forest-100 hover:text-forest-700 text-ink-700 transition-colors">
+                                        Ahir
+                                    </button>
+                                    <button type="button" data-quick-date-clear="start_date"
+                                            class="<?= !empty($book['start_date']) ? '' : 'hidden' ?> px-1.5 py-0.5 rounded-md text-[11px] font-medium text-ink-400 hover:text-terracotta-600 transition-colors"
+                                            title="Esborrar data d'inici">
+                                        ×
+                                    </button>
+                                </div>
+                            </div>
+                            <input type="date"
+                                   id="quick-start-date"
+                                   value="<?= !empty($book['start_date']) ? e((string) $book['start_date']) : '' ?>"
+                                   class="w-full min-w-0 px-3 py-2 text-base sm:text-xs bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <label for="quick-end-date" class="text-xs font-medium text-ink-500">Final</label>
+                                <div class="inline-flex items-center gap-1">
+                                    <button type="button" data-quick-date-preset="0" data-quick-date-field="end_date"
+                                            class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-paper-200 hover:bg-forest-100 hover:text-forest-700 text-ink-700 transition-colors">
+                                        Avui
+                                    </button>
+                                    <button type="button" data-quick-date-preset="-1" data-quick-date-field="end_date"
+                                            class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-paper-200 hover:bg-forest-100 hover:text-forest-700 text-ink-700 transition-colors">
+                                        Ahir
+                                    </button>
+                                    <button type="button" data-quick-date-clear="end_date"
+                                            class="<?= !empty($book['end_date']) ? '' : 'hidden' ?> px-1.5 py-0.5 rounded-md text-[11px] font-medium text-ink-400 hover:text-terracotta-600 transition-colors"
+                                            title="Esborrar data de finalització">
+                                        ×
+                                    </button>
+                                </div>
+                            </div>
+                            <input type="date"
+                                   id="quick-end-date"
+                                   value="<?= !empty($book['end_date']) ? e((string) $book['end_date']) : '' ?>"
+                                   class="w-full min-w-0 px-3 py-2 text-base sm:text-xs bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Fitxa tècnica -->
@@ -149,24 +205,10 @@ $genresList = parseGenres((string) ($book['genres'] ?? ''));
                         </div>
                     <?php endif; ?>
 
-                    <?php if (!empty($book['start_date'])): ?>
-                        <div class="flex items-center justify-between gap-2">
-                            <dt class="text-ink-400">Inici lectura</dt>
-                            <dd class="font-medium text-ink-900 text-right"><?= e(formatDateCatalan((string) $book['start_date'])) ?></dd>
-                        </div>
-                    <?php endif; ?>
-
-                    <?php if (!empty($book['end_date'])): ?>
-                        <div class="flex items-center justify-between gap-2">
-                            <dt class="text-ink-400">Final lectura</dt>
-                            <dd class="font-medium text-ink-900 text-right"><?= e(formatDateCatalan((string) $book['end_date'])) ?></dd>
-                        </div>
-                    <?php endif; ?>
-
                     <?php if (!empty($book['isbn'])): ?>
                         <div class="flex items-center justify-between gap-2">
                             <dt class="text-ink-400">ISBN</dt>
-                            <dd class="font-mono text-xs text-ink-700"><?= e($book['isbn']) ?></dd>
+                            <dd class="font-mono text-xs text-ink-700 break-all text-right"><?= e($book['isbn']) ?></dd>
                         </div>
                     <?php endif; ?>
                 </dl>

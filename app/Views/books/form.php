@@ -261,7 +261,24 @@ $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                         <div class="min-w-0">
-                            <label for="start_date" class="block text-sm font-medium text-ink-700 mb-1">Data d'inici</label>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <label for="start_date" class="block text-sm font-medium text-ink-700">Data d'inici</label>
+                                <div class="inline-flex items-center gap-1">
+                                    <button type="button" data-date-preset="0" data-date-target="start_date"
+                                            class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-paper-200 hover:bg-forest-100 hover:text-forest-700 text-ink-700 transition-colors">
+                                        Avui
+                                    </button>
+                                    <button type="button" data-date-preset="-1" data-date-target="start_date"
+                                            class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-paper-200 hover:bg-forest-100 hover:text-forest-700 text-ink-700 transition-colors">
+                                        Ahir
+                                    </button>
+                                    <button type="button" data-date-clear="start_date"
+                                            class="<?= $isEditing && $book['start_date'] !== null ? '' : 'hidden' ?> px-1.5 py-0.5 rounded-md text-[11px] font-medium text-ink-400 hover:text-terracotta-600 transition-colors"
+                                            title="Esborrar data">
+                                        ×
+                                    </button>
+                                </div>
+                            </div>
                             <input type="date"
                                    id="start_date"
                                    name="start_date"
@@ -270,7 +287,24 @@ $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
                         </div>
 
                         <div class="min-w-0">
-                            <label for="end_date" class="block text-sm font-medium text-ink-700 mb-1">Data de finalització</label>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <label for="end_date" class="block text-sm font-medium text-ink-700">Data de finalització</label>
+                                <div class="inline-flex items-center gap-1">
+                                    <button type="button" data-date-preset="0" data-date-target="end_date"
+                                            class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-paper-200 hover:bg-forest-100 hover:text-forest-700 text-ink-700 transition-colors">
+                                        Avui
+                                    </button>
+                                    <button type="button" data-date-preset="-1" data-date-target="end_date"
+                                            class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-paper-200 hover:bg-forest-100 hover:text-forest-700 text-ink-700 transition-colors">
+                                        Ahir
+                                    </button>
+                                    <button type="button" data-date-clear="end_date"
+                                            class="<?= $isEditing && $book['end_date'] !== null ? '' : 'hidden' ?> px-1.5 py-0.5 rounded-md text-[11px] font-medium text-ink-400 hover:text-terracotta-600 transition-colors"
+                                            title="Esborrar data">
+                                        ×
+                                    </button>
+                                </div>
+                            </div>
                             <input type="date"
                                    id="end_date"
                                    name="end_date"

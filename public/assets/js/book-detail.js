@@ -9,7 +9,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     'use strict';
 
-    const { escapeHtml, formatRating, showToast, apiRequest, createStarPicker } = window.NeusiiApp;
+    const { escapeHtml, formatRating, getLocalIsoDate, showToast, apiRequest, createStarPicker } = window.NeusiiApp;
 
     const pageEl = document.getElementById('book-detail-page');
     if (!pageEl) return;
@@ -65,26 +65,120 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    const quickStartDateInput = document.getElementById('quick-start-date');
+    const quickEndDateInput = document.getElementById('quick-end-date');
+    const savedDates = {
+        start_date: quickStartDateInput?.value || '',
+        end_date: quickEndDateInput?.value || '',
+    };
+
+    function getQuickDateInput(field) {
+        return field === 'start_date' ? quickStartDateInput : quickEndDateInput;
+    }
+
+    function syncQuickDateClear(field) {
+        const input = getQuickDateInput(field);
+        const clearBtn = document.querySelector(`[data-quick-date-clear="${field}"]`);
+        if (input && clearBtn) {
+            clearBtn.classList.toggle('hidden', input.value.trim() === '');
+        }
+    }
+
+    async function saveQuickDate(field, nextValue) {
+        const input = getQuickDateInput(field);
+        if (!input) return;
+        const normalized = String(nextValue || '').trim();
+        if (normalized === savedDates[field]) return;
+
+        input.value = normalized;
+        syncQuickDateClear(field);
+
+        try {
+            await apiRequest(`/api/books/${bookId}`, {
+                method: 'PATCH',
+                body: JSON.stringify({ [field]: normalized !== '' ? normalized : null }),
+            });
+            savedDates[field] = normalized;
+            showToast(
+                normalized !== ''
+                    ? (field === 'start_date' ? "Data d'inici guardada." : 'Data de finalització guardada.')
+                    : 'Data esborrada.'
+            );
+        } catch (err) {
+            input.value = savedDates[field];
+            syncQuickDateClear(field);
+            showToast(err.message, 'error');
+        }
+    }
+
+    quickStartDateInput?.addEventListener('change', () => saveQuickDate('start_date', quickStartDateInput.value));
+    quickEndDateInput?.addEventListener('change', () => saveQuickDate('end_date', quickEndDateInput.value));
+
+    document.querySelectorAll('[data-quick-date-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const field = btn.dataset.quickDateField;
+            const offset = Number(btn.dataset.quickDatePreset || 0);
+            if (field) saveQuickDate(field, getLocalIsoDate(offset));
+        });
+    });
+
+    document.querySelectorAll('[data-quick-date-clear]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const field = btn.dataset.quickDateClear;
+            if (field) saveQuickDate(field, '');
+        });
+    });
+
     quickStatusBtns.forEach((btn) => {
         btn.addEventListener('click', async () => {
             const newStatus = btn.dataset.quickStatus;
             if (!newStatus || newStatus === lastSavedStatus) return;
 
+            const patchPayload = { status: newStatus };
+            const today = getLocalIsoDate(0);
+            let autoFilledField = null;
+
+            if (newStatus === 'LLEGINT' && savedDates.start_date === '') {
+                patchPayload.start_date = today;
+                autoFilledField = 'start_date';
+            } else if (
+                newStatus === 'LLEGIT' &&
+                savedDates.end_date === '' &&
+                (savedDates.start_date === '' || savedDates.start_date <= today)
+            ) {
+                patchPayload.end_date = today;
+                autoFilledField = 'end_date';
+            }
+
             renderQuickStatusButtons(newStatus);
             try {
                 await apiRequest(`/api/books/${bookId}`, {
                     method: 'PATCH',
-                    body: JSON.stringify({ status: newStatus }),
+                    body: JSON.stringify(patchPayload),
                 });
 
                 lastSavedStatus = newStatus;
                 if (quickStatusGroup) quickStatusGroup.dataset.currentStatus = newStatus;
+
+                if (autoFilledField) {
+                    savedDates[autoFilledField] = today;
+                    const input = getQuickDateInput(autoFilledField);
+                    if (input) input.value = today;
+                    syncQuickDateClear(autoFilledField);
+                }
+
                 const meta = STATUS_STYLES[newStatus] || STATUS_STYLES.PER_LLEGIR;
                 if (detailStatusBadge) {
                     detailStatusBadge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border ${meta.badge}`;
                     detailStatusBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${meta.dot}"></span><span>${escapeHtml(meta.label)}</span>`;
                 }
-                showToast(`Estat actualitzat a «${meta.label}».`);
+
+                const dateHint = autoFilledField === 'start_date'
+                    ? " (inici: avui)"
+                    : autoFilledField === 'end_date'
+                        ? ' (finalització: avui)'
+                        : '';
+                showToast(`Estat actualitzat a «${meta.label}»${dateHint}.`);
             } catch (err) {
                 renderQuickStatusButtons(lastSavedStatus);
                 showToast(err.message, 'error');

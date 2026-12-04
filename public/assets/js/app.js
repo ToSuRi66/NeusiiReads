@@ -26,6 +26,15 @@ window.NeusiiApp = (() => {
         return Number.isInteger(num) ? String(num) : num.toFixed(1).replace('.', ',');
     }
 
+    function getLocalIsoDate(offsetDays = 0) {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
     function showToast(message, type = 'success') {
         const container = document.getElementById('toast-container');
         if (!container) return;
@@ -207,6 +216,7 @@ window.NeusiiApp = (() => {
     return {
         escapeHtml,
         formatRating,
+        getLocalIsoDate,
         showToast,
         apiRequest,
         createStarPicker,
