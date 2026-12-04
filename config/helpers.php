@@ -47,6 +47,13 @@ const BOOK_STATUSES = [
         'active_class'   => 'bg-terracotta-600 text-paper-50 border-terracotta-600 shadow-sm ring-2 ring-terracotta-600/25',
         'inactive_class' => 'bg-paper-50 text-ink-700 border-paper-300 hover:border-terracotta-500 hover:bg-terracotta-50',
     ],
+    'DESITJAT' => [
+        'label'          => 'Desitjat',
+        'badge_class'    => 'bg-rose-50 text-rose-700 border-rose-200',
+        'dot_class'      => 'bg-rose-500',
+        'active_class'   => 'bg-rose-600 text-paper-50 border-rose-600 shadow-sm ring-2 ring-rose-600/25',
+        'inactive_class' => 'bg-paper-50 text-ink-700 border-paper-300 hover:border-rose-500 hover:bg-rose-50',
+    ],
 ];
 
 /**

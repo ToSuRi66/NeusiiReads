@@ -93,16 +93,20 @@ $genresList = parseGenres((string) ($book['genres'] ?? ''));
                              role="radiogroup"
                              aria-label="Estat de lectura">
                             <?php foreach (BOOK_STATUSES as $key => $meta): ?>
-                                <?php $isSelected = ($status === $key); ?>
+                                <?php
+                                $isSelected = ($status === $key);
+                                $spanClass = ($key === 'DESITJAT') ? 'col-span-2' : '';
+                                ?>
                                 <button type="button"
                                         data-quick-status="<?= e($key) ?>"
                                         data-active-class="<?= e($meta['active_class']) ?>"
                                         data-inactive-class="<?= e($meta['inactive_class']) ?>"
                                         data-dot-class="<?= e($meta['dot_class']) ?>"
+                                        data-span-class="<?= e($spanClass) ?>"
                                         aria-pressed="<?= $isSelected ? 'true' : 'false' ?>"
-                                        class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-all <?= e($isSelected ? $meta['active_class'] : $meta['inactive_class']) ?>">
+                                        class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-all <?= e($spanClass) ?> <?= e($isSelected ? $meta['active_class'] : $meta['inactive_class']) ?>">
                                     <span data-status-dot class="w-2 h-2 rounded-full shrink-0 <?= e($isSelected ? 'bg-paper-50' : $meta['dot_class']) ?>"></span>
-                                    <span><?= e($meta['label']) ?></span>
+                                    <span><?= e($key === 'DESITJAT' ? 'Llista de desitjos' : $meta['label']) ?></span>
                                 </button>
                             <?php endforeach; ?>
                         </div>

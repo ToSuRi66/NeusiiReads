@@ -18,6 +18,7 @@ Full de ruta d'idees, millores i tasques pendents per evolucionar el diari de le
 
 ## Millores de funcionalitat (diari més complet)
 
+- [x] **Llista de desitjos (`Desitjat`):** nou estat destacat en rosa per guardar llibres que vols comprar o demanar, filtrable directament des de la prestatgeria i convertible amb un sol clic a *Per llegir* o *Llegint*.
 - [ ] **Enllaços on comprar el llibre:** secció discreta a la fitxa del llibre (especialment útil per a llibres «Per llegir» o recomanacions) amb enllaços automàtics per ISBN o títol + autor cap a diverses llibreries (ex. TodosTusLibros / llibreries independents, Abacus, La Central, Casa del Llibre, Amazon, etc.).
 - [ ] **Col·leccions o prestatgeries personalitzades:** agrupar llibres en llistes pròpies (ex. *Preferits*, *Sagues*, *Per regalar*, *Club de lectura*).
 - [ ] **Suport per a sagues / sèries:** nom de la saga i número de volum (ex. *L'arxiu de les tempestes #1*) per ordenar i agrupar fàcilment.

@@ -37,6 +37,11 @@ document.addEventListener('DOMContentLoaded', () => {
             badge: 'bg-terracotta-50 text-terracotta-700 border-terracotta-200',
             dot: 'bg-terracotta-500',
         },
+        DESITJAT: {
+            label: 'Desitjat',
+            badge: 'bg-rose-50 text-rose-700 border-rose-200',
+            dot: 'bg-rose-500',
+        },
     };
 
     const quickStatusGroup = document.getElementById('quick-status-group');
@@ -50,7 +55,8 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
             const activeCls = btn.dataset.activeClass || '';
             const inactiveCls = btn.dataset.inactiveClass || '';
-            btn.className = `inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-all ${isSelected ? activeCls : inactiveCls}`;
+            const spanCls = btn.dataset.spanClass || '';
+            btn.className = `inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-all ${spanCls} ${isSelected ? activeCls : inactiveCls}`;
 
             const dot = btn.querySelector('[data-status-dot]');
             if (dot) {

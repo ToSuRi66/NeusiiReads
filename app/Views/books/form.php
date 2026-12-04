@@ -6,7 +6,9 @@
 
 declare(strict_types=1);
 
-$currentStatus = $isEditing ? (string) $book['status'] : 'PER_LLEGIR';
+$requestedStatus = strtoupper(trim((string) ($_GET['estat'] ?? '')));
+$defaultStatus = array_key_exists($requestedStatus, BOOK_STATUSES) ? $requestedStatus : 'PER_LLEGIR';
+$currentStatus = $isEditing ? (string) $book['status'] : $defaultStatus;
 $currentFormat = $isEditing ? (string) $book['format'] : 'PAPER';
 $currentRating = $isEditing && $book['rating'] !== null ? (float) $book['rating'] : null;
 $currentCover  = $isEditing && $book['cover_url'] !== null ? (string) $book['cover_url'] : '';
@@ -187,16 +189,20 @@ $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
                             <span class="text-[11px] text-ink-400">Tria en quin punt estàs</span>
                         </div>
                         <input type="hidden" id="status" name="status" value="<?= e($currentStatus) ?>">
-                        <div id="form-status-group" class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="radiogroup" aria-label="Estat de lectura">
+                        <div id="form-status-group" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2" role="radiogroup" aria-label="Estat de lectura">
                             <?php foreach (BOOK_STATUSES as $key => $meta): ?>
-                                <?php $isSelected = ($currentStatus === $key); ?>
+                                <?php
+                                $isSelected = ($currentStatus === $key);
+                                $spanClass = ($key === 'DESITJAT') ? 'col-span-2 sm:col-span-1' : '';
+                                ?>
                                 <button type="button"
                                         data-status-option="<?= e($key) ?>"
                                         data-active-class="<?= e($meta['active_class']) ?>"
                                         data-inactive-class="<?= e($meta['inactive_class']) ?>"
                                         data-dot-class="<?= e($meta['dot_class']) ?>"
+                                        data-span-class="<?= e($spanClass) ?>"
                                         aria-pressed="<?= $isSelected ? 'true' : 'false' ?>"
-                                        class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition-all <?= e($isSelected ? $meta['active_class'] : $meta['inactive_class']) ?>">
+                                        class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition-all <?= e($spanClass) ?> <?= e($isSelected ? $meta['active_class'] : $meta['inactive_class']) ?>">
                                     <span data-status-dot class="w-2 h-2 rounded-full shrink-0 <?= e($isSelected ? 'bg-paper-50' : $meta['dot_class']) ?>"></span>
                                     <span><?= e($meta['label']) ?></span>
                                 </button>

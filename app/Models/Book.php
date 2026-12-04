@@ -303,6 +303,7 @@ final class Book
             'LLEGIT'     => 0,
             'PER_LLEGIR' => 0,
             'ABANDONAT'  => 0,
+            'DESITJAT'   => 0,
         ];
         $genreSet = [];
 

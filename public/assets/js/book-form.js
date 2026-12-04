@@ -60,7 +60,8 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
             const activeCls = btn.dataset.activeClass || '';
             const inactiveCls = btn.dataset.inactiveClass || '';
-            btn.className = `inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition-all ${isSelected ? activeCls : inactiveCls}`;
+            const spanCls = btn.dataset.spanClass || '';
+            btn.className = `inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition-all ${spanCls} ${isSelected ? activeCls : inactiveCls}`;
 
             const dot = btn.querySelector('[data-status-dot]');
             if (dot) {
