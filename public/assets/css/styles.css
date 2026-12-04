@@ -110,6 +110,10 @@ html.dark .text-paper-50 {
     color: #FFFDF9;
 }
 
+html.dark .bg-paper-50\/15 {
+    background-color: rgba(255, 253, 249, 0.14);
+}
+
 html.dark .bg-paper-50\/20 {
     background-color: rgba(255, 253, 249, 0.18);
 }
@@ -326,4 +330,48 @@ html.dark .quote-card::before {
     -webkit-line-clamp: 4;
     -webkit-box-orient: vertical;
     overflow: hidden;
+}
+
+/* Estils d'impressió / PDF nets per al Recap i les estadístiques */
+@media print {
+    :root,
+    html.dark {
+        --color-paper-50:  255 255 255;
+        --color-paper-100: 250 247 242;
+        --color-paper-200: 243 237 227;
+        --color-paper-300: 224 214 200;
+        --color-ink-900:   43 37 32;
+        --color-ink-700:   74 64 56;
+        --color-ink-500:   107 94 83;
+        --color-ink-400:   140 125 112;
+        --color-forest-600: 47 82 65;
+        --color-forest-700: 35 63 50;
+    }
+
+    body {
+        background: #ffffff !important;
+        background-image: none !important;
+        color: #2B2520 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    header,
+    footer,
+    .mobile-bottom-nav,
+    #toast-container,
+    .no-print {
+        display: none !important;
+    }
+
+    main {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .print-avoid-break {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
 }

@@ -13,16 +13,19 @@ namespace App\Controllers;
 use App\Core\Controller;
 use App\Models\Book;
 use App\Models\Quote;
+use App\Models\ReadingGoal;
 
 final class BookController extends Controller
 {
     private Book $bookModel;
     private Quote $quoteModel;
+    private ReadingGoal $goalModel;
 
     public function __construct()
     {
         $this->bookModel = new Book();
         $this->quoteModel = new Quote();
+        $this->goalModel = new ReadingGoal();
     }
 
     /**
@@ -32,6 +35,7 @@ final class BookController extends Controller
     {
         $books = $this->bookModel->all();
         $stats = $this->bookModel->computeStats($books);
+        $annualGoal = $this->goalModel->findByYear((int) $stats['current_year']);
 
         $this->render('books/index', [
             'pageTitle'   => 'Prestatgeria',
@@ -39,6 +43,7 @@ final class BookController extends Controller
             'pageScripts' => ['/assets/js/shelf.js'],
             'books'       => $books,
             'stats'       => $stats,
+            'annualGoal'  => $annualGoal,
         ]);
     }
 

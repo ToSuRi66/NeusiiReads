@@ -69,6 +69,10 @@ $pageScripts = $pageScripts ?? [];
                    class="hidden sm:inline-flex px-3 py-2 rounded-lg text-sm font-medium transition-colors <?= $activeNav === 'shelf' ? 'bg-paper-200 text-ink-900' : 'text-ink-500 hover:text-ink-900 hover:bg-paper-200/60' ?>">
                     Prestatgeria
                 </a>
+                <a href="/estadistiques"
+                   class="hidden sm:inline-flex px-3 py-2 rounded-lg text-sm font-medium transition-colors <?= $activeNav === 'stats' ? 'bg-paper-200 text-ink-900' : 'text-ink-500 hover:text-ink-900 hover:bg-paper-200/60' ?>">
+                    Estadístiques
+                </a>
                 <a href="/copies"
                    class="hidden sm:inline-flex px-3 py-2 rounded-lg text-sm font-medium transition-colors <?= $activeNav === 'backups' ? 'bg-paper-200 text-ink-900' : 'text-ink-500 hover:text-ink-900 hover:bg-paper-200/60' ?>">
                     Còpies
@@ -113,7 +117,7 @@ $pageScripts = $pageScripts ?? [];
     <!-- Barra de navegació inferior exclusiva per a mòbil (estil app nativa) -->
     <nav class="sm:hidden mobile-bottom-nav fixed bottom-0 inset-x-0 z-40 bg-paper-50/95 backdrop-blur-md border-t border-paper-300/90 shadow-lg"
          aria-label="Navegació mòbil">
-        <div class="grid grid-cols-3 items-center h-16 px-2">
+        <div class="grid grid-cols-4 items-center h-16 px-1.5">
             <a href="/"
                class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-colors <?= $activeNav === 'shelf' ? 'text-forest-700 font-semibold' : 'text-ink-500' ?>">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -131,6 +135,17 @@ $pageScripts = $pageScripts ?? [];
                     </svg>
                 </span>
                 <span class="text-[11px] font-medium <?= $activeNav === 'new' ? 'text-forest-700 font-semibold' : 'text-ink-700' ?>">Afegir</span>
+            </a>
+
+            <a href="/estadistiques"
+               class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-colors <?= $activeNav === 'stats' ? 'text-forest-700 font-semibold' : 'text-ink-500' ?>">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 3v18h18"/>
+                    <path d="M18 17V9"/>
+                    <path d="M13 17V5"/>
+                    <path d="M8 17v-3"/>
+                </svg>
+                <span class="text-[11px]">Estadístiques</span>
             </a>
 
             <a href="/copies"

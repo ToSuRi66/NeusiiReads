@@ -22,16 +22,69 @@ declare(strict_types=1);
     </div>
 
     <!-- Targetes de resum estadístic -->
+    <?php
+    $readThisYear = (int) $stats['read_this_year'];
+    $currentYear = (int) $stats['current_year'];
+    $goalTarget = isset($annualGoal) && is_int($annualGoal) && $annualGoal > 0 ? $annualGoal : null;
+    $goalPercent = $goalTarget !== null ? min(100, (int) round(($readThisYear / $goalTarget) * 100)) : 0;
+    ?>
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-        <div class="bg-paper-50 border border-paper-300/90 rounded-2xl p-3.5 sm:p-5 shadow-sm">
+        <div class="bg-paper-50 border border-paper-300/90 rounded-2xl p-3.5 sm:p-5 shadow-sm"
+             id="annual-goal-card"
+             data-goal-year="<?= $currentYear ?>"
+             data-read-count="<?= $readThisYear ?>"
+             data-goal-target="<?= $goalTarget !== null ? $goalTarget : '' ?>">
             <div class="flex items-center justify-between gap-1 text-ink-400 mb-1.5 sm:mb-2">
-                <span class="text-[11px] sm:text-xs font-medium uppercase tracking-wider truncate">Llegits el <?= e($stats['current_year']) ?></span>
-                <svg class="w-4 h-4 text-amberstar-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                </svg>
+                <span class="text-[11px] sm:text-xs font-medium uppercase tracking-wider truncate">Llegits el <?= e($currentYear) ?></span>
+                <button type="button"
+                        id="edit-goal-btn"
+                        class="text-[11px] font-medium text-forest-700 hover:text-forest-600 underline underline-offset-2 shrink-0"
+                        title="Configurar repte anual de lectura">
+                    <?= $goalTarget !== null ? 'Repte' : '+ Repte' ?>
+                </button>
             </div>
-            <p class="font-serif text-2xl sm:text-3xl font-semibold text-ink-900"><?= (int) $stats['read_this_year'] ?></p>
-            <p class="text-[11px] sm:text-xs text-ink-400 mt-0.5 sm:mt-1">Llibres acabats enguany</p>
+            <div class="flex items-baseline gap-1.5">
+                <p class="font-serif text-2xl sm:text-3xl font-semibold text-ink-900"><?= $readThisYear ?></p>
+                <span id="goal-target-inline" class="<?= $goalTarget !== null ? '' : 'hidden' ?> text-sm font-medium text-ink-400">
+                    / <?= $goalTarget !== null ? $goalTarget : '' ?>
+                </span>
+            </div>
+
+            <div id="goal-progress-wrap" class="<?= $goalTarget !== null ? '' : 'hidden' ?> mt-2">
+                <div class="w-full h-1.5 rounded-full bg-paper-200 overflow-hidden">
+                    <div id="goal-progress-bar"
+                         class="h-full rounded-full bg-forest-600 transition-all duration-300"
+                         style="width: <?= $goalPercent ?>%"></div>
+                </div>
+                <p id="goal-progress-label" class="text-[11px] text-ink-400 mt-1">
+                    <?php if ($goalTarget !== null): ?>
+                        <?= $readThisYear >= $goalTarget ? 'Repte aconseguit! (' . $goalPercent . '%)' : $goalPercent . '% del repte anual' ?>
+                    <?php endif; ?>
+                </p>
+            </div>
+            <p id="goal-empty-subtitle" class="<?= $goalTarget !== null ? 'hidden' : '' ?> text-[11px] sm:text-xs text-ink-400 mt-0.5 sm:mt-1">
+                Llibres acabats enguany
+            </p>
+
+            <form id="goal-inline-form" class="hidden mt-2.5 flex items-center gap-1.5">
+                <input type="number"
+                       id="goal-target-input"
+                       min="1"
+                       max="1000"
+                       value="<?= $goalTarget !== null ? $goalTarget : '' ?>"
+                       placeholder="Ex: 24"
+                       aria-label="Objectiu de llibres per al <?= $currentYear ?>"
+                       class="w-20 px-2.5 py-1 text-base sm:text-xs bg-paper-100 border border-paper-300 rounded-lg text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+                <button type="submit"
+                        class="px-2.5 py-1 rounded-lg bg-forest-600 text-paper-50 text-xs font-medium hover:bg-forest-700 transition-colors">
+                    OK
+                </button>
+                <button type="button"
+                        id="cancel-goal-btn"
+                        class="px-1.5 py-1 text-xs text-ink-400 hover:text-ink-700">
+                    ×
+                </button>
+            </form>
         </div>
 
         <div class="bg-paper-50 border border-paper-300/90 rounded-2xl p-3.5 sm:p-5 shadow-sm">

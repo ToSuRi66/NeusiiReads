@@ -328,3 +328,58 @@ function renderStarsHtml(?float $rating, string $sizeClass = 'w-4 h-4'): string
 
     return $html;
 }
+
+/**
+ * Construeix els enllaços de cerca cap a llibreries en línia per comprar un llibre.
+ * Prioritza l'ISBN net (sense guions) quan existeix, o bé títol + autor com a alternativa.
+ *
+ * @param array<string, mixed> $book
+ * @return array<int, array{name: string, subtitle: string, url: string}>
+ */
+function buildBookBuyLinks(array $book): array
+{
+    $rawIsbn = trim((string) ($book['isbn'] ?? ''));
+    $cleanIsbn = preg_replace('/[^0-9Xx]/', '', $rawIsbn) ?? '';
+
+    if (strlen($cleanIsbn) === 10 || strlen($cleanIsbn) === 13) {
+        $query = $cleanIsbn;
+    } else {
+        $title = trim((string) ($book['title'] ?? ''));
+        $author = trim((string) ($book['author'] ?? ''));
+        $query = trim($title . ' ' . $author);
+    }
+
+    if ($query === '') {
+        return [];
+    }
+
+    $encoded = rawurlencode($query);
+
+    return [
+        [
+            'name'     => 'TodosTusLibros',
+            'subtitle' => 'Llibreries independents',
+            'url'      => 'https://www.todostuslibros.com/busquedas?keyword=' . $encoded,
+        ],
+        [
+            'name'     => 'Abacus',
+            'subtitle' => 'Llibreria cooperativa',
+            'url'      => 'https://www.abacus.coop/ca/cerca?q=' . $encoded,
+        ],
+        [
+            'name'     => 'La Central',
+            'subtitle' => 'Llibreria literària',
+            'url'      => 'https://www.lacentral.com/web/search/?q=' . $encoded,
+        ],
+        [
+            'name'     => 'Casa del Llibre',
+            'subtitle' => 'Catàleg general',
+            'url'      => 'https://www.casadellibro.com/busqueda-libros?busqueda=' . $encoded,
+        ],
+        [
+            'name'     => 'Amazon',
+            'subtitle' => 'Paper i eBook',
+            'url'      => 'https://www.amazon.es/s?k=' . $encoded . '&i=stripbooks',
+        ],
+    ];
+}

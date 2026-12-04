@@ -86,6 +86,16 @@ function runMigrations(?PDO $pdo = null, bool $verbose = false): array
                 "CREATE INDEX IF NOT EXISTS idx_books_deleted_at ON books(deleted_at);",
             ],
         ],
+        '003_afegir_reptes_lectura' => [
+            'description' => 'Crea la taula reading_goals per al repte anual de lectura',
+            'sql' => [
+                "CREATE TABLE IF NOT EXISTS reading_goals (
+                    year INTEGER PRIMARY KEY,
+                    target_books INTEGER NOT NULL,
+                    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+                );",
+            ],
+        ],
     ];
 
     // 3. Consultem quines migracions ja s'han aplicat prèviament

@@ -13,6 +13,8 @@ $formatLabel = BOOK_FORMATS[$format] ?? 'Paper';
 $coverUrl = $book['cover_url'] !== null ? (string) $book['cover_url'] : '';
 $rating = $book['rating'] !== null ? (float) $book['rating'] : null;
 $genresList = parseGenres((string) ($book['genres'] ?? ''));
+$buyLinks = buildBookBuyLinks($book);
+$isWishlist = ($status === 'DESITJAT');
 ?>
 
 <div id="book-detail-page" data-book-id="<?= (int) $book['id'] ?>">
@@ -226,6 +228,52 @@ $genresList = parseGenres((string) ($book['genres'] ?? ''));
                     </div>
                 <?php endif; ?>
             </div>
+
+            <?php if (!empty($buyLinks)): ?>
+                <!-- Enllaços discrets on comprar el llibre -->
+                <section class="rounded-2xl sm:rounded-3xl p-4 sm:p-5 border shadow-sm transition-colors <?= $isWishlist ? 'bg-rose-50/70 border-rose-200' : 'bg-paper-50 border-paper-300/90' ?>">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h2 class="text-xs uppercase tracking-wider font-semibold <?= $isWishlist ? 'text-rose-700' : 'text-ink-500' ?>">
+                                On comprar aquest llibre
+                            </h2>
+                            <p class="text-[11px] text-ink-400 mt-0.5">
+                                <?= !empty($book['isbn']) ? 'Cerca directa per ISBN' : 'Cerca per títol i autor' ?>
+                            </p>
+                        </div>
+                        <span class="w-7 h-7 rounded-lg inline-flex items-center justify-center shrink-0 <?= $isWishlist ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-paper-200 text-ink-500' ?>" aria-hidden="true">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+                                <path d="M3 6h18"/>
+                                <path d="M16 10a4 4 0 0 1-8 0"/>
+                            </svg>
+                        </span>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <?php foreach ($buyLinks as $shop): ?>
+                            <a href="<?= e($shop['url']) ?>"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="group flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-paper-300/80 bg-paper-50 hover:border-forest-500 hover:bg-forest-50/50 transition-colors">
+                                <div class="min-w-0">
+                                    <span class="block text-xs font-semibold text-ink-900 group-hover:text-forest-700 transition-colors truncate">
+                                        <?= e($shop['name']) ?>
+                                    </span>
+                                    <span class="block text-[11px] text-ink-400 truncate">
+                                        <?= e($shop['subtitle']) ?>
+                                    </span>
+                                </div>
+                                <svg class="w-3.5 h-3.5 text-ink-400 group-hover:text-forest-700 shrink-0 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                    <polyline points="15 3 21 3 21 9"/>
+                                    <line x1="10" x2="21" y1="14" y2="3"/>
+                                </svg>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
+                </section>
+            <?php endif; ?>
         </aside>
 
         <!-- Columna dreta: Títol + Ressenya + Cites + Notes -->

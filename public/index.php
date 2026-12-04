@@ -33,9 +33,11 @@ require_once BASE_PATH . '/config/helpers.php';
 
 use App\Controllers\ApiBookController;
 use App\Controllers\ApiBookSearchController;
+use App\Controllers\ApiGoalController;
 use App\Controllers\ApiQuoteController;
 use App\Controllers\BackupController;
 use App\Controllers\BookController;
+use App\Controllers\StatsController;
 use App\Controllers\UploadController;
 use App\Core\Database;
 use App\Core\Router;
@@ -51,6 +53,7 @@ $router = new Router();
 
 // --- Vistes HTML ---
 $router->get('/', [BookController::class, 'index']);
+$router->get('/estadistiques', [StatsController::class, 'index']);
 $router->get('/llibres/nou', [BookController::class, 'create']);
 $router->get('/llibres/{id}', [BookController::class, 'show']);
 $router->get('/llibres/{id}/editar', [BookController::class, 'edit']);
@@ -73,6 +76,9 @@ $router->patch('/api/books/{id}', [ApiBookController::class, 'patch']);
 $router->delete('/api/books/{id}', [ApiBookController::class, 'destroy']);
 $router->post('/api/books/{id}/restore', [ApiBookController::class, 'restore']);
 $router->delete('/api/books/{id}/permanent', [ApiBookController::class, 'destroyPermanent']);
+
+// --- API REST JSON (Repte anual de lectura) ---
+$router->put('/api/goals/{year}', [ApiGoalController::class, 'upsert']);
 
 // --- API REST JSON (Cites preferides) ---
 $router->get('/api/books/{id}/quotes', [ApiQuoteController::class, 'index']);

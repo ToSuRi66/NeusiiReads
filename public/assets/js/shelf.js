@@ -6,6 +6,76 @@
 document.addEventListener('DOMContentLoaded', () => {
     'use strict';
 
+    // --- Repte anual de lectura (edició inline a la targeta) ---
+    const goalCard = document.getElementById('annual-goal-card');
+    const editGoalBtn = document.getElementById('edit-goal-btn');
+    const goalForm = document.getElementById('goal-inline-form');
+    const goalInput = document.getElementById('goal-target-input');
+    const cancelGoalBtn = document.getElementById('cancel-goal-btn');
+    const goalTargetInline = document.getElementById('goal-target-inline');
+    const goalProgressWrap = document.getElementById('goal-progress-wrap');
+    const goalProgressBar = document.getElementById('goal-progress-bar');
+    const goalProgressLabel = document.getElementById('goal-progress-label');
+    const goalEmptySubtitle = document.getElementById('goal-empty-subtitle');
+
+    if (goalCard && editGoalBtn && goalForm && goalInput) {
+        const goalYear = Number(goalCard.dataset.goalYear);
+        const readCount = Number(goalCard.dataset.readCount || 0);
+
+        function updateGoalUI(target) {
+            const hasGoal = target !== null && target > 0;
+            goalCard.dataset.goalTarget = hasGoal ? String(target) : '';
+            editGoalBtn.textContent = hasGoal ? 'Repte' : '+ Repte';
+            if (goalTargetInline) {
+                goalTargetInline.textContent = hasGoal ? `/ ${target}` : '';
+                goalTargetInline.classList.toggle('hidden', !hasGoal);
+            }
+            if (goalProgressWrap && goalProgressBar && goalProgressLabel) {
+                goalProgressWrap.classList.toggle('hidden', !hasGoal);
+                if (hasGoal) {
+                    const pct = Math.min(100, Math.round((readCount / target) * 100));
+                    goalProgressBar.style.width = `${pct}%`;
+                    goalProgressLabel.textContent =
+                        readCount >= target
+                            ? `Repte aconseguit! (${pct}%)`
+                            : `${pct}% del repte anual`;
+                }
+            }
+            goalEmptySubtitle?.classList.toggle('hidden', hasGoal);
+        }
+
+        editGoalBtn.addEventListener('click', () => {
+            goalForm.classList.toggle('hidden');
+            if (!goalForm.classList.contains('hidden')) {
+                goalInput.value = goalCard.dataset.goalTarget || '';
+                goalInput.focus();
+                goalInput.select();
+            }
+        });
+
+        cancelGoalBtn?.addEventListener('click', () => {
+            goalForm.classList.add('hidden');
+        });
+
+        goalForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const rawVal = goalInput.value.trim();
+            const payload = { target_books: rawVal !== '' ? Number(rawVal) : null };
+
+            try {
+                const res = await window.NeusiiApp.apiRequest(`/api/goals/${goalYear}`, {
+                    method: 'PUT',
+                    body: JSON.stringify(payload),
+                });
+                updateGoalUI(res.target_books ?? null);
+                goalForm.classList.add('hidden');
+                window.NeusiiApp.showToast(res.message || 'Repte actualitzat.');
+            } catch (err) {
+                window.NeusiiApp.showToast(err.message, 'error');
+            }
+        });
+    }
+
     const grid = document.getElementById('books-grid');
     if (!grid) return;
 
