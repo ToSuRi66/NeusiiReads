@@ -20,24 +20,32 @@ if ($appTimezone !== false && trim($appTimezone) !== '') {
  */
 const BOOK_STATUSES = [
     'LLEGINT' => [
-        'label'       => 'Llegint',
-        'badge_class' => 'bg-forest-50 text-forest-700 border-forest-200',
-        'dot_class'   => 'bg-forest-600',
+        'label'          => 'Llegint',
+        'badge_class'    => 'bg-forest-50 text-forest-700 border-forest-200',
+        'dot_class'      => 'bg-forest-600',
+        'active_class'   => 'bg-forest-600 text-paper-50 border-forest-600 shadow-sm ring-2 ring-forest-600/25',
+        'inactive_class' => 'bg-paper-50 text-ink-700 border-paper-300 hover:border-forest-500 hover:bg-forest-50',
     ],
     'LLEGIT' => [
-        'label'       => 'Llegit',
-        'badge_class' => 'bg-amber-50 text-amber-900 border-amber-200',
-        'dot_class'   => 'bg-amberstar-500',
+        'label'          => 'Llegit',
+        'badge_class'    => 'bg-amber-50 text-amber-900 border-amber-200',
+        'dot_class'      => 'bg-amberstar-500',
+        'active_class'   => 'bg-amberstar-500 text-paper-50 border-amberstar-500 shadow-sm ring-2 ring-amberstar-500/30',
+        'inactive_class' => 'bg-paper-50 text-ink-700 border-paper-300 hover:border-amberstar-400 hover:bg-amber-50',
     ],
     'PER_LLEGIR' => [
-        'label'       => 'Per llegir',
-        'badge_class' => 'bg-paper-200 text-ink-700 border-paper-300',
-        'dot_class'   => 'bg-ink-400',
+        'label'          => 'Per llegir',
+        'badge_class'    => 'bg-paper-200 text-ink-700 border-paper-300',
+        'dot_class'      => 'bg-ink-400',
+        'active_class'   => 'bg-ink-900 text-paper-50 border-ink-900 shadow-sm ring-2 ring-ink-900/20',
+        'inactive_class' => 'bg-paper-50 text-ink-700 border-paper-300 hover:border-ink-500 hover:bg-paper-200',
     ],
     'ABANDONAT' => [
-        'label'       => 'Abandonat',
-        'badge_class' => 'bg-terracotta-50 text-terracotta-700 border-terracotta-200',
-        'dot_class'   => 'bg-terracotta-500',
+        'label'          => 'Abandonat',
+        'badge_class'    => 'bg-terracotta-50 text-terracotta-700 border-terracotta-200',
+        'dot_class'      => 'bg-terracotta-500',
+        'active_class'   => 'bg-terracotta-600 text-paper-50 border-terracotta-600 shadow-sm ring-2 ring-terracotta-600/25',
+        'inactive_class' => 'bg-paper-50 text-ink-700 border-paper-300 hover:border-terracotta-500 hover:bg-terracotta-50',
     ],
 ];
 

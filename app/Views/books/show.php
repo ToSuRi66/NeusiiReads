@@ -84,17 +84,28 @@ $genresList = parseGenres((string) ($book['genres'] ?? ''));
                 <!-- Canvi ràpid d'estat i puntuació -->
                 <div class="mt-6 pt-5 border-t border-paper-200 space-y-4">
                     <div>
-                        <label for="quick-status-select" class="block text-xs uppercase tracking-wider text-ink-400 font-semibold mb-1.5">
+                        <span class="block text-xs uppercase tracking-wider text-ink-500 font-semibold mb-2">
                             Estat de lectura
-                        </label>
-                        <select id="quick-status-select"
-                                class="w-full px-3.5 py-2 text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 font-medium focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+                        </span>
+                        <div id="quick-status-group"
+                             data-current-status="<?= e($status) ?>"
+                             class="grid grid-cols-2 gap-2"
+                             role="radiogroup"
+                             aria-label="Estat de lectura">
                             <?php foreach (BOOK_STATUSES as $key => $meta): ?>
-                                <option value="<?= e($key) ?>" <?= $status === $key ? 'selected' : '' ?>>
-                                    <?= e($meta['label']) ?>
-                                </option>
+                                <?php $isSelected = ($status === $key); ?>
+                                <button type="button"
+                                        data-quick-status="<?= e($key) ?>"
+                                        data-active-class="<?= e($meta['active_class']) ?>"
+                                        data-inactive-class="<?= e($meta['inactive_class']) ?>"
+                                        data-dot-class="<?= e($meta['dot_class']) ?>"
+                                        aria-pressed="<?= $isSelected ? 'true' : 'false' ?>"
+                                        class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-all <?= e($isSelected ? $meta['active_class'] : $meta['inactive_class']) ?>">
+                                    <span data-status-dot class="w-2 h-2 rounded-full shrink-0 <?= e($isSelected ? 'bg-paper-50' : $meta['dot_class']) ?>"></span>
+                                    <span><?= e($meta['label']) ?></span>
+                                </button>
                             <?php endforeach; ?>
-                        </select>
+                        </div>
                     </div>
 
                     <div>

@@ -49,7 +49,32 @@ document.addEventListener('DOMContentLoaded', () => {
     const coverPlaceholder = document.getElementById('cover-preview-placeholder');
     const coverClearBtn = document.getElementById('cover-clear-btn');
 
+    const statusInput = document.getElementById('status');
+    const statusOptionBtns = Array.from(document.querySelectorAll('[data-status-option]'));
     const ratingInput = document.getElementById('rating');
+
+    function updateFormStatusUI(selectedStatus) {
+        if (statusInput) statusInput.value = selectedStatus;
+        statusOptionBtns.forEach((btn) => {
+            const isSelected = btn.dataset.statusOption === selectedStatus;
+            btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+            const activeCls = btn.dataset.activeClass || '';
+            const inactiveCls = btn.dataset.inactiveClass || '';
+            btn.className = `inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition-all ${isSelected ? activeCls : inactiveCls}`;
+
+            const dot = btn.querySelector('[data-status-dot]');
+            if (dot) {
+                dot.className = `w-2 h-2 rounded-full shrink-0 ${isSelected ? 'bg-paper-50' : (btn.dataset.dotClass || '')}`;
+            }
+        });
+    }
+
+    statusOptionBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const val = btn.dataset.statusOption;
+            if (val) updateFormStatusUI(val);
+        });
+    });
     const starPickerEl = document.getElementById('star-picker');
     const ratingLabel = document.getElementById('rating-label');
     const ratingClearBtn = document.getElementById('rating-clear-btn');

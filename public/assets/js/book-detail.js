@@ -39,29 +39,51 @@ document.addEventListener('DOMContentLoaded', () => {
         },
     };
 
-    const quickStatusSelect = document.getElementById('quick-status-select');
+    const quickStatusGroup = document.getElementById('quick-status-group');
+    const quickStatusBtns = Array.from(document.querySelectorAll('[data-quick-status]'));
     const detailStatusBadge = document.getElementById('detail-status-badge');
-    let lastSavedStatus = quickStatusSelect?.value || 'PER_LLEGIR';
+    let lastSavedStatus = quickStatusGroup?.dataset.currentStatus || 'PER_LLEGIR';
 
-    quickStatusSelect?.addEventListener('change', async () => {
-        const newStatus = quickStatusSelect.value;
-        try {
-            await apiRequest(`/api/books/${bookId}`, {
-                method: 'PATCH',
-                body: JSON.stringify({ status: newStatus }),
-            });
+    function renderQuickStatusButtons(selectedStatus) {
+        quickStatusBtns.forEach((btn) => {
+            const isSelected = btn.dataset.quickStatus === selectedStatus;
+            btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+            const activeCls = btn.dataset.activeClass || '';
+            const inactiveCls = btn.dataset.inactiveClass || '';
+            btn.className = `inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-all ${isSelected ? activeCls : inactiveCls}`;
 
-            lastSavedStatus = newStatus;
-            const meta = STATUS_STYLES[newStatus] || STATUS_STYLES.PER_LLEGIR;
-            if (detailStatusBadge) {
-                detailStatusBadge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border ${meta.badge}`;
-                detailStatusBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${meta.dot}"></span><span>${escapeHtml(meta.label)}</span>`;
+            const dot = btn.querySelector('[data-status-dot]');
+            if (dot) {
+                dot.className = `w-2 h-2 rounded-full shrink-0 ${isSelected ? 'bg-paper-50' : (btn.dataset.dotClass || '')}`;
             }
-            showToast(`Estat actualitzat a «${meta.label}».`);
-        } catch (err) {
-            quickStatusSelect.value = lastSavedStatus;
-            showToast(err.message, 'error');
-        }
+        });
+    }
+
+    quickStatusBtns.forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const newStatus = btn.dataset.quickStatus;
+            if (!newStatus || newStatus === lastSavedStatus) return;
+
+            renderQuickStatusButtons(newStatus);
+            try {
+                await apiRequest(`/api/books/${bookId}`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({ status: newStatus }),
+                });
+
+                lastSavedStatus = newStatus;
+                if (quickStatusGroup) quickStatusGroup.dataset.currentStatus = newStatus;
+                const meta = STATUS_STYLES[newStatus] || STATUS_STYLES.PER_LLEGIR;
+                if (detailStatusBadge) {
+                    detailStatusBadge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border ${meta.badge}`;
+                    detailStatusBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${meta.dot}"></span><span>${escapeHtml(meta.label)}</span>`;
+                }
+                showToast(`Estat actualitzat a «${meta.label}».`);
+            } catch (err) {
+                renderQuickStatusButtons(lastSavedStatus);
+                showToast(err.message, 'error');
+            }
+        });
     });
 
     const detailStarPickerEl = document.getElementById('detail-star-picker');

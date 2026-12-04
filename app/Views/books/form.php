@@ -178,32 +178,43 @@ $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
                                class="w-full px-3.5 py-2.5 text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label for="status" class="block text-sm font-medium text-ink-700 mb-1">Estat de lectura</label>
-                            <select id="status"
-                                    name="status"
-                                    class="w-full px-3.5 py-2.5 text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
-                                <?php foreach (BOOK_STATUSES as $key => $meta): ?>
-                                    <option value="<?= e($key) ?>" <?= $currentStatus === $key ? 'selected' : '' ?>>
-                                        <?= e($meta['label']) ?>
-                                    </option>
-                                <?php endforeach; ?>
-                            </select>
+                    <!-- Selector visual destacat d'estat de lectura -->
+                    <div class="bg-paper-100/90 border border-paper-300 rounded-2xl p-3.5 sm:p-4">
+                        <div class="flex items-center justify-between gap-2 mb-2.5">
+                            <span class="block text-sm font-semibold text-ink-900">
+                                Estat de lectura <span class="text-terracotta-600">*</span>
+                            </span>
+                            <span class="text-[11px] text-ink-400">Tria en quin punt estàs</span>
                         </div>
+                        <input type="hidden" id="status" name="status" value="<?= e($currentStatus) ?>">
+                        <div id="form-status-group" class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="radiogroup" aria-label="Estat de lectura">
+                            <?php foreach (BOOK_STATUSES as $key => $meta): ?>
+                                <?php $isSelected = ($currentStatus === $key); ?>
+                                <button type="button"
+                                        data-status-option="<?= e($key) ?>"
+                                        data-active-class="<?= e($meta['active_class']) ?>"
+                                        data-inactive-class="<?= e($meta['inactive_class']) ?>"
+                                        data-dot-class="<?= e($meta['dot_class']) ?>"
+                                        aria-pressed="<?= $isSelected ? 'true' : 'false' ?>"
+                                        class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition-all <?= e($isSelected ? $meta['active_class'] : $meta['inactive_class']) ?>">
+                                    <span data-status-dot class="w-2 h-2 rounded-full shrink-0 <?= e($isSelected ? 'bg-paper-50' : $meta['dot_class']) ?>"></span>
+                                    <span><?= e($meta['label']) ?></span>
+                                </button>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
 
-                        <div>
-                            <label for="format" class="block text-sm font-medium text-ink-700 mb-1">Format</label>
-                            <select id="format"
-                                    name="format"
-                                    class="w-full px-3.5 py-2.5 text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
-                                <?php foreach (BOOK_FORMATS as $key => $label): ?>
-                                    <option value="<?= e($key) ?>" <?= $currentFormat === $key ? 'selected' : '' ?>>
-                                        <?= e($label) ?>
-                                    </option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
+                    <div>
+                        <label for="format" class="block text-sm font-medium text-ink-700 mb-1">Format</label>
+                        <select id="format"
+                                name="format"
+                                class="w-full px-3.5 py-2.5 text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+                            <?php foreach (BOOK_FORMATS as $key => $label): ?>
+                                <option value="<?= e($key) ?>" <?= $currentFormat === $key ? 'selected' : '' ?>>
+                                    <?= e($label) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
