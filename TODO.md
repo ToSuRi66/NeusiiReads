@@ -35,7 +35,10 @@ Full de ruta d'idees, millores i tasques pendents per evolucionar el diari de le
 - [ ] **Suport `HEAD` al `Router`:** fer que les peticions `HEAD` sobre rutes `GET` responguin `200 OK` (útil per a *healthchecks* i `curl -I`).
 - [ ] **Tests automatitzats:** suite de proves CLI en PHP dins Docker per verificar automàticament Models, API REST, CSRF, migracions i restauració de `.zip` abans de cada release.
 - [ ] **Eina de neteja i diagnòstic a `/copies`:** mostrar l'espai ocupat per `books.db`, `uploads/` i `backups/`, i botó per netejar portades òrfenes si n'hi hagués.
-- [ ] **Ordre de compilació de Tailwind documentat:** script curt per recompilar `public/assets/css/tailwind.css` via Docker quan s'afegeixin classes noves a les vistes.
+- [ ] **Ordre de compilació de Tailwind documentat:** script curt per recompilar `public/assets/css/tailwind.css` via Docker sempre que s'afegeixin classes Tailwind noves a `app/Views/` o `public/assets/js/`.
+- [ ] **Sincronitzar branca local `main` i *checklist* de release:** actualitzar la branca local `main` amb `origin/main` (`git checkout main && git pull --ff-only origin main && git checkout develop`) i recordar verificar la compilació de Tailwind i les migracions abans de cada nou tag.
+- [ ] **Documentar migracions manuals fora de Docker:** recordar que com que `public/index.php` només executa `runMigrations()` si falta `books.db`, en provar una migració nova fora de Docker amb una BD existent cal llançar `php config/migrate.php` manualment.
+- [ ] **Consistència d'error `413` a `UploadController::store()`:** afegir la comprovació de `CONTENT_LENGTH > 0` quan `$_FILES['cover']` arriba buit (igual que a `BackupController::restoreUpload()`) per retornar un missatge clar si se supera `post_max_size`.
 
 ## Visió a llarg termini (versió pública / comunitat)
 
