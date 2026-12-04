@@ -1,10 +1,13 @@
+name: neusiireads
+
 services:
   neusiireads:
     build: .
     container_name: neusiireads
     ports:
-      # Només escolta en local (evita exposar el diari a xarxes Wi-Fi públiques)
-      - "127.0.0.1:2626:80"
+      # Per defecte escolta a tota la LAN de casa (0.0.0.0:2626).
+      # Personalitzable via .env (ex: APP_BIND_IP=127.0.0.1 per només aquest PC, o la IP de Tailscale)
+      - "${APP_BIND_IP:-0.0.0.0}:${APP_PORT:-2626}:80"
     restart: unless-stopped
     volumes:
       # Volum persistent local (fora de public/): guarda books.db i les portades a data/uploads/
@@ -12,4 +15,4 @@ services:
     environment:
       - DB_PATH=/var/www/html/data/books.db
       - UPLOADS_DIR=/var/www/html/data/uploads
-      - TZ=Europe/Madrid
+      - TZ=${TZ:-Europe/Madrid}

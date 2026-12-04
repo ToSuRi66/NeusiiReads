@@ -25,6 +25,21 @@ docker compose up -d --build
 ```
 Després obre **http://localhost:2626** al navegador.
 
+## Accés des de la LAN de casa (i Tailscale)
+
+Per defecte, `docker-compose.yml` escolta a `0.0.0.0:2626` (configurable copiant `.env.example` a `.env` amb `APP_BIND_IP` i `APP_PORT`), de manera que pots deixar el PC amb Docker encès i obrir NeusiiReads des del mòbil, tauleta o qualsevol altre ordinador connectat a la mateixa Wi-Fi de casa:
+
+1. **Esbrina la IP local del PC Windows:** obre PowerShell i executa `ipconfig` (busca `Dirección IPv4` a l'adaptador Wi-Fi o Ethernet, per exemple `192.168.1.50`).
+2. **Obre el port TCP `2626` al Firewall de Windows (només en xarxa Privada):** executa PowerShell **com a Administrador** i crea la regla:
+   ```powershell
+   New-NetFirewallRule -DisplayName "NeusiiReads (LAN 2626)" -Direction Inbound -Protocol TCP -LocalPort 2626 -Profile Private -Action Allow
+   ```
+   *(Assegura't que la Wi-Fi/Ethernet de casa estigui marcada com a **Xarxa privada** a Configuració de Windows → Xarxa i Internet; així la regla no s'aplicarà mai en Wi-Fis públiques).*
+3. **Accedeix des d'un altre dispositiu de casa:** obre `http://<IP-LAN-DEL-PC>:2626` al navegador (ex. `http://192.168.1.50:2626`).
+4. **Opcional — Accés remot amb Tailscale:** si tens Tailscale actiu al PC i al mòbil, podràs entrar també via `http://<IP-TAILSCALE>:2626` (sense obrir ports al router). Si vols limitar l'accés *només* a Tailscale, defineix `APP_BIND_IP=<IP-TAILSCALE>` dins `.env`.
+
+> **Nota de seguretat:** NeusiiReads encara no té inici de sessió ni autenticació d'usuaris. **No obris ni redirigeixis mai el port `2626` al router cap a Internet.** Fes-lo servir únicament dins la xarxa domèstica de confiança (o a través d'una VPN privada com Tailscale). Si fas servir l'aplicació en un portàtil a Wi-Fis públiques, crea un fitxer `.env` amb `APP_BIND_IP=127.0.0.1` i torna a executar `docker compose up -d`.
+
 ## Protecció de dades i còpies de seguretat
 
 Totes les dades personals viuen dins `./data/` (ignorada per Git i fora del `DocumentRoot` d'Apache):

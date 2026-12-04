@@ -42,6 +42,7 @@ Full de ruta d'idees, millores i tasques pendents per evolucionar el diari de le
 
 ## Visió a llarg termini (versió pública / comunitat)
 
+- [ ] **Bloqueig opcional amb PIN/contrasenya per a LAN i Tailscale:** capa lleugera opcional abans del sistema complet d'usuaris (i guia opcional d'HTTPS via Tailscale Serve / *reverse proxy*).
 - [ ] **Sistema d'usuaris i perfils:** registre i inici de sessió segurs (`password_hash`, sessions segures), prestatgeries per usuari i control de privacitat (diari privat vs perfil públic).
 - [ ] **Comentaris i fòrum de lectura:** permetre que altres lectors comentin ressenyes, comparteixin impressions o debatin sobre un llibre (estil club de lectura / fòrum), amb eines bàsiques de moderació.
 - [ ] **Enduriment per a desplegament públic a Internet:** HTTPS, tokens CSRF per sessió, *rate limiting* (antispam/força bruta), separació del panell de `/copies` només per a administradors i avaluació de PostgreSQL/MySQL si la comunitat creix.

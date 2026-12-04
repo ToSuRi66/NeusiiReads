@@ -100,7 +100,7 @@ final class Router
         $path = parse_url($uri, PHP_URL_PATH) ?: '/';
         $normalizedPath = '/' . trim($path, '/');
 
-        // Protecció CSRF per a peticions d'escriptura (bloqueja peticions cross-site cap a localhost)
+        // Protecció CSRF per a peticions d'escriptura (bloqueja peticions cross-site)
         if (in_array($httpMethod, ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
             $csrfError = $this->validateSameOriginAndAjax($normalizedPath);
             if ($csrfError !== null) {
@@ -159,11 +159,24 @@ final class Router
         $origin = trim((string) ($_SERVER['HTTP_ORIGIN'] ?? ''));
 
         if ($origin !== '' && $host !== '') {
+            $originScheme = strtolower((string) parse_url($origin, PHP_URL_SCHEME));
             $originHost = strtolower((string) parse_url($origin, PHP_URL_HOST));
             $originPort = parse_url($origin, PHP_URL_PORT);
-            $originAuthority = $originPort !== null ? ($originHost . ':' . $originPort) : $originHost;
 
-            if ($originAuthority !== $host) {
+            $isDefaultOriginPort = ($originScheme === 'http' && $originPort === 80)
+                || ($originScheme === 'https' && $originPort === 443);
+            $originAuthority = ($originPort !== null && !$isDefaultOriginPort)
+                ? ($originHost . ':' . $originPort)
+                : $originHost;
+
+            $normalizedHost = $host;
+            if ($originScheme === 'http' && str_ends_with($normalizedHost, ':80')) {
+                $normalizedHost = substr($normalizedHost, 0, -3);
+            } elseif ($originScheme === 'https' && str_ends_with($normalizedHost, ':443')) {
+                $normalizedHost = substr($normalizedHost, 0, -4);
+            }
+
+            if ($originAuthority !== $normalizedHost) {
                 return 'Petició bloquejada per seguretat (origen no autoritzat).';
             }
         }
