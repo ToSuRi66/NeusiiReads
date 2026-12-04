@@ -24,6 +24,19 @@ $pageScripts = $pageScripts ?? [];
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($fullTitle) ?></title>
 
+    <!-- Aplica el tema guardat abans del pintat per evitar flash blanc en mode nocturn -->
+    <script>
+        (() => {
+            try {
+                const saved = localStorage.getItem('neusiireads_theme');
+                const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (saved === 'dark' || (!saved && prefersDark)) {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (_) {}
+        })();
+    </script>
+
     <!-- Tipografia literària: Newsreader (serif) per a títols i cites + DM Sans per a formularis i dades -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -67,6 +80,19 @@ $pageScripts = $pageScripts ?? [];
                     </svg>
                     <span>Afegir llibre</span>
                 </a>
+                <button type="button"
+                        id="theme-toggle-btn"
+                        aria-label="Canviar a mode nocturn"
+                        title="Canviar a mode nocturn"
+                        class="w-9 h-9 rounded-lg border border-paper-300 bg-paper-100 text-ink-700 hover:bg-paper-200 inline-flex items-center justify-center shrink-0 transition-colors">
+                    <svg id="theme-icon-moon" class="w-4 h-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                    </svg>
+                    <svg id="theme-icon-sun" class="w-4 h-4 hidden dark:block text-amberstar-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                    </svg>
+                </button>
             </nav>
         </div>
     </header>

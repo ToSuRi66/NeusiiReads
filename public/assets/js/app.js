@@ -178,6 +178,32 @@ window.NeusiiApp = (() => {
         };
     }
 
+    function initThemeToggle() {
+        const btn = document.getElementById('theme-toggle-btn');
+        if (!btn) return;
+
+        function syncButtonLabels() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const label = isDark ? 'Canviar a mode clar (paper)' : 'Canviar a mode nocturn';
+            btn.setAttribute('aria-label', label);
+            btn.setAttribute('title', label);
+            btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+        }
+
+        syncButtonLabels();
+
+        btn.addEventListener('click', () => {
+            const nextDark = !document.documentElement.classList.contains('dark');
+            document.documentElement.classList.toggle('dark', nextDark);
+            try {
+                localStorage.setItem('neusiireads_theme', nextDark ? 'dark' : 'light');
+            } catch (_) {}
+            syncButtonLabels();
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', initThemeToggle);
+
     return {
         escapeHtml,
         formatRating,

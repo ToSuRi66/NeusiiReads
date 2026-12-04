@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+    darkMode: 'class',
     content: [
         './app/Views/**/*.php',
         './config/helpers.php',
@@ -9,37 +10,37 @@ module.exports = {
         extend: {
             colors: {
                 paper: {
-                    50:  '#FFFDF9',
-                    100: '#FAF7F2',
-                    200: '#F3EDE3',
-                    300: '#E8E0D4',
-                    400: '#D5C8B6',
+                    50:  'rgb(var(--color-paper-50) / <alpha-value>)',
+                    100: 'rgb(var(--color-paper-100) / <alpha-value>)',
+                    200: 'rgb(var(--color-paper-200) / <alpha-value>)',
+                    300: 'rgb(var(--color-paper-300) / <alpha-value>)',
+                    400: 'rgb(var(--color-paper-400) / <alpha-value>)',
                 },
                 ink: {
-                    900: '#2B2520',
-                    700: '#4A4038',
-                    500: '#6B5E53',
-                    400: '#8C7D70',
+                    900: 'rgb(var(--color-ink-900) / <alpha-value>)',
+                    700: 'rgb(var(--color-ink-700) / <alpha-value>)',
+                    500: 'rgb(var(--color-ink-500) / <alpha-value>)',
+                    400: 'rgb(var(--color-ink-400) / <alpha-value>)',
                 },
                 forest: {
-                    50:  '#EEF4F0',
-                    100: '#D7E6DC',
-                    200: '#B5D1BF',
-                    500: '#3D6A54',
-                    600: '#2F5241',
-                    700: '#233F32',
+                    50:  'rgb(var(--color-forest-50) / <alpha-value>)',
+                    100: 'rgb(var(--color-forest-100) / <alpha-value>)',
+                    200: 'rgb(var(--color-forest-200) / <alpha-value>)',
+                    500: 'rgb(var(--color-forest-500) / <alpha-value>)',
+                    600: 'rgb(var(--color-forest-600) / <alpha-value>)',
+                    700: 'rgb(var(--color-forest-700) / <alpha-value>)',
                 },
                 terracotta: {
-                    50:  '#FBF1EC',
-                    100: '#F5DDD1',
-                    200: '#E8BEAA',
-                    500: '#B86B47',
-                    600: '#9E5636',
-                    700: '#7E4328',
+                    50:  'rgb(var(--color-terracotta-50) / <alpha-value>)',
+                    100: 'rgb(var(--color-terracotta-100) / <alpha-value>)',
+                    200: 'rgb(var(--color-terracotta-200) / <alpha-value>)',
+                    500: 'rgb(var(--color-terracotta-500) / <alpha-value>)',
+                    600: 'rgb(var(--color-terracotta-600) / <alpha-value>)',
+                    700: 'rgb(var(--color-terracotta-700) / <alpha-value>)',
                 },
                 amberstar: {
-                    400: '#D99B38',
-                    500: '#C48625',
+                    400: 'rgb(var(--color-amberstar-400) / <alpha-value>)',
+                    500: 'rgb(var(--color-amberstar-500) / <alpha-value>)',
                 },
             },
             fontFamily: {

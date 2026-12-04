@@ -1,13 +1,157 @@
 /* ==========================================================================
    NeusiiReads — Estils artesanals d'inspiració literària i diari en paper
+   Suporta mode paper càlid (clar) i mode lectura nocturna (fosc càlid / sèpia)
    ========================================================================== */
 
+:root {
+    --color-paper-50:  255 253 249;
+    --color-paper-100: 250 247 242;
+    --color-paper-200: 243 237 227;
+    --color-paper-300: 232 224 212;
+    --color-paper-400: 213 200 182;
+
+    --color-ink-900: 43 37 32;
+    --color-ink-700: 74 64 56;
+    --color-ink-500: 107 94 83;
+    --color-ink-400: 140 125 112;
+
+    --color-forest-50:  238 244 240;
+    --color-forest-100: 215 230 220;
+    --color-forest-200: 181 209 191;
+    --color-forest-500: 61 106 84;
+    --color-forest-600: 47 82 65;
+    --color-forest-700: 35 63 50;
+
+    --color-terracotta-50:  251 241 236;
+    --color-terracotta-100: 245 221 209;
+    --color-terracotta-200: 232 190 170;
+    --color-terracotta-500: 184 107 71;
+    --color-terracotta-600: 158 86 54;
+    --color-terracotta-700: 126 67 40;
+
+    --color-amberstar-400: 217 155 56;
+    --color-amberstar-500: 196 134 37;
+}
+
+html.dark {
+    color-scheme: dark;
+
+    --color-paper-50:  34 29 25;
+    --color-paper-100: 24 20 17;
+    --color-paper-200: 45 38 33;
+    --color-paper-300: 64 55 48;
+    --color-paper-400: 90 77 67;
+
+    --color-ink-900: 244 238 228;
+    --color-ink-700: 216 205 191;
+    --color-ink-500: 169 155 140;
+    --color-ink-400: 136 122 109;
+
+    --color-forest-50:  26 42 34;
+    --color-forest-100: 35 58 46;
+    --color-forest-200: 51 86 68;
+    --color-forest-500: 88 152 120;
+    --color-forest-600: 53 108 81;
+    --color-forest-700: 41 85 63;
+
+    --color-terracotta-50:  50 32 25;
+    --color-terracotta-100: 69 42 32;
+    --color-terracotta-200: 108 64 47;
+    --color-terracotta-500: 209 128 89;
+    --color-terracotta-600: 184 103 66;
+    --color-terracotta-700: 146 77 47;
+
+    --color-amberstar-400: 230 173 74;
+    --color-amberstar-500: 212 151 48;
+}
+
 body {
-    background-color: #FAF7F2;
+    background-color: rgb(var(--color-paper-100));
     background-image:
         radial-gradient(rgba(107, 94, 83, 0.045) 1px, transparent 0),
         linear-gradient(180deg, rgba(255, 253, 249, 0.65) 0%, rgba(250, 247, 242, 1) 300px);
     background-size: 24px 24px, 100% 100%;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+html.dark body {
+    background-image:
+        radial-gradient(rgba(244, 238, 228, 0.035) 1px, transparent 0),
+        linear-gradient(180deg, rgba(34, 29, 25, 0.55) 0%, rgba(24, 20, 17, 1) 320px);
+}
+
+/* Ajustos fins de contrast per a botons, etiquetes i superfícies en mode lectura nocturna */
+html.dark .text-paper-50 {
+    color: #FFFDF9;
+}
+
+html.dark .bg-paper-50\/20 {
+    background-color: rgba(255, 253, 249, 0.18);
+}
+
+html.dark .bg-ink-900 {
+    background-color: #4C423A;
+}
+
+html.dark .border-ink-900 {
+    border-color: #63574D;
+}
+
+html.dark .bg-ink-900\/45 {
+    background-color: rgba(8, 6, 5, 0.72);
+}
+
+html.dark .text-forest-700,
+html.dark .hover\:text-forest-700:hover,
+html.dark .group:hover .group-hover\:text-forest-700 {
+    color: #8FD1AE;
+}
+
+html.dark .text-forest-600,
+html.dark .hover\:text-forest-600:hover {
+    color: #77BE99;
+}
+
+html.dark .text-terracotta-700,
+html.dark .hover\:text-terracotta-700:hover {
+    color: #E7A07E;
+}
+
+html.dark .text-terracotta-600,
+html.dark .hover\:text-terracotta-600:hover {
+    color: #DF8D66;
+}
+
+html.dark .bg-amber-50 {
+    background-color: rgba(180, 122, 34, 0.18);
+}
+
+html.dark .text-amber-900 {
+    color: #F4CF86;
+}
+
+html.dark .border-amber-200 {
+    border-color: rgba(212, 151, 48, 0.35);
+}
+
+html.dark .hover\:bg-amber-50:hover {
+    background-color: rgba(180, 122, 34, 0.24);
+}
+
+html.dark .bg-rose-50 {
+    background-color: rgba(190, 62, 92, 0.18);
+}
+
+html.dark .text-rose-700 {
+    color: #F4A3B5;
+}
+
+html.dark .border-rose-200 {
+    border-color: rgba(225, 92, 122, 0.38);
+}
+
+html.dark .hover\:bg-rose-50:hover {
+    background-color: rgba(190, 62, 92, 0.24);
 }
 
 .book-card {
@@ -16,6 +160,14 @@ body {
 
 .book-card:hover {
     box-shadow: 0 14px 28px -8px rgba(43, 37, 32, 0.16), 0 4px 10px -2px rgba(43, 37, 32, 0.08);
+}
+
+html.dark .book-card {
+    box-shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+html.dark .book-card:hover {
+    box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.55), 0 4px 12px -2px rgba(0, 0, 0, 0.35);
 }
 
 .book-cover-frame::after {
@@ -38,8 +190,14 @@ body {
         0 2px 6px rgba(43, 37, 32, 0.10);
 }
 
+html.dark .book-cover-large {
+    box-shadow:
+        -4px 8px 24px rgba(0, 0, 0, 0.5),
+        0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
 .journal-notebook {
-    background-color: #FFFDF9;
+    background-color: rgb(var(--color-paper-50));
     background-image: repeating-linear-gradient(
         to bottom,
         transparent,
@@ -48,6 +206,16 @@ body {
         rgba(213, 200, 182, 0.28) 32px
     );
     background-position: 0 10px;
+}
+
+html.dark .journal-notebook {
+    background-image: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 31px,
+        rgba(244, 238, 228, 0.07) 31px,
+        rgba(244, 238, 228, 0.07) 32px
+    );
 }
 
 .quote-card {
@@ -64,6 +232,10 @@ body {
     top: 0.35rem;
     left: 0.85rem;
     pointer-events: none;
+}
+
+html.dark .quote-card::before {
+    color: rgba(209, 128, 89, 0.28);
 }
 
 .star-picker-item {
