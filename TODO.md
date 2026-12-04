@@ -11,7 +11,7 @@ Full de ruta d'idees, millores i tasques pendents per evolucionar el diari de le
 - [x] **Autocompletar o suggerir gèneres del llibre:** els gèneres d'Apple Books i Open Library es mapegen automàticament al català en cercar un llibre, i tots els gèneres creats per la usuària apareixen com a botons clicables reutilitzables al formulari.
 - [ ] **Progrés de lectura en curs (`LLEGINT`):** camp de pàgina actual (o percentatge) amb una barra de progrés discreta a la targeta i a la fitxa del llibre.
 - [ ] **Repte anual de lectura:** definir un objectiu de llibres per any (ex. 20 llibres) amb progrés visible a la capçalera de la prestatgeria.
-- [ ] **Guardar en local les portades d'Open Library:** opció (o comportament automàtic) de descarregar la portada a `data/uploads/` en guardar el llibre, perquè funcioni 100% offline i no depengui d'URLs externes.
+- [x] **Guardar en local les portades externes:** `CoverStorage` descarrega automàticament a `data/uploads/` les portades d'Apple Books, Open Library o URLs enganxades en guardar el llibre (amb protecció anti-SSRF, límit de 8 MB, validació MIME real i *fallback* segur).
 - [ ] **Pàgina de Cites (`/cites`) i cerca dins les cites:** vista dedicada per repassar totes les cites del diari, filtrar per llibre/text, editar cites existents i mostrar una *cita aleatòria* a la prestatgeria.
 - [ ] **Estadístiques ampliades (`/estadistiques`):** gràfics de llibres i pàgines llegides per mes i per any, gèneres i autors més llegits, nota mitjana, distribució de puntuacions, ritme de lectura (dies mitjans per llibre, llibre més llarg/curt) i formats (`Paper` vs `eBook` vs `Audiollibre`).
 - [ ] **Recap de lectura (mensual i anual, estil *Wrapped*):** resum visual bonic de l'any o del mes amb el podi dels llibres millor puntuats, collage de portades llegides, gènere estrella, total de pàgines, cita destacada i opció de desar/compartir com a imatge o imprimir.
@@ -37,13 +37,13 @@ Full de ruta d'idees, millores i tasques pendents per evolucionar el diari de le
 
 ## Tècnic, manteniment i qualitat
 
-- [ ] **Suport `HEAD` al `Router`:** fer que les peticions `HEAD` sobre rutes `GET` responguin `200 OK` (útil per a *healthchecks* i `curl -I`).
+- [x] **Suport `HEAD` al `Router`:** les peticions `HEAD` sobre rutes `GET` responen `200 OK` sense cos (útil per a *healthchecks* i `curl -I`).
 - [ ] **Tests automatitzats:** suite de proves CLI en PHP dins Docker per verificar automàticament Models, API REST, CSRF, migracions i restauració de `.zip` abans de cada release.
 - [ ] **Eina de neteja i diagnòstic a `/copies`:** mostrar l'espai ocupat per `books.db`, `uploads/` i `backups/`, i botó per netejar portades òrfenes si n'hi hagués.
 - [ ] **Ordre de compilació de Tailwind documentat:** script curt per recompilar `public/assets/css/tailwind.css` via Docker sempre que s'afegeixin classes Tailwind noves a `app/Views/` o `public/assets/js/`.
 - [ ] **Sincronitzar branca local `main` i *checklist* de release:** actualitzar la branca local `main` amb `origin/main` (`git checkout main && git pull --ff-only origin main && git checkout develop`) i recordar verificar la compilació de Tailwind i les migracions abans de cada nou tag.
 - [ ] **Documentar migracions manuals fora de Docker:** recordar que com que `public/index.php` només executa `runMigrations()` si falta `books.db`, en provar una migració nova fora de Docker amb una BD existent cal llançar `php config/migrate.php` manualment.
-- [ ] **Consistència d'error `413` a `UploadController::store()`:** afegir la comprovació de `CONTENT_LENGTH > 0` quan `$_FILES['cover']` arriba buit (igual que a `BackupController::restoreUpload()`) per retornar un missatge clar si se supera `post_max_size`.
+- [x] **Consistència d'error `413` a `UploadController::store()`:** comprovació de `CONTENT_LENGTH > 0` quan `$_FILES['cover']` arriba buit per retornar un missatge clar `413` si se supera `post_max_size`.
 
 ## Visió a llarg termini (versió pública / comunitat)
 

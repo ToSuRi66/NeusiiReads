@@ -97,6 +97,8 @@ final class Router
     public function dispatch(string $method, string $uri): void
     {
         $httpMethod = strtoupper($method);
+        $isHead = ($httpMethod === 'HEAD');
+        $matchMethod = $isHead ? 'GET' : $httpMethod;
         $path = parse_url($uri, PHP_URL_PATH) ?: '/';
         $normalizedPath = '/' . trim($path, '/');
 
@@ -112,7 +114,7 @@ final class Router
         }
 
         foreach ($this->routes as $route) {
-            if ($route['method'] !== $httpMethod) {
+            if ($route['method'] !== $matchMethod) {
                 continue;
             }
 
@@ -129,7 +131,13 @@ final class Router
 
                 [$controllerClass, $action] = $route['handler'];
                 $controller = new $controllerClass();
-                $controller->$action(...array_values($params));
+                if ($isHead) {
+                    ob_start();
+                    $controller->$action(...array_values($params));
+                    ob_end_clean();
+                } else {
+                    $controller->$action(...array_values($params));
+                }
                 return;
             }
         }

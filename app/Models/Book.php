@@ -80,6 +80,7 @@ final class Book
     public function create(array $input): array
     {
         $data = $this->validatePayload($input);
+        $data['cover_url'] = $this->localizeExternalCoverIfNeeded($data['cover_url']);
 
         $this->pdo->beginTransaction();
 
@@ -160,6 +161,10 @@ final class Book
 
         $merged = $partial ? array_merge($existing, $input) : $input;
         $data = $this->validatePayload($merged);
+
+        if (!$partial || array_key_exists('cover_url', $input)) {
+            $data['cover_url'] = $this->localizeExternalCoverIfNeeded($data['cover_url']);
+        }
 
         $stmt = $this->pdo->prepare("
             UPDATE books SET
@@ -449,6 +454,20 @@ final class Book
             'updated_at'     => (string) $row['updated_at'],
             'deleted_at'     => isset($row['deleted_at']) && $row['deleted_at'] !== null ? (string) $row['deleted_at'] : null,
         ];
+    }
+
+    /**
+     * Si la portada és una URL externa (`http`/`https`), intenta guardar-la en local a `data/uploads/`.
+     * Si falla per qualsevol motiu, conserva la URL original sense interrompre el guardat.
+     */
+    private function localizeExternalCoverIfNeeded(?string $coverUrl): ?string
+    {
+        if ($coverUrl === null || str_starts_with($coverUrl, '/uploads/')) {
+            return $coverUrl;
+        }
+
+        $localUrl = CoverStorage::downloadExternalCover($coverUrl);
+        return $localUrl ?? $coverUrl;
     }
 
     /**

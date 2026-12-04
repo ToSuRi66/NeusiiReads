@@ -41,6 +41,10 @@ final class UploadController extends Controller
     public function store(): void
     {
         if (!isset($_FILES['cover']) || !is_array($_FILES['cover'])) {
+            $contentLength = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0);
+            if ($contentLength > 0) {
+                $this->json(['error' => 'La imatge supera la mida màxima permesa pel servidor.'], 413);
+            }
             $this->json(['error' => 'No s’ha rebut cap imatge de portada.'], 400);
         }
 
