@@ -13,7 +13,8 @@ Full de ruta d'idees, millores i tasques pendents per evolucionar el diari de le
 - [ ] **Repte anual de lectura:** definir un objectiu de llibres per any (ex. 20 llibres) amb progrés visible a la capçalera de la prestatgeria.
 - [ ] **Guardar en local les portades d'Open Library:** opció (o comportament automàtic) de descarregar la portada a `data/uploads/` en guardar el llibre, perquè funcioni 100% offline i no depengui d'URLs externes.
 - [ ] **Pàgina de Cites (`/cites`) i cerca dins les cites:** vista dedicada per repassar totes les cites del diari, filtrar per llibre/text, editar cites existents i mostrar una *cita aleatòria* a la prestatgeria.
-- [ ] **Pàgina d'Estadístiques (`/estadistiques`):** gràfics senzills de llibres i pàgines llegides per mes/any, gèneres més llegits, distribució de puntuacions i formats (`Paper` vs `eBook` vs `Audiollibre`).
+- [ ] **Estadístiques ampliades (`/estadistiques`):** gràfics de llibres i pàgines llegides per mes i per any, gèneres i autors més llegits, nota mitjana, distribució de puntuacions, ritme de lectura (dies mitjans per llibre, llibre més llarg/curt) i formats (`Paper` vs `eBook` vs `Audiollibre`).
+- [ ] **Recap de lectura (mensual i anual, estil *Wrapped*):** resum visual bonic de l'any o del mes amb el podi dels llibres millor puntuats, collage de portades llegides, gènere estrella, total de pàgines, cita destacada i opció de desar/compartir com a imatge o imprimir.
 
 ## Millores de funcionalitat (diari més complet)
 
