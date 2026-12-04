@@ -199,6 +199,10 @@ html.dark .book-card:hover {
     box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.55), 0 4px 12px -2px rgba(0, 0, 0, 0.35);
 }
 
+.book-cover-frame {
+    position: relative;
+}
+
 .book-cover-frame::after {
     content: "";
     position: absolute;

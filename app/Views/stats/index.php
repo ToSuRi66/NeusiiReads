@@ -343,7 +343,7 @@ $podiumMedals = [
                                 <?php foreach ($recap['collage'] as $cBook): ?>
                                     <a href="/llibres/<?= (int) $cBook['id'] ?>"
                                        title="<?= e($cBook['title']) ?> — <?= e($cBook['author']) ?>"
-                                       class="block aspect-[2/3] rounded-lg overflow-hidden bg-paper-200 book-cover-frame shadow-sm hover:-translate-y-0.5 transition-transform">
+                                       class="relative block aspect-[2/3] rounded-lg overflow-hidden bg-paper-200 book-cover-frame shadow-sm hover:-translate-y-0.5 transition-transform">
                                         <?php if (!empty($cBook['cover_url'])): ?>
                                             <img src="<?= e($cBook['cover_url']) ?>"
                                                  alt="<?= e($cBook['title']) ?>"
