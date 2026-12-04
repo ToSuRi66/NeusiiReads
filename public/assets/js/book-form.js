@@ -20,6 +20,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const olBtn = document.getElementById('ol-search-btn');
     const olStatus = document.getElementById('ol-search-status');
     const olResults = document.getElementById('ol-results');
+    const sourceButtons = Array.from(document.querySelectorAll('[data-search-source]'));
+    let activeSearchSource = 'all';
+
+    sourceButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            activeSearchSource = btn.dataset.searchSource || 'all';
+            sourceButtons.forEach((other) => {
+                const isSelected = other.dataset.searchSource === activeSearchSource;
+                other.classList.toggle('bg-forest-600', isSelected);
+                other.classList.toggle('text-paper-50', isSelected);
+                other.classList.toggle('border-forest-600', isSelected);
+                other.classList.toggle('bg-paper-50', !isSelected);
+                other.classList.toggle('text-ink-700', !isSelected);
+                other.classList.toggle('border-paper-300', !isSelected);
+                other.classList.toggle('hover:bg-paper-200', !isSelected);
+            });
+            if (olInput && olInput.value.trim().length >= 2) {
+                searchBookCatalog();
+            }
+        });
+    });
 
     const coverFileInput = document.getElementById('cover-file-input');
     const coverUploadLabel = document.getElementById('cover-upload-label');
@@ -34,7 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const ratingClearBtn = document.getElementById('rating-clear-btn');
 
     const genresInput = document.getElementById('genres');
-    const genreChips = document.querySelectorAll('[data-genre-chip]');
+    const detectedGenresEl = document.getElementById('book-detected-genres');
     const initialQuotesList = document.getElementById('initial-quotes-list');
     const addInitialQuoteBtn = document.getElementById('add-initial-quote-btn');
     const submitBtn = document.getElementById('submit-book-btn');
@@ -152,22 +173,51 @@ document.addEventListener('DOMContentLoaded', () => {
         updateRatingUI(null);
     });
 
-    genreChips.forEach((chip) => {
-        chip.addEventListener('click', () => {
-            const genreToAdd = chip.dataset.genreChip;
-            if (!genreToAdd) return;
+    function addGenreToInput(genreToAdd) {
+        if (!genresInput || !genreToAdd) return;
 
-            const current = genresInput.value
-                .split(',')
-                .map((g) => g.trim())
-                .filter(Boolean);
+        const current = genresInput.value
+            .split(',')
+            .map((g) => g.trim())
+            .filter(Boolean);
 
-            const alreadyExists = current.some((g) => g.toLowerCase() === genreToAdd.toLowerCase());
-            if (!alreadyExists) {
-                current.push(genreToAdd);
-                genresInput.value = current.join(', ');
-            }
+        const alreadyExists = current.some((g) => g.toLowerCase() === genreToAdd.toLowerCase());
+        if (!alreadyExists) {
+            current.push(genreToAdd);
+            genresInput.value = current.join(', ');
+        }
+    }
+
+    function renderDetectedGenres(genres) {
+        if (!detectedGenresEl) return;
+        detectedGenresEl.innerHTML = '';
+
+        if (!Array.isArray(genres) || genres.length === 0) {
+            detectedGenresEl.classList.add('hidden');
+            return;
+        }
+
+        const label = document.createElement('span');
+        label.className = 'text-[11px] text-ink-400 mr-0.5';
+        label.textContent = 'Suggerits pel llibre:';
+        detectedGenresEl.appendChild(label);
+
+        genres.forEach((genre) => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.dataset.genreChip = genre;
+            chip.className = 'text-xs px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 hover:bg-forest-100 hover:text-forest-700 font-medium transition-colors';
+            chip.textContent = `+ ${genre}`;
+            detectedGenresEl.appendChild(chip);
         });
+
+        detectedGenresEl.classList.remove('hidden');
+    }
+
+    document.addEventListener('click', (event) => {
+        const chip = event.target.closest('[data-genre-chip]');
+        if (!chip) return;
+        addGenreToInput(chip.dataset.genreChip);
     });
 
     function appendInitialQuoteRow() {
@@ -192,40 +242,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
     addInitialQuoteBtn?.addEventListener('click', appendInitialQuoteRow);
 
-    async function searchOpenLibrary() {
+    async function searchBookCatalog() {
         const query = olInput.value.trim();
         if (query.length < 2) {
-            showToast('Escriu almenys 2 caràcters per cercar a Open Library.', 'info');
+            showToast('Escriu almenys 2 caràcters per cercar un llibre.', 'info');
             return;
         }
+
+        const sourceNames = {
+            all: 'Apple Books i Open Library',
+            apple: 'Apple Books',
+            openlibrary: 'Open Library',
+        };
 
         olBtn.disabled = true;
         olBtn.textContent = 'Cercant...';
         olStatus.classList.remove('hidden');
-        olStatus.textContent = 'Consultant el catàleg d’Open Library...';
+        olStatus.textContent = `Consultant ${sourceNames[activeSearchSource] || sourceNames.all}...`;
         olResults.classList.add('hidden');
         olResults.innerHTML = '';
 
         try {
-            const cleanedIsbn = query.replace(/[-\s]/g, '');
-            const isIsbn = /^(97[89])?\d{9}[\dXx]$/.test(cleanedIsbn);
-            const param = isIsbn
-                ? `isbn=${encodeURIComponent(cleanedIsbn)}`
-                : `q=${encodeURIComponent(query)}`;
-
-            const fields = 'key,title,author_name,first_publish_year,number_of_pages_median,cover_i,isbn,subject';
-            const url = `https://openlibrary.org/search.json?${param}&limit=6&fields=${fields}`;
-
-            const response = await fetch(url);
-            if (!response.ok) {
-                throw new Error('Open Library no respon ara mateix.');
-            }
-
-            const data = await response.json();
-            const docs = Array.isArray(data.docs) ? data.docs : [];
+            const url = `/api/books/search?q=${encodeURIComponent(query)}&source=${encodeURIComponent(activeSearchSource)}`;
+            const data = await apiRequest(url);
+            const docs = Array.isArray(data.results) ? data.results : [];
 
             if (docs.length === 0) {
-                olStatus.textContent = 'No s’han trobat resultats a Open Library. Pots omplir les dades manualment.';
+                olStatus.textContent = 'No s’han trobat resultats. Prova amb un altre títol, autor o ISBN, o omple les dades manualment.';
                 return;
             }
 
@@ -234,18 +277,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
             docs.forEach((doc) => {
                 const title = doc.title || 'Sense títol';
-                const author = Array.isArray(doc.author_name) && doc.author_name.length > 0
-                    ? doc.author_name.slice(0, 2).join(', ')
-                    : 'Autor desconegut';
-                const year = doc.first_publish_year || '';
-                const pages = doc.number_of_pages_median || '';
-                const isbn = Array.isArray(doc.isbn) && doc.isbn.length > 0 ? doc.isbn[0] : '';
-                const coverSmall = doc.cover_i
-                    ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg`
-                    : (isbn ? `https://covers.openlibrary.org/b/isbn/${encodeURIComponent(isbn)}-M.jpg?default=false` : '');
-                const coverLarge = doc.cover_i
-                    ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`
-                    : (isbn ? `https://covers.openlibrary.org/b/isbn/${encodeURIComponent(isbn)}-L.jpg?default=false` : '');
+                const author = doc.author || 'Autor desconegut';
+                const year = doc.year || '';
+                const pages = doc.pages || '';
+                const isbn = doc.isbn || '';
+                const coverSmall = doc.cover_small || '';
+                const coverLarge = doc.cover_large || coverSmall;
+                const sourceLabel = doc.source_label || 'Catàleg';
+                const detectedGenres = Array.isArray(doc.genres) ? doc.genres : [];
 
                 const card = document.createElement('button');
                 card.type = 'button';
@@ -257,10 +296,13 @@ document.addEventListener('DOMContentLoaded', () => {
                             : '<span class="text-[10px] text-ink-400">Sense foto</span>'}
                     </div>
                     <div class="min-w-0 flex-1">
-                        <p class="font-serif font-semibold text-sm text-ink-900 line-clamp-2 leading-snug">${escapeHtml(title)}</p>
+                        <div class="flex items-start justify-between gap-2">
+                            <p class="font-serif font-semibold text-sm text-ink-900 line-clamp-2 leading-snug">${escapeHtml(title)}</p>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-paper-200 text-ink-500 shrink-0">${escapeHtml(sourceLabel)}</span>
+                        </div>
                         <p class="text-xs text-ink-500 truncate mt-0.5">${escapeHtml(author)}</p>
                         <p class="text-[11px] text-ink-400 mt-1">
-                            ${[year ? `Any ${year}` : '', pages ? `${pages} pàg.` : ''].filter(Boolean).join(' · ') || 'Dades bàsiques'}
+                            ${[year ? `Any ${year}` : '', pages ? `${pages} pàg.` : '', detectedGenres.length > 0 ? detectedGenres.join(', ') : ''].filter(Boolean).join(' · ') || 'Dades bàsiques'}
                         </p>
                     </div>
                 `;
@@ -277,6 +319,11 @@ document.addEventListener('DOMContentLoaded', () => {
                         updateCoverPreview(coverLarge);
                     }
 
+                    renderDetectedGenres(detectedGenres);
+                    if (detectedGenres.length > 0 && genresInput.value.trim() === '') {
+                        detectedGenres.forEach((g) => addGenreToInput(g));
+                    }
+
                     olResults.classList.add('hidden');
                     olStatus.textContent = `Dades autocompletades amb «${title}». Pots revisar-les i ajustar el que vulguis.`;
                     showToast(`Dades carregades: «${title}»`);
@@ -285,7 +332,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 olResults.appendChild(card);
             });
         } catch (err) {
-            olStatus.textContent = 'No s’ha pogut connectar amb Open Library. Comprova la connexió o introdueix les dades a mà.';
+            olStatus.textContent = 'No s’ha pogut consultar el catàleg ara mateix. Comprova la connexió o introdueix les dades a mà.';
             showToast(err.message, 'error');
         } finally {
             olBtn.disabled = false;
@@ -293,11 +340,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    olBtn?.addEventListener('click', searchOpenLibrary);
+    olBtn?.addEventListener('click', searchBookCatalog);
     olInput?.addEventListener('keydown', (event) => {
         if (event.key === 'Enter') {
             event.preventDefault();
-            searchOpenLibrary();
+            searchBookCatalog();
         }
     });
 

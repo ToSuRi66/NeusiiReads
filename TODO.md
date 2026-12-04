@@ -6,7 +6,7 @@ Full de ruta d'idees, millores i tasques pendents per evolucionar el diari de le
 
 ## Prioritat alta (més valor per al dia a dia)
 
-- [ ] **Autocompletar o suggerir gèneres del llibre:** aprofitar les matèries (`subject` d'Open Library / categories d'altres fonts) per omplir automàticament o suggerir els gèneres en català quan se selecciona un llibre, mantenint sempre la llibertat d'afegir-ne o treure'n de personalitzats.
+- [x] **Autocompletar o suggerir gèneres del llibre:** els gèneres d'Apple Books i Open Library es mapegen automàticament al català en cercar un llibre, i tots els gèneres creats per la usuària apareixen com a botons clicables reutilitzables al formulari.
 - [ ] **Progrés de lectura en curs (`LLEGINT`):** camp de pàgina actual (o percentatge) amb una barra de progrés discreta a la targeta i a la fitxa del llibre.
 - [ ] **Repte anual de lectura:** definir un objectiu de llibres per any (ex. 20 llibres) amb progrés visible a la capçalera de la prestatgeria.
 - [ ] **Guardar en local les portades d'Open Library:** opció (o comportament automàtic) de descarregar la portada a `data/uploads/` en guardar el llibre, perquè funcioni 100% offline i no depengui d'URLs externes.
@@ -21,10 +21,11 @@ Full de ruta d'idees, millores i tasques pendents per evolucionar el diari de le
 - [ ] **Rerelectures:** poder registrar més d'una lectura (dates d'inici/fi) per a un mateix llibre sense perdre l'historial anterior.
 - [ ] **Importació des de Goodreads / StoryGraph (`.csv`):** facilitar portar una biblioteca existent cap a NeusiiReads.
 - [ ] **Exportació bonica (Markdown / imprimir a PDF):** botó per exportar una fitxa o el resum anual (*Resum de l'any*) llest per imprimir o guardar.
-- [ ] **Cercador alternatiu per a llibres en català/castellà:** complementar Open Library (ex. Google Books API o ISBN) quan no trobi edicions locals.
+- [x] **Cercador alternatiu per a llibres en català/castellà:** afegit **Apple Books (`country=ES`)** en paral·lel amb **Open Library** (amb deduplicació i enriquiment automàtic de pàgines/ISBN).
 
 ## Experiència d'usuari i disseny
 
+- [ ] **Autoguardat discret de ressenyes i notes:** desar automàticament els canvis mentre s'escriu a la fitxa del llibre (amb *debounce* i avís suau «Guardat»), seguint la mateixa filosofia instantània de l'estat i la puntuació.
 - [ ] **Mode lectura nocturna (tema fosc càlid):** paleta sèpia/fosc suau per llegir i escriure ressenyes de nit, guardada a `localStorage`.
 - [ ] **Tipografies autoallotjades (100% offline):** incloure `Newsreader` i `DM Sans` en local (`public/assets/fonts/`) per no dependre tampoc de Google Fonts sense connexió.
 - [ ] **Vista compacta / llista a la prestatgeria:** interruptor entre graella de portades i vista de taula/llista per a biblioteques grans.
@@ -43,6 +44,6 @@ Full de ruta d'idees, millores i tasques pendents per evolucionar el diari de le
 ## Visió a llarg termini (versió pública / comunitat)
 
 - [ ] **Bloqueig opcional amb PIN/contrasenya per a LAN i Tailscale:** capa lleugera opcional abans del sistema complet d'usuaris (i guia opcional d'HTTPS via Tailscale Serve / *reverse proxy*).
-- [ ] **Sistema d'usuaris i perfils:** registre i inici de sessió segurs (`password_hash`, sessions segures), prestatgeries per usuari i control de privacitat (diari privat vs perfil públic).
+- [ ] **Control de sessions i multiusuari (diferents persones):** registre, inici i tancament de sessió segurs (`password_hash`, cookies `HttpOnly`/`SameSite`, gestió de sessions actives), separació de llibres i cites per `user_id` perquè diverses persones puguin fer servir el mateix servidor amb el seu propi diari, i control de privacitat (privat vs perfil públic).
 - [ ] **Comentaris i fòrum de lectura:** permetre que altres lectors comentin ressenyes, comparteixin impressions o debatin sobre un llibre (estil club de lectura / fòrum), amb eines bàsiques de moderació.
 - [ ] **Enduriment per a desplegament públic a Internet:** HTTPS, tokens CSRF per sessió, *rate limiting* (antispam/força bruta), separació del panell de `/copies` només per a administradors i avaluació de PostgreSQL/MySQL si la comunitat creix.

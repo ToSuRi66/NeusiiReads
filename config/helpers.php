@@ -77,6 +77,23 @@ function e(mixed $value): string
 }
 
 /**
+ * Afegeix un paràmetre de versió basat en `filemtime` als assets locals per evitar problemes de memòria cau.
+ */
+function assetUrl(string $path): string
+{
+    $cleanPath = '/' . ltrim($path, '/');
+    $fullPath = dirname(__DIR__) . '/public' . $cleanPath;
+    if (is_file($fullPath)) {
+        $mtime = filemtime($fullPath);
+        if ($mtime !== false) {
+            return $cleanPath . '?v=' . $mtime;
+        }
+    }
+
+    return $cleanPath;
+}
+
+/**
  * Valida que una URL de portada sigui segura:
  * - Ruta servida pel controlador local `/uploads/<fitxer>.<ext>`
  * - O URL externa http/https vàlida (per exemple, Open Library).

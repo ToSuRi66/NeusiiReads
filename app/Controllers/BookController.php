@@ -53,6 +53,7 @@ final class BookController extends Controller
             'pageScripts' => ['/assets/js/book-form.js'],
             'isEditing'   => false,
             'book'        => null,
+            'usedGenres'  => $this->bookModel->allUsedGenres(),
         ]);
     }
 
@@ -107,6 +108,7 @@ final class BookController extends Controller
             'pageScripts' => ['/assets/js/book-form.js'],
             'isEditing'   => true,
             'book'        => $book,
+            'usedGenres'  => $this->bookModel->allUsedGenres(),
         ]);
     }
 }

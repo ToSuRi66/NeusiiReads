@@ -11,6 +11,15 @@ $currentFormat = $isEditing ? (string) $book['format'] : 'PAPER';
 $currentRating = $isEditing && $book['rating'] !== null ? (float) $book['rating'] : null;
 $currentCover  = $isEditing && $book['cover_url'] !== null ? (string) $book['cover_url'] : '';
 $currentGenres = $isEditing ? (string) $book['genres'] : '';
+$usedGenres    = isset($usedGenres) && is_array($usedGenres) ? $usedGenres : [];
+$suggestedKeys = array_flip(array_map(
+    static fn(string $g): string => mb_strtolower($g, 'UTF-8'),
+    SUGGESTED_GENRES
+));
+$customUsedGenres = array_values(array_filter(
+    $usedGenres,
+    static fn(string $g): bool => !isset($suggestedKeys[mb_strtolower($g, 'UTF-8')])
+));
 $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
 ?>
 
@@ -34,24 +43,41 @@ $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
         </h1>
     </div>
 
-    <!-- Cerca automàtica a Open Library -->
+    <!-- Cerca automàtica a Apple Books i Open Library -->
     <section class="bg-forest-50/70 border border-forest-200/80 rounded-2xl p-5 sm:p-6 mb-7">
-        <div class="mb-3">
-            <h2 class="font-serif text-lg sm:text-xl font-semibold text-forest-700 flex items-center gap-2">
-                <svg class="w-5 h-5 text-forest-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
-                </svg>
-                Autocompleta des d'Open Library
-            </h2>
-            <p class="text-xs sm:text-sm text-ink-500 mt-0.5">
-                Cerca per títol o ISBN per omplir automàticament títol, autor, portada, pàgines i any.
-            </p>
+        <div class="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+                <h2 class="font-serif text-lg sm:text-xl font-semibold text-forest-700 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-forest-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                    </svg>
+                    Autocompleta des del catàleg de llibres
+                </h2>
+                <p class="text-xs sm:text-sm text-ink-500 mt-0.5">
+                    Cerca per títol, autor o ISBN a <strong>Apple Books</strong> i <strong>Open Library</strong> per omplir automàticament títol, autor, portada, pàgines i any.
+                </p>
+            </div>
+
+            <div class="inline-flex items-center gap-1 shrink-0" role="group" aria-label="Font de cerca">
+                <button type="button" data-search-source="all"
+                        class="px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors bg-forest-600 text-paper-50 border-forest-600">
+                    Tots
+                </button>
+                <button type="button" data-search-source="apple"
+                        class="px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors bg-paper-50 text-ink-700 border-paper-300 hover:bg-paper-200">
+                    Apple Books
+                </button>
+                <button type="button" data-search-source="openlibrary"
+                        class="px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors bg-paper-50 text-ink-700 border-paper-300 hover:bg-paper-200">
+                    Open Library
+                </button>
+            </div>
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2.5">
             <input type="text"
                    id="ol-search-input"
-                   placeholder="Ex: La plaça del Diamant, 9788412345678, Mercè Rodoreda..."
+                   placeholder="Ex: La plaça del Diamant, Alas de sangre, 9788408280491..."
                    class="flex-1 px-4 py-2.5 text-sm bg-paper-50 border border-forest-200 rounded-xl text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
             <button type="button"
                     id="ol-search-btn"
@@ -246,6 +272,27 @@ $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
                                value="<?= e($currentGenres) ?>"
                                placeholder="Ex: Novel·la, Històrica, Clàssic"
                                class="w-full px-3.5 py-2.5 text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+
+                        <!-- Gèneres suggerits automàticament pel llibre cercat -->
+                        <div id="book-detected-genres" class="hidden mt-2 flex flex-wrap items-center gap-1.5"></div>
+
+                        <!-- Gèneres propis ja utilitzats en altres llibres -->
+                        <?php if (!empty($customUsedGenres)): ?>
+                            <div class="mt-2.5">
+                                <span class="block text-[11px] text-ink-400 mb-1">Els teus gèneres creats:</span>
+                                <div class="flex flex-wrap gap-1.5" id="custom-genre-suggestions">
+                                    <?php foreach ($customUsedGenres as $genre): ?>
+                                        <button type="button"
+                                                data-genre-chip="<?= e($genre) ?>"
+                                                class="text-xs px-2.5 py-1 rounded-full bg-forest-50 border border-forest-200 hover:bg-forest-100 text-forest-700 font-medium transition-colors">
+                                            + <?= e($genre) ?>
+                                        </button>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+
+                        <!-- Gèneres suggerits habituals -->
                         <div class="flex flex-wrap gap-1.5 mt-2" id="genre-suggestions">
                             <?php foreach (SUGGESTED_GENRES as $genre): ?>
                                 <button type="button"

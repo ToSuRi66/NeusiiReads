@@ -261,6 +261,32 @@ final class Book
     }
 
     /**
+     * Retorna tots els gèneres únics utilitzats als llibres actius, ordenats alfabèticament.
+     *
+     * @return array<int, string>
+     */
+    public function allUsedGenres(): array
+    {
+        $stmt = $this->pdo->query(
+            "SELECT genres FROM books WHERE deleted_at IS NULL AND genres != ''"
+        );
+
+        $genreSet = [];
+        foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $rawGenres) {
+            foreach (parseGenres((string) $rawGenres) as $genre) {
+                $key = mb_strtolower($genre, 'UTF-8');
+                if (!isset($genreSet[$key])) {
+                    $genreSet[$key] = $genre;
+                }
+            }
+        }
+
+        $all = array_values($genreSet);
+        natcasesort($all);
+        return array_values($all);
+    }
+
+    /**
      * Calcula les estadístiques bàsiques de lectura per a la capçalera de la prestatgeria.
      *
      * @param array<int, array<string, mixed>> $books

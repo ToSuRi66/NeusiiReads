@@ -32,6 +32,7 @@ spl_autoload_register(static function (string $class): void {
 require_once BASE_PATH . '/config/helpers.php';
 
 use App\Controllers\ApiBookController;
+use App\Controllers\ApiBookSearchController;
 use App\Controllers\ApiQuoteController;
 use App\Controllers\BackupController;
 use App\Controllers\BookController;
@@ -62,7 +63,8 @@ $router->get('/copies/descarregar/{filename}', [BackupController::class, 'downlo
 // --- Servei segur de portades pujades (fora del DocumentRoot) ---
 $router->get('/uploads/{filename}', [UploadController::class, 'show']);
 
-// --- API REST JSON (Llibres i Paperera) ---
+// --- API REST JSON (Llibres, Cerca externa i Paperera) ---
+$router->get('/api/books/search', [ApiBookSearchController::class, 'search']);
 $router->get('/api/books', [ApiBookController::class, 'index']);
 $router->post('/api/books', [ApiBookController::class, 'store']);
 $router->get('/api/books/{id}', [ApiBookController::class, 'show']);

@@ -75,6 +75,7 @@ window.NeusiiApp = (() => {
 
     function createStarPicker(container, opts) {
         const sizeClass = opts.sizeClass || 'w-7 h-7';
+        const instanceId = Math.random().toString(36).slice(2, 7);
         let currentValue = opts.initialValue !== null && opts.initialValue !== '' && !Number.isNaN(Number(opts.initialValue))
             ? Number(opts.initialValue)
             : null;
@@ -82,7 +83,7 @@ window.NeusiiApp = (() => {
 
         function buildStarSvg(starIndex, activeValue) {
             const val = activeValue ?? 0;
-            const clipId = `picker-half-${starIndex}-${Math.random().toString(36).slice(2, 7)}`;
+            const clipId = `picker-half-${instanceId}-${starIndex}`;
 
             if (val >= starIndex) {
                 return `<svg class="${sizeClass} text-amberstar-500 transition-transform" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -103,67 +104,73 @@ window.NeusiiApp = (() => {
             </svg>`;
         }
 
-        function render() {
+        // Construïm els botons un sol cop (no destruir-los en hover evita que es perdin clics o tocs)
+        const starSlots = [];
+        const buttons = [];
+        container.innerHTML = '';
+
+        function updateVisuals() {
             const activeValue = hoverValue !== null ? hoverValue : currentValue;
-            container.innerHTML = '';
-
-            for (let i = 1; i <= 5; i++) {
-                const wrapper = document.createElement('span');
-                wrapper.className = 'star-picker-item';
-                wrapper.innerHTML = buildStarSvg(i, activeValue);
-
-                const leftBtn = document.createElement('button');
-                leftBtn.type = 'button';
-                leftBtn.className = 'star-picker-half left';
-                leftBtn.setAttribute('aria-label', `${formatRating(i - 0.5)} estrelles`);
-                leftBtn.addEventListener('mouseenter', () => {
-                    hoverValue = i - 0.5;
-                    render();
-                });
-                leftBtn.addEventListener('click', () => {
-                    const nextVal = i - 0.5;
-                    currentValue = currentValue === nextVal ? null : nextVal;
-                    hoverValue = null;
-                    render();
-                    opts.onChange(currentValue);
-                });
-
-                const rightBtn = document.createElement('button');
-                rightBtn.type = 'button';
-                rightBtn.className = 'star-picker-half right';
-                rightBtn.setAttribute('aria-label', `${i} estrelles`);
-                rightBtn.addEventListener('mouseenter', () => {
-                    hoverValue = i;
-                    render();
-                });
-                rightBtn.addEventListener('click', () => {
-                    const nextVal = i;
-                    currentValue = currentValue === nextVal ? null : nextVal;
-                    hoverValue = null;
-                    render();
-                    opts.onChange(currentValue);
-                });
-
-                wrapper.appendChild(leftBtn);
-                wrapper.appendChild(rightBtn);
-                container.appendChild(wrapper);
-            }
+            starSlots.forEach((slot, idx) => {
+                slot.innerHTML = buildStarSvg(idx + 1, activeValue);
+            });
+            buttons.forEach(({ btn, val }) => {
+                btn.setAttribute('aria-pressed', currentValue === val ? 'true' : 'false');
+            });
         }
 
-        container.addEventListener('mouseleave', () => {
+        function createHalfButton(val, sideClass, ariaLabel) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `star-picker-half ${sideClass}`;
+            btn.setAttribute('aria-label', ariaLabel);
+            btn.addEventListener('pointerenter', (event) => {
+                if (event.pointerType === 'mouse') {
+                    hoverValue = val;
+                    updateVisuals();
+                }
+            });
+            btn.addEventListener('click', () => {
+                currentValue = currentValue === val ? null : val;
+                hoverValue = null;
+                updateVisuals();
+                opts.onChange(currentValue);
+            });
+            buttons.push({ btn, val });
+            return btn;
+        }
+
+        for (let i = 1; i <= 5; i++) {
+            const wrapper = document.createElement('span');
+            wrapper.className = 'star-picker-item';
+
+            const svgSlot = document.createElement('span');
+            svgSlot.className = 'inline-flex pointer-events-none';
+            starSlots.push(svgSlot);
+
+            const leftBtn = createHalfButton(i - 0.5, 'left', `${formatRating(i - 0.5)} estrelles`);
+            const rightBtn = createHalfButton(i, 'right', `${i} estrelles`);
+
+            wrapper.appendChild(svgSlot);
+            wrapper.appendChild(leftBtn);
+            wrapper.appendChild(rightBtn);
+            container.appendChild(wrapper);
+        }
+
+        container.addEventListener('pointerleave', () => {
             if (hoverValue !== null) {
                 hoverValue = null;
-                render();
+                updateVisuals();
             }
         });
 
-        render();
+        updateVisuals();
 
         return {
             setValue(val) {
                 currentValue = val;
                 hoverValue = null;
-                render();
+                updateVisuals();
             },
             getValue() {
                 return currentValue;

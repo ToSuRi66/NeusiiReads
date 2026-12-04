@@ -30,8 +30,8 @@ $pageScripts = $pageScripts ?? [];
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS compilat en local (funciona 100% offline i sense flash d'estils) -->
-    <link rel="stylesheet" href="/assets/css/tailwind.css">
-    <link rel="stylesheet" href="/assets/css/styles.css">
+    <link rel="stylesheet" href="<?= e(assetUrl('/assets/css/tailwind.css')) ?>">
+    <link rel="stylesheet" href="<?= e(assetUrl('/assets/css/styles.css')) ?>">
 </head>
 <body class="bg-paper-100 text-ink-900 font-sans antialiased min-h-screen flex flex-col selection:bg-forest-100 selection:text-forest-700">
 
@@ -91,9 +91,9 @@ $pageScripts = $pageScripts ?? [];
          aria-atomic="true"></div>
 
     <!-- Utilitats JS globals i scripts específics de la vista -->
-    <script src="/assets/js/app.js"></script>
+    <script src="<?= e(assetUrl('/assets/js/app.js')) ?>"></script>
     <?php foreach ($pageScripts as $scriptPath): ?>
-        <script src="<?= e($scriptPath) ?>"></script>
+        <script src="<?= e(assetUrl($scriptPath)) ?>"></script>
     <?php endforeach; ?>
 </body>
 </html>
