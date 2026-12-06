@@ -373,6 +373,55 @@ final class Book
     }
 
     /**
+     * Marca en bloc diversos llibres actius com a "A casa" (`is_owned = 1`), amb ubicació opcional.
+     *
+     * @param array<int, int> $ids
+     */
+    public function markOwnedBulk(array $ids, ?string $shelfLocation = null): int
+    {
+        $cleanIds = array_values(array_unique(array_filter(
+            array_map('intval', $ids),
+            static fn(int $id): bool => $id > 0
+        )));
+
+        if (empty($cleanIds)) {
+            return 0;
+        }
+
+        $cleanIds = array_slice($cleanIds, 0, 500);
+        $locTrimmed = trim((string) ($shelfLocation ?? ''));
+        $locVal = $locTrimmed !== '' ? mb_substr($locTrimmed, 0, 120, 'UTF-8') : null;
+
+        $placeholders = implode(', ', array_fill(0, count($cleanIds), '?'));
+        $params = [];
+
+        if ($locVal !== null) {
+            $sql = "UPDATE books
+                    SET is_owned = 1,
+                        shelf_location = CASE WHEN shelf_location IS NULL OR TRIM(shelf_location) = '' THEN ? ELSE shelf_location END,
+                        updated_at = CURRENT_TIMESTAMP
+                    WHERE id IN ({$placeholders}) AND deleted_at IS NULL";
+            $params = array_merge([$locVal], $cleanIds);
+        } else {
+            $sql = "UPDATE books
+                    SET is_owned = 1,
+                        updated_at = CURRENT_TIMESTAMP
+                    WHERE id IN ({$placeholders}) AND deleted_at IS NULL";
+            $params = $cleanIds;
+        }
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+        $updated = $stmt->rowCount();
+
+        if ($updated > 0) {
+            $this->triggerDailyBackupSafely();
+        }
+
+        return $updated;
+    }
+
+    /**
      * Arxiva la lectura actual a `reading_sessions` i inicia una nova rerelectura (`LLEGINT`, data d'inici = avui).
      *
      * @return array{book: array<string, mixed>, session: array<string, mixed>}|null

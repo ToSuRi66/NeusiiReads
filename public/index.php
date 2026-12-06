@@ -73,6 +73,7 @@ $router->get('/uploads/{filename}', [UploadController::class, 'show']);
 
 // --- API REST JSON (Llibres, Cerca externa i Paperera) ---
 $router->get('/api/books/search', [ApiBookSearchController::class, 'search']);
+$router->post('/api/books/bulk-owned', [ApiBookController::class, 'bulkOwned']);
 $router->get('/api/books', [ApiBookController::class, 'index']);
 $router->post('/api/books', [ApiBookController::class, 'store']);
 $router->get('/api/books/{id}', [ApiBookController::class, 'show']);

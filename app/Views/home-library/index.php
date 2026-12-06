@@ -47,46 +47,79 @@ $stats = $inventoryStats;
         </div>
     </section>
 
-    <!-- Selector ràpid per marcar llibres existents del diari com a "A casa" -->
+    <!-- Selector ràpid per marcar diversos o tots els llibres existents del diari com a "A casa" -->
     <?php if (!empty($unownedBooks)): ?>
         <section id="existing-books-picker" class="hidden bg-paper-50 border border-forest-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-paper-200">
                 <div>
                     <h2 class="font-serif text-lg font-semibold text-ink-900">Quins d'aquests llibres tens a casa?</h2>
-                    <p class="text-xs text-ink-500">Clica «Tinc a casa» per afegir-los a l'inventari en un segon.</p>
+                    <p class="text-xs text-ink-500">Marca'n diversos o selecciona'ls tots d'una tirada per afegir-los alhora.</p>
                 </div>
                 <button type="button" id="close-existing-picker-btn" class="text-xs font-medium text-ink-500 hover:text-ink-900 px-2.5 py-1 rounded-lg hover:bg-paper-200">
                     Tancar
                 </button>
             </div>
 
-            <input type="search"
-                   id="existing-picker-search"
-                   placeholder="Filtrar llibres del diari per títol o autor..."
-                   class="w-full px-3.5 py-2 text-base sm:text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                <input type="search"
+                       id="existing-picker-search"
+                       placeholder="Filtrar llibres del diari per títol o autor..."
+                       class="flex-1 px-3.5 py-2 text-base sm:text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button"
+                            id="picker-select-all-btn"
+                            class="px-3 py-2 rounded-xl border border-paper-300 bg-paper-100 text-xs font-medium text-forest-700 hover:bg-forest-50 transition-colors">
+                        Seleccionar tots
+                    </button>
+                    <button type="button"
+                            id="picker-clear-all-btn"
+                            class="px-3 py-2 rounded-xl border border-paper-300 bg-paper-100 text-xs font-medium text-ink-500 hover:bg-paper-200 transition-colors">
+                        Desmarcar
+                    </button>
+                </div>
+            </div>
 
-            <div id="existing-picker-list" class="max-h-72 overflow-y-auto divide-y divide-paper-200">
+            <div id="existing-picker-list" class="max-h-72 overflow-y-auto divide-y divide-paper-200 rounded-xl border border-paper-200 bg-paper-100/40 px-3">
                 <?php foreach ($unownedBooks as $ub): ?>
                     <?php
                     $ubId = (int) $ub['id'];
                     $ubStatus = BOOK_STATUSES[(string) ($ub['status'] ?? 'PER_LLEGIR')] ?? BOOK_STATUSES['PER_LLEGIR'];
                     ?>
-                    <div data-picker-row
-                         data-search="<?= e(mb_strtolower($ub['title'] . ' ' . $ub['author'], 'UTF-8')) ?>"
-                         class="py-2.5 flex items-center justify-between gap-3">
-                        <div class="min-w-0">
-                            <p class="font-serif text-sm font-semibold text-ink-900 truncate"><?= e($ub['title']) ?></p>
-                            <p class="text-xs text-ink-500 truncate">
-                                <?= e($ub['author']) ?> · <span><?= e($ubStatus['label']) ?></span>
-                            </p>
+                    <label data-picker-row
+                           data-search="<?= e(mb_strtolower($ub['title'] . ' ' . $ub['author'], 'UTF-8')) ?>"
+                           class="py-2.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-forest-50/40 -mx-3 px-3 transition-colors">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <input type="checkbox"
+                                   data-picker-checkbox
+                                   value="<?= $ubId ?>"
+                                   class="w-4 h-4 rounded accent-forest-600 shrink-0 cursor-pointer">
+                            <div class="min-w-0">
+                                <p class="font-serif text-sm font-semibold text-ink-900 truncate"><?= e($ub['title']) ?></p>
+                                <p class="text-xs text-ink-500 truncate">
+                                    <?= e($ub['author']) ?> · <span><?= e($ubStatus['label']) ?></span>
+                                </p>
+                            </div>
                         </div>
-                        <button type="button"
-                                data-mark-owned="<?= $ubId ?>"
-                                class="shrink-0 px-3 py-1.5 rounded-lg bg-forest-600 text-paper-50 text-xs font-medium hover:bg-forest-700 transition-colors">
-                            + Tinc a casa
-                        </button>
-                    </div>
+                        <span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border <?= e($ubStatus['badge_class']) ?>">
+                            <span class="w-1.5 h-1.5 rounded-full <?= e($ubStatus['dot_class']) ?>"></span>
+                            <?= e($ubStatus['label']) ?>
+                        </span>
+                    </label>
                 <?php endforeach; ?>
+            </div>
+
+            <div class="pt-2 border-t border-paper-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <input type="text"
+                       id="bulk-owned-location"
+                       list="inv-locations-datalist"
+                       placeholder="Ubicació opcional per als seleccionats (ex: Menjador)"
+                       class="flex-1 px-3 py-2 text-base sm:text-xs bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30">
+                <button type="button"
+                        id="bulk-owned-submit-btn"
+                        disabled
+                        class="px-4 py-2 rounded-xl bg-forest-600 text-paper-50 text-xs sm:text-sm font-medium hover:bg-forest-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm transition-colors shrink-0">
+                    Afegir seleccionats (0)
+                </button>
             </div>
         </section>
     <?php endif; ?>

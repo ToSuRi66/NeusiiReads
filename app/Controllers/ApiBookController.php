@@ -131,6 +131,35 @@ final class ApiBookController extends Controller
         $this->json(['message' => 'Llibre eliminat definitivament.']);
     }
 
+    /**
+     * POST /api/books/bulk-owned -> Marca en bloc diversos llibres com a "A casa".
+     */
+    public function bulkOwned(): void
+    {
+        try {
+            $input = $this->readJsonBody();
+            $rawIds = $input['ids'] ?? [];
+            if (!is_array($rawIds) || empty($rawIds)) {
+                $this->json(['error' => 'Selecciona almenys un llibre per afegir a casa.'], 422);
+            }
+
+            $shelfLocation = isset($input['shelf_location']) ? (string) $input['shelf_location'] : null;
+            $updatedCount = $this->bookModel->markOwnedBulk($rawIds, $shelfLocation);
+
+            $message = $updatedCount === 1
+                ? 'S’ha afegit 1 llibre a la biblioteca de casa!'
+                : "S’han afegit {$updatedCount} llibres a la biblioteca de casa!";
+
+            $this->json([
+                'message'       => $message,
+                'updated_count' => $updatedCount,
+            ]);
+        } catch (Throwable $e) {
+            error_log('[NeusiiReads] Error en bulk-owned: ' . $e->getMessage());
+            $this->json(['error' => 'No s’han pogut afegir els llibres seleccionats.'], 500);
+        }
+    }
+
     private function saveUpdate(string $id, bool $partial): void
     {
         try {

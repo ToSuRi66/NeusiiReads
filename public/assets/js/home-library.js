@@ -17,13 +17,33 @@ document.addEventListener('DOMContentLoaded', () => {
             .replace(/[\u0300-\u036f]/g, '');
     }
 
-    // 1. Selector ràpid de llibres existents
+    // 1. Selector ràpid amb selecció múltiple ("Seleccionar tots" + "Afegir seleccionats")
     const picker = document.getElementById('existing-books-picker');
     const togglePickerBtn = document.getElementById('toggle-existing-picker-btn');
     const emptyOpenPickerBtn = document.getElementById('empty-open-picker-btn');
     const closePickerBtn = document.getElementById('close-existing-picker-btn');
     const pickerSearch = document.getElementById('existing-picker-search');
     const pickerList = document.getElementById('existing-picker-list');
+    const selectAllBtn = document.getElementById('picker-select-all-btn');
+    const clearAllBtn = document.getElementById('picker-clear-all-btn');
+    const bulkLocationInput = document.getElementById('bulk-owned-location');
+    const bulkSubmitBtn = document.getElementById('bulk-owned-submit-btn');
+
+    function getCheckedPickerIds() {
+        if (!pickerList) return [];
+        return Array.from(pickerList.querySelectorAll('[data-picker-checkbox]:checked'))
+            .map((cb) => Number(cb.value))
+            .filter((n) => Number.isInteger(n) && n > 0);
+    }
+
+    function updateBulkButtonUI() {
+        if (!bulkSubmitBtn) return;
+        const count = getCheckedPickerIds().length;
+        bulkSubmitBtn.disabled = count === 0;
+        bulkSubmitBtn.textContent = count === 1
+            ? 'Afegir 1 llibre seleccionat'
+            : `Afegir seleccionats (${count})`;
+    }
 
     function openPicker() {
         picker?.classList.remove('hidden');
@@ -48,25 +68,46 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    pickerList?.addEventListener('click', async (event) => {
-        const btn = event.target.closest('[data-mark-owned]');
-        if (!btn) return;
-        const id = btn.dataset.markOwned;
-        if (!id) return;
+    pickerList?.addEventListener('change', (event) => {
+        if (event.target.matches('[data-picker-checkbox]')) {
+            updateBulkButtonUI();
+        }
+    });
 
-        btn.disabled = true;
-        btn.textContent = 'Afegint...';
+    selectAllBtn?.addEventListener('click', () => {
+        pickerList?.querySelectorAll('[data-picker-row]:not(.hidden) [data-picker-checkbox]').forEach((cb) => {
+            cb.checked = true;
+        });
+        updateBulkButtonUI();
+    });
+
+    clearAllBtn?.addEventListener('click', () => {
+        pickerList?.querySelectorAll('[data-picker-checkbox]').forEach((cb) => {
+            cb.checked = false;
+        });
+        updateBulkButtonUI();
+    });
+
+    bulkSubmitBtn?.addEventListener('click', async () => {
+        const ids = getCheckedPickerIds();
+        if (ids.length === 0) return;
+
+        bulkSubmitBtn.disabled = true;
+        bulkSubmitBtn.textContent = 'Afegint...';
         try {
-            await apiRequest(`/api/books/${encodeURIComponent(id)}`, {
-                method: 'PATCH',
-                body: JSON.stringify({ is_owned: true }),
+            const loc = bulkLocationInput?.value.trim() || '';
+            const res = await apiRequest('/api/books/bulk-owned', {
+                method: 'POST',
+                body: JSON.stringify({
+                    ids,
+                    shelf_location: loc !== '' ? loc : null,
+                }),
             });
-            showToast('Afegit a la biblioteca de casa!');
+            showToast(res.message || 'Llibres afegits a la biblioteca de casa!');
             setTimeout(() => window.location.reload(), 450);
         } catch (err) {
             showToast(err.message, 'error');
-            btn.disabled = false;
-            btn.textContent = '+ Tinc a casa';
+            updateBulkButtonUI();
         }
     });
 
