@@ -383,3 +383,33 @@ function buildBookBuyLinks(array $book): array
         ],
     ];
 }
+
+/**
+ * Calcula el progrés de lectura d'un llibre basat únicament en pàgines (`current_page` / `page_count`).
+ *
+ * @param array<string, mixed> $book
+ * @return array{current_page: ?int, page_count: ?int, percent: ?int, has_progress: bool}
+ */
+function computeBookProgress(array $book): array
+{
+    $currentPage = isset($book['current_page']) && $book['current_page'] !== null
+        ? (int) $book['current_page']
+        : null;
+    $pageCount = isset($book['page_count']) && $book['page_count'] !== null
+        ? (int) $book['page_count']
+        : null;
+
+    $hasProgress = ($currentPage !== null && $currentPage > 0);
+    $percent = null;
+
+    if ($hasProgress && $pageCount !== null && $pageCount > 0) {
+        $percent = min(100, (int) round(($currentPage / $pageCount) * 100));
+    }
+
+    return [
+        'current_page' => $hasProgress ? $currentPage : null,
+        'page_count'   => ($pageCount !== null && $pageCount > 0) ? $pageCount : null,
+        'percent'      => $percent,
+        'has_progress' => $hasProgress,
+    ];
+}

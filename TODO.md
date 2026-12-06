@@ -9,7 +9,8 @@ Full de ruta d'idees, millores i tasques pendents per evolucionar el diari de le
 - [x] **Revisió completa del disseny *responsive* per a mòbil:** barra inferior tipus app nativa en mòbil, capçalera neta, píndoles amb scroll horitzontal, inputs 16px (sense auto-zoom a iOS), targetes/fitxa/còpies sense desbordaments i àrees tàctils còmodes.
 - [x] **Simplificar selecció de dates / calendari:** botons ràpids (`Avui`, `Ahir`, `×`), autoompliment automàtic en canviar d'estat (`Llegint` / `Llegit`) i edició directa amb autoguardat a la fitxa del llibre.
 - [x] **Autocompletar o suggerir gèneres del llibre:** els gèneres d'Apple Books i Open Library es mapegen automàticament al català en cercar un llibre, i tots els gèneres creats per la usuària apareixen com a botons clicables reutilitzables al formulari.
-- [ ] **Progrés de lectura en curs (`LLEGINT`):** camp de pàgina actual (o percentatge) amb una barra de progrés discreta a la targeta i a la fitxa del llibre.
+- [x] **Progrés de lectura en curs (`LLEGINT`) i nombre de capítols:** camp opcional de **capítols totals** (`chapter_count`) en guardar/editar un llibre i a la fitxa tècnica, i seguiment del **progrés mesurat únicament per pàgines** (`current_page / page_count` i %) amb barra discreta a les targetes `Llegint`, autoguardat i botons ràpids `+10` / `+25` a la fitxa (migració `004_afegir_progres_i_capitols`).
+- [ ] **Suport per a sagues / sèries:** nom de la saga i número de volum (ex. *L'arxiu de les tempestes #1*) per ordenar, filtrar i agrupar fàcilment.
 - [x] **Repte anual de lectura:** objectiu configurable de llibres per any a SQLite (`reading_goals`), editable en línia des de la prestatgeria i `/estadistiques`, amb barra de progrés i percentatge.
 - [x] **Guardar en local les portades externes:** `CoverStorage` descarrega automàticament a `data/uploads/` les portades d'Apple Books, Open Library o URLs enganxades en guardar el llibre (amb protecció anti-SSRF, límit de 8 MB, validació MIME real i *fallback* segur).
 - [ ] **Pàgina de Cites (`/cites`) i cerca dins les cites:** vista dedicada per repassar totes les cites del diari, filtrar per llibre/text, editar cites existents i mostrar una *cita aleatòria* a la prestatgeria.
@@ -21,10 +22,9 @@ Full de ruta d'idees, millores i tasques pendents per evolucionar el diari de le
 - [x] **Llista de desitjos (`Desitjat`):** nou estat destacat en rosa per guardar llibres que vols comprar o demanar, filtrable directament des de la prestatgeria i convertible amb un sol clic a *Per llegir* o *Llegint*.
 - [x] **Enllaços on comprar el llibre:** secció discreta a la fitxa del llibre (ressaltada en rosa si està a la Llista de desitjos) amb cerca automàtica per ISBN o títol + autor a TodosTusLibros, Abacus, La Central, Casa del Llibre i Amazon.
 - [ ] **Col·leccions o prestatgeries personalitzades:** agrupar llibres en llistes pròpies (ex. *Preferits*, *Sagues*, *Per regalar*, *Club de lectura*).
-- [ ] **Suport per a sagues / sèries:** nom de la saga i número de volum (ex. *L'arxiu de les tempestes #1*) per ordenar i agrupar fàcilment.
 - [ ] **Rerelectures:** poder registrar més d'una lectura (dates d'inici/fi) per a un mateix llibre sense perdre l'historial anterior.
 - [ ] **Importació des de Goodreads / StoryGraph (`.csv`):** facilitar portar una biblioteca existent cap a NeusiiReads.
-- [ ] **Exportació bonica (Markdown / imprimir a PDF):** botó per exportar una fitxa o el resum anual (*Resum de l'any*) llest per imprimir o guardar.
+- [ ] **Exportació bonica d'una fitxa (Markdown / imprimir a PDF):** botó per exportar una fitxa individual de llibre llesta per imprimir o guardar *(el resum anual ja es pot imprimir des del Recap)*.
 - [x] **Cercador alternatiu per a llibres en català/castellà:** afegit **Apple Books (`country=ES`)** en paral·lel amb **Open Library** (amb deduplicació i enriquiment automàtic de pàgines/ISBN).
 
 ## Experiència d'usuari i disseny
@@ -45,8 +45,9 @@ Full de ruta d'idees, millores i tasques pendents per evolucionar el diari de le
 - [x] **Documentar migracions manuals fora de Docker:** documentat `php config/migrate.php` al `README.md`.
 - [x] **Consistència d'error `413` a `UploadController::store()`:** comprovació de `CONTENT_LENGTH > 0` quan `$_FILES['cover']` arriba buit per retornar un missatge clar `413` si se supera `post_max_size`.
 
-## Visió a llarg termini (versió pública / comunitat)
+## Visió a llarg termini (v2.0 / versió pública / comunitat)
 
+- [ ] **Biblioteca física / inventari de llibres a casa (`v2.0`):** portar el recompte complet dels llibres que es tenen físicament a casa (llegits o no), distingint «en propietat / prestatgeria de casa» vs «llegit sense tenir-lo» (biblioteca, préstec, eBook), amb opcions com ubicació/prestatge, estat de préstec (*prestat a...*) i filtre propi d'inventari.
 - [ ] **Bloqueig opcional amb PIN/contrasenya per a LAN i Tailscale:** capa lleugera opcional abans del sistema complet d'usuaris (i guia opcional d'HTTPS via Tailscale Serve / *reverse proxy*).
 - [ ] **Control de sessions i multiusuari (diferents persones):** registre, inici i tancament de sessió segurs (`password_hash`, cookies `HttpOnly`/`SameSite`, gestió de sessions actives), separació de llibres i cites per `user_id` perquè diverses persones puguin fer servir el mateix servidor amb el seu propi diari, i control de privacitat (privat vs perfil públic).
 - [ ] **Comentaris i fòrum de lectura:** permetre que altres lectors comentin ressenyes, comparteixin impressions o debatin sobre un llibre (estil club de lectura / fòrum), amb eines bàsiques de moderació.

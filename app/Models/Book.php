@@ -88,10 +88,10 @@ final class Book
             $stmt = $this->pdo->prepare("
                 INSERT INTO books (
                     title, author, isbn, published_year, cover_url, status, format,
-                    genres, page_count, start_date, end_date, rating, review, notes
+                    genres, page_count, chapter_count, current_page, start_date, end_date, rating, review, notes
                 ) VALUES (
                     :title, :author, :isbn, :published_year, :cover_url, :status, :format,
-                    :genres, :page_count, :start_date, :end_date, :rating, :review, :notes
+                    :genres, :page_count, :chapter_count, :current_page, :start_date, :end_date, :rating, :review, :notes
                 )
             ");
 
@@ -105,6 +105,8 @@ final class Book
                 ':format'         => $data['format'],
                 ':genres'         => $data['genres'],
                 ':page_count'     => $data['page_count'],
+                ':chapter_count'  => $data['chapter_count'],
+                ':current_page'   => $data['current_page'],
                 ':start_date'     => $data['start_date'],
                 ':end_date'       => $data['end_date'],
                 ':rating'         => $data['rating'],
@@ -177,6 +179,8 @@ final class Book
                 format = :format,
                 genres = :genres,
                 page_count = :page_count,
+                chapter_count = :chapter_count,
+                current_page = :current_page,
                 start_date = :start_date,
                 end_date = :end_date,
                 rating = :rating,
@@ -196,6 +200,8 @@ final class Book
             ':format'         => $data['format'],
             ':genres'         => $data['genres'],
             ':page_count'     => $data['page_count'],
+            ':chapter_count'  => $data['chapter_count'],
+            ':current_page'   => $data['current_page'],
             ':start_date'     => $data['start_date'],
             ':end_date'       => $data['end_date'],
             ':rating'         => $data['rating'],
@@ -402,6 +408,31 @@ final class Book
             }
         }
 
+        $chapterCount = null;
+        if (isset($input['chapter_count']) && $input['chapter_count'] !== '' && is_numeric($input['chapter_count'])) {
+            $chaptersVal = (int) $input['chapter_count'];
+            if ($chaptersVal > 0 && $chaptersVal <= 5000) {
+                $chapterCount = $chaptersVal;
+            }
+        }
+
+        $currentPage = null;
+        if (isset($input['current_page']) && $input['current_page'] !== '' && is_numeric($input['current_page'])) {
+            $curPageVal = (int) $input['current_page'];
+            if ($curPageVal < 0 || $curPageVal > 50000) {
+                throw new InvalidArgumentException('La pàgina actual ha de ser un número positiu.');
+            }
+            if ($curPageVal > 0) {
+                $currentPage = $curPageVal;
+            }
+        }
+
+        if ($currentPage !== null && $pageCount !== null && $currentPage > $pageCount) {
+            throw new InvalidArgumentException(
+                "La pàgina actual ({$currentPage}) no pot superar el total de pàgines del llibre ({$pageCount})."
+            );
+        }
+
         $startDate = sanitizeDate(isset($input['start_date']) ? (string) $input['start_date'] : null);
         $endDate = sanitizeDate(isset($input['end_date']) ? (string) $input['end_date'] : null);
         if ($startDate !== null && $endDate !== null && $endDate < $startDate) {
@@ -418,6 +449,8 @@ final class Book
             'format'         => $format,
             'genres'         => normalizeGenres((string) ($input['genres'] ?? '')),
             'page_count'     => $pageCount,
+            'chapter_count'  => $chapterCount,
+            'current_page'   => $currentPage,
             'start_date'     => $startDate,
             'end_date'       => $endDate,
             'rating'         => sanitizeRating($input['rating'] ?? null),
@@ -445,6 +478,8 @@ final class Book
             'format'         => (string) $row['format'],
             'genres'         => (string) $row['genres'],
             'page_count'     => $row['page_count'] !== null ? (int) $row['page_count'] : null,
+            'chapter_count'  => isset($row['chapter_count']) && $row['chapter_count'] !== null ? (int) $row['chapter_count'] : null,
+            'current_page'   => isset($row['current_page']) && $row['current_page'] !== null ? (int) $row['current_page'] : null,
             'start_date'     => $row['start_date'] !== null ? (string) $row['start_date'] : null,
             'end_date'       => $row['end_date'] !== null ? (string) $row['end_date'] : null,
             'rating'         => $row['rating'] !== null ? (float) $row['rating'] : null,

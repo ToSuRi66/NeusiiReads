@@ -47,6 +47,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const quickStatusGroup = document.getElementById('quick-status-group');
     const quickStatusBtns = Array.from(document.querySelectorAll('[data-quick-status]'));
     const detailStatusBadge = document.getElementById('detail-status-badge');
+    const progressSection = document.getElementById('reading-progress-section');
+    const quickCurrentPageInput = document.getElementById('quick-current-page');
+    const detailProgressBar = document.getElementById('detail-progress-bar');
+    const detailProgressPercent = document.getElementById('detail-progress-percent');
+    const progressSaveStatus = document.getElementById('progress-save-status');
     let lastSavedStatus = quickStatusGroup?.dataset.currentStatus || 'PER_LLEGIR';
 
     function renderQuickStatusButtons(selectedStatus) {
@@ -159,6 +164,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 lastSavedStatus = newStatus;
                 if (quickStatusGroup) quickStatusGroup.dataset.currentStatus = newStatus;
+                if (progressSection) {
+                    progressSection.classList.toggle('hidden', newStatus !== 'LLEGINT');
+                }
 
                 if (autoFilledField) {
                     savedDates[autoFilledField] = today;
@@ -560,4 +568,109 @@ document.addEventListener('DOMContentLoaded', () => {
             confirmDeleteBtn.textContent = originalText;
         }
     });
+
+    // --- Progrés de lectura (pàgina actual amb autoguardat i botons +10 / +25) ---
+    if (progressSection && quickCurrentPageInput) {
+        const pageCount = progressSection.dataset.pageCount !== ''
+            ? Number(progressSection.dataset.pageCount)
+            : null;
+        let lastSavedPage = quickCurrentPageInput.value.trim() !== ''
+            ? Number(quickCurrentPageInput.value.trim())
+            : null;
+        let progressDebounceTimer = null;
+
+        function renderProgressUI(curPage) {
+            const hasPage = curPage !== null && !Number.isNaN(curPage) && curPage > 0;
+            if (pageCount !== null && pageCount > 0) {
+                const pct = hasPage ? Math.min(100, Math.round((curPage / pageCount) * 100)) : 0;
+                if (detailProgressBar) detailProgressBar.style.width = `${pct}%`;
+                if (detailProgressPercent) detailProgressPercent.textContent = `${pct}%`;
+            } else if (detailProgressPercent) {
+                detailProgressPercent.textContent = hasPage ? `pàg. ${curPage}` : '0%';
+            }
+        }
+
+        async function saveCurrentPage(rawValue) {
+            clearTimeout(progressDebounceTimer);
+            const trimmed = String(rawValue ?? '').trim();
+            const parsed = trimmed === '' ? null : Number(trimmed);
+
+            if (parsed !== null && (!Number.isInteger(parsed) || parsed < 0 || parsed > 50000)) {
+                showToast('Introdueix un número de pàgina vàlid.', 'error');
+                quickCurrentPageInput.value = lastSavedPage !== null ? String(lastSavedPage) : '';
+                renderProgressUI(lastSavedPage);
+                return;
+            }
+
+            const normalized = parsed === 0 ? null : parsed;
+            if (normalized !== null && pageCount !== null && normalized > pageCount) {
+                showToast(`La pàgina actual no pot superar les ${pageCount} pàgines del llibre.`, 'error');
+                quickCurrentPageInput.value = lastSavedPage !== null ? String(lastSavedPage) : '';
+                renderProgressUI(lastSavedPage);
+                return;
+            }
+
+            if (normalized === lastSavedPage) return;
+
+            if (progressSaveStatus) progressSaveStatus.textContent = 'Guardant…';
+            try {
+                await apiRequest(`/api/books/${bookId}`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({ current_page: normalized }),
+                });
+                lastSavedPage = normalized;
+                quickCurrentPageInput.value = normalized !== null ? String(normalized) : '';
+                renderProgressUI(normalized);
+                if (progressSaveStatus) {
+                    progressSaveStatus.textContent = 'Guardat';
+                    setTimeout(() => {
+                        if (progressSaveStatus.textContent === 'Guardat') {
+                            progressSaveStatus.textContent = '';
+                        }
+                    }, 1800);
+                }
+            } catch (err) {
+                quickCurrentPageInput.value = lastSavedPage !== null ? String(lastSavedPage) : '';
+                renderProgressUI(lastSavedPage);
+                if (progressSaveStatus) progressSaveStatus.textContent = '';
+                showToast(err.message, 'error');
+            }
+        }
+
+        quickCurrentPageInput.addEventListener('input', () => {
+            const val = quickCurrentPageInput.value.trim();
+            const num = val === '' ? null : Number(val);
+            if (num === null || (!Number.isNaN(num) && num >= 0 && (pageCount === null || num <= pageCount))) {
+                renderProgressUI(num);
+            }
+            clearTimeout(progressDebounceTimer);
+            progressDebounceTimer = setTimeout(() => saveCurrentPage(quickCurrentPageInput.value), 650);
+        });
+
+        quickCurrentPageInput.addEventListener('blur', () => {
+            saveCurrentPage(quickCurrentPageInput.value);
+        });
+
+        quickCurrentPageInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                saveCurrentPage(quickCurrentPageInput.value);
+                quickCurrentPageInput.blur();
+            }
+        });
+
+        document.querySelectorAll('[data-progress-bump]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const delta = Number(btn.dataset.progressBump || 0);
+                const current = Number(quickCurrentPageInput.value.trim() || 0);
+                let next = Math.max(0, (Number.isNaN(current) ? 0 : current) + delta);
+                if (pageCount !== null && pageCount > 0) {
+                    next = Math.min(pageCount, next);
+                }
+                quickCurrentPageInput.value = String(next);
+                renderProgressUI(next);
+                saveCurrentPage(next);
+            });
+        });
+    }
 });

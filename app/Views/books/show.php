@@ -15,6 +15,7 @@ $rating = $book['rating'] !== null ? (float) $book['rating'] : null;
 $genresList = parseGenres((string) ($book['genres'] ?? ''));
 $buyLinks = buildBookBuyLinks($book);
 $isWishlist = ($status === 'DESITJAT');
+$progress = computeBookProgress($book);
 ?>
 
 <div id="book-detail-page" data-book-id="<?= (int) $book['id'] ?>">
@@ -128,6 +129,69 @@ $isWishlist = ($status === 'DESITJAT');
                             </span>
                         </div>
                     </div>
+                    <!-- Progrés de lectura en curs (només per pàgines) -->
+                    <div id="reading-progress-section"
+                         data-page-count="<?= $progress['page_count'] !== null ? (int) $progress['page_count'] : '' ?>"
+                         class="<?= $status === 'LLEGINT' ? '' : 'hidden' ?> pt-3 border-t border-paper-200 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs uppercase tracking-wider text-forest-700 font-semibold">
+                                Progrés de lectura
+                            </span>
+                            <div class="flex items-center gap-1.5">
+                                <span id="progress-save-status" class="text-[11px] text-ink-400" aria-live="polite"></span>
+                                <span id="detail-progress-percent" class="text-xs font-semibold text-forest-700">
+                                    <?php if ($progress['percent'] !== null): ?>
+                                        <?= (int) $progress['percent'] ?>%
+                                    <?php elseif ($progress['has_progress']): ?>
+                                        pàg. <?= (int) $progress['current_page'] ?>
+                                    <?php else: ?>
+                                        0%
+                                    <?php endif; ?>
+                                </span>
+                            </div>
+                        </div>
+
+                        <?php if ($progress['page_count'] !== null): ?>
+                            <div class="w-full h-2 rounded-full bg-paper-200 overflow-hidden">
+                                <div id="detail-progress-bar"
+                                     class="h-full rounded-full bg-forest-600 transition-all duration-300"
+                                     style="width: <?= $progress['percent'] !== null ? (int) $progress['percent'] : 0 ?>%"></div>
+                            </div>
+                        <?php endif; ?>
+
+                        <div class="flex items-center gap-2">
+                            <label for="quick-current-page" class="sr-only">Pàgina actual</label>
+                            <input type="number"
+                                   id="quick-current-page"
+                                   min="0"
+                                   max="<?= $progress['page_count'] !== null ? (int) $progress['page_count'] : 50000 ?>"
+                                   value="<?= $progress['current_page'] !== null ? (int) $progress['current_page'] : '' ?>"
+                                   placeholder="Pàg."
+                                   class="w-24 px-3 py-1.5 text-base sm:text-xs bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+                            <span class="text-xs text-ink-500 flex-1 min-w-0 truncate">
+                                <?= $progress['page_count'] !== null ? '/ ' . (int) $progress['page_count'] . ' pàg.' : 'pàg. actual' ?>
+                            </span>
+                            <div class="inline-flex items-center gap-1 shrink-0">
+                                <button type="button"
+                                        data-progress-bump="10"
+                                        class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-paper-200 hover:bg-forest-100 hover:text-forest-700 text-ink-700 transition-colors">
+                                    +10
+                                </button>
+                                <button type="button"
+                                        data-progress-bump="25"
+                                        class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-paper-200 hover:bg-forest-100 hover:text-forest-700 text-ink-700 transition-colors">
+                                    +25
+                                </button>
+                            </div>
+                        </div>
+
+                        <?php if ($progress['page_count'] === null): ?>
+                            <p class="text-[11px] text-ink-400">
+                                Afegeix les pàgines totals a <a href="/llibres/<?= (int) $book['id'] ?>/editar" class="underline hover:text-forest-700">Editar</a> per veure la barra de %.
+                            </p>
+                        <?php endif; ?>
+                    </div>
+
                     <!-- Dates ràpides amb autoguardat -->
                     <div class="pt-3 border-t border-paper-200 space-y-3">
                         <span class="block text-xs uppercase tracking-wider text-ink-400 font-semibold">
@@ -197,6 +261,13 @@ $isWishlist = ($status === 'DESITJAT');
                         <div class="flex items-center justify-between gap-2">
                             <dt class="text-ink-400">Pàgines</dt>
                             <dd class="font-medium text-ink-900"><?= (int) $book['page_count'] ?> pàg.</dd>
+                        </div>
+                    <?php endif; ?>
+
+                    <?php if (isset($book['chapter_count']) && $book['chapter_count'] !== null): ?>
+                        <div class="flex items-center justify-between gap-2">
+                            <dt class="text-ink-400">Capítols</dt>
+                            <dd class="font-medium text-ink-900"><?= (int) $book['chapter_count'] ?> cap.</dd>
                         </div>
                     <?php endif; ?>
 

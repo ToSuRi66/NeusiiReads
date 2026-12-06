@@ -20,6 +20,8 @@ $genresList = parseGenres((string) ($book['genres'] ?? ''));
 $genresLower = implode('|', array_map(static fn(string $g): string => mb_strtolower($g, 'UTF-8'), $genresList));
 $endDate = (string) ($book['end_date'] ?? '');
 $updatedAt = (string) ($book['updated_at'] ?? '');
+$progress = computeBookProgress($book);
+$showCardProgress = ($status === 'LLEGINT' && $progress['has_progress']);
 
 $fallbackPalettes = [
     'from-forest-700 to-forest-600 text-paper-50',
@@ -98,6 +100,24 @@ $paletteClass = $fallbackPalettes[$id % count($fallbackPalettes)];
             </div>
 
             <div class="book-card-meta pt-2 border-t border-paper-200 flex flex-col gap-1.5">
+                <?php if ($showCardProgress): ?>
+                    <div class="w-full mb-0.5">
+                        <div class="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-medium text-forest-700 mb-1">
+                            <span>
+                                Pàg. <?= (int) $progress['current_page'] ?><?= $progress['page_count'] !== null ? ' / ' . (int) $progress['page_count'] : '' ?>
+                            </span>
+                            <?php if ($progress['percent'] !== null): ?>
+                                <span class="font-semibold"><?= (int) $progress['percent'] ?>%</span>
+                            <?php endif; ?>
+                        </div>
+                        <?php if ($progress['percent'] !== null): ?>
+                            <div class="w-full h-1.5 rounded-full bg-paper-200 overflow-hidden">
+                                <div class="h-full rounded-full bg-forest-600" style="width: <?= (int) $progress['percent'] ?>%"></div>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
+
                 <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                     <?= renderStarsHtml($rating, 'w-3.5 h-3.5') ?>
                     <span class="book-card-grid-format text-[10px] sm:text-[11px] text-ink-400 shrink-0"><?= e($formatLabel) ?></span>

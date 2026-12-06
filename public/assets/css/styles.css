@@ -391,6 +391,7 @@ html.dark .quote-card::before {
     #books-grid.shelf-list-view .book-card-meta {
         align-items: flex-end;
         flex-shrink: 0;
+        min-width: 10.5rem;
     }
 }
 

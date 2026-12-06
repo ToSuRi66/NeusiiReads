@@ -96,6 +96,13 @@ function runMigrations(?PDO $pdo = null, bool $verbose = false): array
                 );",
             ],
         ],
+        '004_afegir_progres_i_capitols' => [
+            'description' => 'Afegeix chapter_count i current_page a books per a capítols totals i progrés de lectura',
+            'sql' => [
+                "ALTER TABLE books ADD COLUMN chapter_count INTEGER DEFAULT NULL;",
+                "ALTER TABLE books ADD COLUMN current_page INTEGER DEFAULT NULL;",
+            ],
+        ],
     ];
 
     // 3. Consultem quines migracions ja s'han aplicat prèviament

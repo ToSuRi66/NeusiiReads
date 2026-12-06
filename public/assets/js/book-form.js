@@ -52,9 +52,38 @@ document.addEventListener('DOMContentLoaded', () => {
     const statusInput = document.getElementById('status');
     const statusOptionBtns = Array.from(document.querySelectorAll('[data-status-option]'));
     const ratingInput = document.getElementById('rating');
+    const pageCountInput = document.getElementById('page_count');
+    const chapterCountInput = document.getElementById('chapter_count');
+    const currentPageInput = document.getElementById('current_page');
+    const formProgressWrap = document.getElementById('form-progress-wrap');
+    const formProgressPreview = document.getElementById('form-progress-preview');
+
+    function updateFormProgressPreview() {
+        if (!formProgressPreview || !currentPageInput) return;
+        const cur = Number(currentPageInput.value);
+        const total = Number(pageCountInput?.value || 0);
+        if (currentPageInput.value.trim() === '' || Number.isNaN(cur) || cur <= 0) {
+            formProgressPreview.textContent = '';
+            return;
+        }
+        if (total > 0) {
+            const pct = Math.min(100, Math.round((cur / total) * 100));
+            formProgressPreview.textContent = cur > total ? `Supera ${total} pàg.` : `${pct}% (${cur} / ${total} pàg.)`;
+        } else {
+            formProgressPreview.textContent = `Pàg. ${cur}`;
+        }
+    }
+
+    currentPageInput?.addEventListener('input', updateFormProgressPreview);
+    pageCountInput?.addEventListener('input', updateFormProgressPreview);
+    updateFormProgressPreview();
 
     function updateFormStatusUI(selectedStatus) {
         if (statusInput) statusInput.value = selectedStatus;
+        if (formProgressWrap) {
+            const hasCurPage = currentPageInput && currentPageInput.value.trim() !== '';
+            formProgressWrap.classList.toggle('hidden', selectedStatus !== 'LLEGINT' && !hasCurPage);
+        }
         statusOptionBtns.forEach((btn) => {
             const isSelected = btn.dataset.statusOption === selectedStatus;
             btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
@@ -429,7 +458,9 @@ document.addEventListener('DOMContentLoaded', () => {
             author: document.getElementById('author').value.trim(),
             status: document.getElementById('status').value,
             format: document.getElementById('format').value,
-            page_count: document.getElementById('page_count').value,
+            page_count: pageCountInput ? pageCountInput.value : '',
+            chapter_count: chapterCountInput ? chapterCountInput.value : '',
+            current_page: currentPageInput ? currentPageInput.value : '',
             published_year: document.getElementById('published_year').value,
             isbn: document.getElementById('isbn').value.trim(),
             start_date: document.getElementById('start_date').value,

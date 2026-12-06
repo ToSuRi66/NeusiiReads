@@ -223,7 +223,7 @@ $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
                         </select>
                     </div>
 
-                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
                         <div>
                             <label for="page_count" class="block text-sm font-medium text-ink-700 mb-1">Pàgines</label>
                             <input type="number"
@@ -233,6 +233,18 @@ $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
                                    max="50000"
                                    value="<?= $isEditing && $book['page_count'] !== null ? (int) $book['page_count'] : '' ?>"
                                    placeholder="Ex: 320"
+                                   class="w-full px-3.5 py-2.5 text-base sm:text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+                        </div>
+
+                        <div>
+                            <label for="chapter_count" class="block text-sm font-medium text-ink-700 mb-1">Capítols</label>
+                            <input type="number"
+                                   id="chapter_count"
+                                   name="chapter_count"
+                                   min="1"
+                                   max="5000"
+                                   value="<?= $isEditing && isset($book['chapter_count']) && $book['chapter_count'] !== null ? (int) $book['chapter_count'] : '' ?>"
+                                   placeholder="Ex: 24"
                                    class="w-full px-3.5 py-2.5 text-base sm:text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
                         </div>
 
@@ -248,7 +260,7 @@ $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
                                    class="w-full px-3.5 py-2.5 text-base sm:text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
                         </div>
 
-                        <div class="col-span-2 sm:col-span-1">
+                        <div>
                             <label for="isbn" class="block text-sm font-medium text-ink-700 mb-1">ISBN</label>
                             <input type="text"
                                    id="isbn"
@@ -256,6 +268,42 @@ $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
                                    value="<?= $isEditing && $book['isbn'] !== null ? e($book['isbn']) : '' ?>"
                                    placeholder="Opcional"
                                    class="w-full px-3.5 py-2.5 text-base sm:text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+                        </div>
+                    </div>
+
+                    <?php
+                    $currentPageVal = $isEditing && isset($book['current_page']) && $book['current_page'] !== null
+                        ? (int) $book['current_page']
+                        : null;
+                    $showProgressInForm = ($currentStatus === 'LLEGINT' || $currentPageVal !== null);
+                    ?>
+                    <div id="form-progress-wrap"
+                         class="<?= $showProgressInForm ? '' : 'hidden' ?> bg-forest-50/70 border border-forest-200 rounded-2xl p-3.5 sm:p-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <label for="current_page" class="text-sm font-semibold text-forest-700">
+                                Progrés de lectura (pàgina actual)
+                            </label>
+                            <span id="form-progress-preview" class="text-xs font-semibold text-forest-700">
+                                <?php
+                                if ($currentPageVal !== null && $isEditing && !empty($book['page_count'])) {
+                                    $pct = min(100, (int) round(($currentPageVal / (int) $book['page_count']) * 100));
+                                    echo $pct . '%';
+                                }
+                                ?>
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <input type="number"
+                                   id="current_page"
+                                   name="current_page"
+                                   min="0"
+                                   max="50000"
+                                   value="<?= $currentPageVal !== null ? $currentPageVal : '' ?>"
+                                   placeholder="Ex: 120"
+                                   class="w-32 px-3.5 py-2 text-base sm:text-sm bg-paper-50 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+                            <span class="text-xs text-ink-500">
+                                Opcional · Es calcula automàticament el % respecte a les pàgines totals.
+                            </span>
                         </div>
                     </div>
 
