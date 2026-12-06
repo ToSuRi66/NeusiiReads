@@ -83,6 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const statusPills = Array.from(document.querySelectorAll('[data-status-filter]'));
     const searchInput = document.getElementById('shelf-search');
     const genreSelect = document.getElementById('shelf-genre');
+    const seriesSelect = document.getElementById('shelf-series');
     const ratingSelect = document.getElementById('shelf-rating');
     const sortSelect = document.getElementById('shelf-sort');
 
@@ -126,6 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function applyFiltersAndSort() {
         const query = normalizeText(searchInput?.value.trim() || '');
         const selectedGenre = (genreSelect?.value || '').toLowerCase();
+        const selectedSeries = (seriesSelect?.value || '').toLowerCase();
         const selectedRating = ratingSelect?.value || '';
         const sortBy = sortSelect?.value || 'recent';
 
@@ -135,6 +137,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const cardStatus = card.dataset.status || '';
             const cardTitle = normalizeText(card.dataset.title || '');
             const cardAuthor = normalizeText(card.dataset.author || '');
+            const cardSeriesRaw = (card.dataset.series || '').toLowerCase();
+            const cardSeriesNorm = normalizeText(cardSeriesRaw);
             const cardGenres = (card.dataset.genres || '').split('|').filter(Boolean);
             const cardRatingRaw = card.dataset.rating || '';
             const cardRating = cardRatingRaw !== '' ? Number(cardRatingRaw) : null;
@@ -146,12 +150,16 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             if (matches && query !== '') {
-                const textMatch = cardTitle.includes(query) || cardAuthor.includes(query);
+                const textMatch = cardTitle.includes(query) || cardAuthor.includes(query) || cardSeriesNorm.includes(query);
                 if (!textMatch) matches = false;
             }
 
             if (matches && selectedGenre !== '') {
                 if (!cardGenres.includes(selectedGenre)) matches = false;
+            }
+
+            if (matches && selectedSeries !== '') {
+                if (cardSeriesRaw !== selectedSeries) matches = false;
             }
 
             if (matches && selectedRating !== '') {
@@ -170,6 +178,18 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         visibleCards.sort((a, b) => {
+            if (sortBy === 'series') {
+                const sA = a.dataset.series || '';
+                const sB = b.dataset.series || '';
+                if (sA !== '' && sB === '') return -1;
+                if (sA === '' && sB !== '') return 1;
+                const seriesCmp = sA.localeCompare(sB, 'ca');
+                if (seriesCmp !== 0) return seriesCmp;
+                const nA = a.dataset.seriesNumber !== '' ? Number(a.dataset.seriesNumber) : 999999;
+                const nB = b.dataset.seriesNumber !== '' ? Number(b.dataset.seriesNumber) : 999999;
+                if (nA !== nB) return nA - nB;
+                return (a.dataset.title || '').localeCompare(b.dataset.title || '', 'ca');
+            }
             if (sortBy === 'title') {
                 return (a.dataset.title || '').localeCompare(b.dataset.title || '', 'ca');
             }
@@ -197,6 +217,7 @@ document.addEventListener('DOMContentLoaded', () => {
             activeStatus !== 'ALL' ||
             query !== '' ||
             selectedGenre !== '' ||
+            selectedSeries !== '' ||
             selectedRating !== '';
 
         if (filterMeta && resultsCount) {
@@ -219,8 +240,12 @@ document.addEventListener('DOMContentLoaded', () => {
         activeStatus = 'ALL';
         if (searchInput) searchInput.value = '';
         if (genreSelect) genreSelect.value = '';
+        if (seriesSelect) seriesSelect.value = '';
         if (ratingSelect) ratingSelect.value = '';
         if (sortSelect) sortSelect.value = 'recent';
+        if (window.location.search.includes('saga=')) {
+            window.history.replaceState({}, '', '/');
+        }
         updateActivePillUI();
         applyFiltersAndSort();
     }
@@ -235,10 +260,55 @@ document.addEventListener('DOMContentLoaded', () => {
 
     searchInput?.addEventListener('input', applyFiltersAndSort);
     genreSelect?.addEventListener('change', applyFiltersAndSort);
+    seriesSelect?.addEventListener('change', applyFiltersAndSort);
     ratingSelect?.addEventListener('change', applyFiltersAndSort);
     sortSelect?.addEventListener('change', applyFiltersAndSort);
     resetBtn?.addEventListener('click', resetAllFilters);
     emptyResetBtn?.addEventListener('click', resetAllFilters);
+
+    // Pre-filtre per saga des de la URL (ex: /?saga=L'arxiu+de+les+tempestes)
+    try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const sagaParam = (urlParams.get('saga') || '').trim().toLowerCase();
+        if (sagaParam !== '' && seriesSelect) {
+            const matchingOption = Array.from(seriesSelect.options).find((opt) => opt.value === sagaParam);
+            if (matchingOption) {
+                seriesSelect.value = sagaParam;
+                if (sortSelect) sortSelect.value = 'series';
+                applyFiltersAndSort();
+            }
+        }
+    } catch (_) {}
+
+    // --- Cita aleatòria: botó "Altra" per refrescar sense recarregar ---
+    const randomQuoteCard = document.getElementById('random-quote-card');
+    const randomQuoteRefreshBtn = document.getElementById('random-quote-refresh-btn');
+    const randomQuoteText = document.getElementById('random-quote-text');
+    const randomQuoteSource = document.getElementById('random-quote-source');
+
+    randomQuoteRefreshBtn?.addEventListener('click', async () => {
+        const currentId = randomQuoteCard?.dataset.quoteId || '';
+        randomQuoteRefreshBtn.disabled = true;
+        try {
+            const res = await window.NeusiiApp.apiRequest(`/api/quotes/random?exclude=${encodeURIComponent(currentId)}`);
+            const q = res.quote;
+            if (q && randomQuoteCard && randomQuoteText && randomQuoteSource) {
+                const { escapeHtml } = window.NeusiiApp;
+                randomQuoteCard.dataset.quoteId = String(q.id);
+                randomQuoteText.textContent = q.text;
+                const pagePart = q.page !== null && q.page !== undefined
+                    ? ` <span class="text-ink-400">(pàg. ${escapeHtml(q.page)})</span>`
+                    : '';
+                randomQuoteSource.innerHTML =
+                    `<a href="/llibres/${escapeHtml(q.book_id)}" class="font-medium text-forest-700 hover:underline">${escapeHtml(q.book_title)}</a>`
+                    + ` <span>· ${escapeHtml(q.book_author)}</span>${pagePart}`;
+            }
+        } catch (err) {
+            window.NeusiiApp.showToast(err.message || 'No s’ha pogut carregar una altra cita.', 'error');
+        } finally {
+            randomQuoteRefreshBtn.disabled = false;
+        }
+    });
 
     // --- Interruptor de vista Graella / Llista compacta ---
     const VIEW_STORAGE_KEY = 'neusiireads_shelf_view';

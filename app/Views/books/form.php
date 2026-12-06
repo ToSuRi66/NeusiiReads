@@ -223,6 +223,41 @@ $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
                         </select>
                     </div>
 
+                    <!-- Saga / Sèrie (opcional) -->
+                    <div class="grid grid-cols-12 gap-3 sm:gap-4">
+                        <div class="col-span-8 sm:col-span-9">
+                            <label for="series_name" class="block text-sm font-medium text-ink-700 mb-1">
+                                Saga / Sèrie <span class="text-xs font-normal text-ink-400">(opcional)</span>
+                            </label>
+                            <input type="text"
+                                   id="series_name"
+                                   name="series_name"
+                                   list="used-series-list"
+                                   value="<?= $isEditing && !empty($book['series_name']) ? e($book['series_name']) : '' ?>"
+                                   placeholder="Ex: L'arxiu de les tempestes"
+                                   class="w-full px-3.5 py-2.5 text-base sm:text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+                            <?php if (!empty($usedSeries)): ?>
+                                <datalist id="used-series-list">
+                                    <?php foreach ($usedSeries as $sName): ?>
+                                        <option value="<?= e($sName) ?>"></option>
+                                    <?php endforeach; ?>
+                                </datalist>
+                            <?php endif; ?>
+                        </div>
+                        <div class="col-span-4 sm:col-span-3">
+                            <label for="series_number" class="block text-sm font-medium text-ink-700 mb-1">Volum #</label>
+                            <input type="number"
+                                   id="series_number"
+                                   name="series_number"
+                                   step="0.5"
+                                   min="0.5"
+                                   max="999"
+                                   value="<?= $isEditing && isset($book['series_number']) && $book['series_number'] !== null ? e((string) $book['series_number']) : '' ?>"
+                                   placeholder="Ex: 1"
+                                   class="w-full px-3.5 py-2.5 text-base sm:text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+                        </div>
+                    </div>
+
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
                         <div>
                             <label for="page_count" class="block text-sm font-medium text-ink-700 mb-1">Pàgines</label>

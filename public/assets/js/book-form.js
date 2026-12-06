@@ -461,6 +461,8 @@ document.addEventListener('DOMContentLoaded', () => {
             page_count: pageCountInput ? pageCountInput.value : '',
             chapter_count: chapterCountInput ? chapterCountInput.value : '',
             current_page: currentPageInput ? currentPageInput.value : '',
+            series_name: document.getElementById('series_name')?.value.trim() || '',
+            series_number: document.getElementById('series_number')?.value.trim() || '',
             published_year: document.getElementById('published_year').value,
             isbn: document.getElementById('isbn').value.trim(),
             start_date: document.getElementById('start_date').value,

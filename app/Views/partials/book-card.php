@@ -22,6 +22,9 @@ $endDate = (string) ($book['end_date'] ?? '');
 $updatedAt = (string) ($book['updated_at'] ?? '');
 $progress = computeBookProgress($book);
 $showCardProgress = ($status === 'LLEGINT' && $progress['has_progress']);
+$seriesName = trim((string) ($book['series_name'] ?? ''));
+$seriesNumber = isset($book['series_number']) && $book['series_number'] !== null ? (float) $book['series_number'] : null;
+$seriesLabel = formatSeriesLabel($seriesName, $seriesNumber);
 
 $fallbackPalettes = [
     'from-forest-700 to-forest-600 text-paper-50',
@@ -41,6 +44,8 @@ $paletteClass = $fallbackPalettes[$id % count($fallbackPalettes)];
     data-status="<?= e($status) ?>"
     data-genres="<?= e($genresLower) ?>"
     data-rating="<?= $rating !== null ? e((string) $rating) : '' ?>"
+    data-series="<?= e(mb_strtolower($seriesName, 'UTF-8')) ?>"
+    data-series-number="<?= $seriesNumber !== null ? e((string) $seriesNumber) : '' ?>"
     data-end-date="<?= e($endDate) ?>"
     data-updated-at="<?= e($updatedAt) ?>"
 >
@@ -91,6 +96,11 @@ $paletteClass = $fallbackPalettes[$id % count($fallbackPalettes)];
                     </span>
                     <span class="text-[11px] text-ink-400"><?= e($formatLabel) ?></span>
                 </div>
+                <?php if ($seriesLabel !== ''): ?>
+                    <p class="text-[11px] font-medium text-forest-700 truncate mb-0.5">
+                        <?= e($seriesLabel) ?>
+                    </p>
+                <?php endif; ?>
                 <h2 class="font-serif text-[15px] sm:text-[17px] font-semibold text-ink-900 leading-snug line-clamp-2 group-hover:text-forest-700 transition-colors">
                     <?= e($title) ?>
                 </h2>

@@ -37,6 +37,7 @@ use App\Controllers\ApiGoalController;
 use App\Controllers\ApiQuoteController;
 use App\Controllers\BackupController;
 use App\Controllers\BookController;
+use App\Controllers\QuoteController;
 use App\Controllers\StatsController;
 use App\Controllers\UploadController;
 use App\Core\Database;
@@ -53,6 +54,7 @@ $router = new Router();
 
 // --- Vistes HTML ---
 $router->get('/', [BookController::class, 'index']);
+$router->get('/cites', [QuoteController::class, 'index']);
 $router->get('/estadistiques', [StatsController::class, 'index']);
 $router->get('/llibres/nou', [BookController::class, 'create']);
 $router->get('/llibres/{id}', [BookController::class, 'show']);
@@ -81,8 +83,10 @@ $router->delete('/api/books/{id}/permanent', [ApiBookController::class, 'destroy
 $router->put('/api/goals/{year}', [ApiGoalController::class, 'upsert']);
 
 // --- API REST JSON (Cites preferides) ---
+$router->get('/api/quotes/random', [ApiQuoteController::class, 'random']);
 $router->get('/api/books/{id}/quotes', [ApiQuoteController::class, 'index']);
 $router->post('/api/books/{id}/quotes', [ApiQuoteController::class, 'store']);
+$router->put('/api/quotes/{id}', [ApiQuoteController::class, 'update']);
 $router->delete('/api/quotes/{id}', [ApiQuoteController::class, 'destroy']);
 
 // --- API REST JSON (Pujada i neteja de portades) ---

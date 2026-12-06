@@ -88,10 +88,12 @@ final class Book
             $stmt = $this->pdo->prepare("
                 INSERT INTO books (
                     title, author, isbn, published_year, cover_url, status, format,
-                    genres, page_count, chapter_count, current_page, start_date, end_date, rating, review, notes
+                    genres, page_count, chapter_count, current_page, series_name, series_number,
+                    start_date, end_date, rating, review, notes
                 ) VALUES (
                     :title, :author, :isbn, :published_year, :cover_url, :status, :format,
-                    :genres, :page_count, :chapter_count, :current_page, :start_date, :end_date, :rating, :review, :notes
+                    :genres, :page_count, :chapter_count, :current_page, :series_name, :series_number,
+                    :start_date, :end_date, :rating, :review, :notes
                 )
             ");
 
@@ -107,6 +109,8 @@ final class Book
                 ':page_count'     => $data['page_count'],
                 ':chapter_count'  => $data['chapter_count'],
                 ':current_page'   => $data['current_page'],
+                ':series_name'    => $data['series_name'],
+                ':series_number'  => $data['series_number'],
                 ':start_date'     => $data['start_date'],
                 ':end_date'       => $data['end_date'],
                 ':rating'         => $data['rating'],
@@ -181,6 +185,8 @@ final class Book
                 page_count = :page_count,
                 chapter_count = :chapter_count,
                 current_page = :current_page,
+                series_name = :series_name,
+                series_number = :series_number,
                 start_date = :start_date,
                 end_date = :end_date,
                 rating = :rating,
@@ -202,6 +208,8 @@ final class Book
             ':page_count'     => $data['page_count'],
             ':chapter_count'  => $data['chapter_count'],
             ':current_page'   => $data['current_page'],
+            ':series_name'    => $data['series_name'],
+            ':series_number'  => $data['series_number'],
             ':start_date'     => $data['start_date'],
             ':end_date'       => $data['end_date'],
             ':rating'         => $data['rating'],
@@ -298,6 +306,56 @@ final class Book
     }
 
     /**
+     * Retorna tots els noms de sagues/sèries únics utilitzats als llibres actius, ordenats alfabèticament.
+     *
+     * @return array<int, string>
+     */
+    public function allUsedSeries(): array
+    {
+        $stmt = $this->pdo->query(
+            "SELECT DISTINCT series_name FROM books WHERE deleted_at IS NULL AND series_name IS NOT NULL AND TRIM(series_name) != ''"
+        );
+
+        $seriesSet = [];
+        foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $raw) {
+            $clean = trim((string) $raw);
+            if ($clean === '') {
+                continue;
+            }
+            $key = mb_strtolower($clean, 'UTF-8');
+            if (!isset($seriesSet[$key])) {
+                $seriesSet[$key] = $clean;
+            }
+        }
+
+        $all = array_values($seriesSet);
+        natcasesort($all);
+        return array_values($all);
+    }
+
+    /**
+     * Retorna tots els llibres actius que pertanyen a una mateixa saga, ordenats per número de volum.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function findBySeries(string $seriesName): array
+    {
+        $clean = trim($seriesName);
+        if ($clean === '') {
+            return [];
+        }
+
+        $stmt = $this->pdo->prepare(
+            "SELECT * FROM books
+             WHERE deleted_at IS NULL AND LOWER(TRIM(series_name)) = LOWER(:series_name)
+             ORDER BY CASE WHEN series_number IS NULL THEN 1 ELSE 0 END ASC, series_number ASC, published_year ASC, title ASC"
+        );
+        $stmt->execute([':series_name' => $clean]);
+
+        return array_map([$this, 'formatRow'], $stmt->fetchAll());
+    }
+
+    /**
      * Calcula les estadístiques bàsiques de lectura per a la capçalera de la prestatgeria.
      *
      * @param array<int, array<string, mixed>> $books
@@ -317,6 +375,7 @@ final class Book
             'DESITJAT'   => 0,
         ];
         $genreSet = [];
+        $seriesSet = [];
 
         foreach ($books as $book) {
             $status = (string) ($book['status'] ?? 'PER_LLEGIR');
@@ -345,10 +404,21 @@ final class Book
             foreach (parseGenres((string) ($book['genres'] ?? '')) as $genre) {
                 $genreSet[mb_strtolower($genre, 'UTF-8')] = $genre;
             }
+
+            $series = trim((string) ($book['series_name'] ?? ''));
+            if ($series !== '') {
+                $sKey = mb_strtolower($series, 'UTF-8');
+                if (!isset($seriesSet[$sKey])) {
+                    $seriesSet[$sKey] = $series;
+                }
+            }
         }
 
         $allGenres = array_values($genreSet);
         natcasesort($allGenres);
+
+        $allSeries = array_values($seriesSet);
+        natcasesort($allSeries);
 
         return [
             'current_year'      => $currentYear,
@@ -358,6 +428,7 @@ final class Book
             'total_books'       => count($books),
             'counts_by_status'  => $countsByStatus,
             'all_genres'        => array_values($allGenres),
+            'all_series'        => array_values($allSeries),
         ];
     }
 
@@ -433,6 +504,20 @@ final class Book
             );
         }
 
+        $seriesNameRaw = trim((string) ($input['series_name'] ?? ''));
+        $seriesName = $seriesNameRaw !== '' ? mb_substr($seriesNameRaw, 0, 160, 'UTF-8') : null;
+
+        $seriesNumber = null;
+        if ($seriesName !== null && isset($input['series_number']) && $input['series_number'] !== '') {
+            $rawNum = str_replace(',', '.', trim((string) $input['series_number']));
+            if (is_numeric($rawNum)) {
+                $numVal = (float) $rawNum;
+                if ($numVal > 0 && $numVal <= 999) {
+                    $seriesNumber = round($numVal, 2);
+                }
+            }
+        }
+
         $startDate = sanitizeDate(isset($input['start_date']) ? (string) $input['start_date'] : null);
         $endDate = sanitizeDate(isset($input['end_date']) ? (string) $input['end_date'] : null);
         if ($startDate !== null && $endDate !== null && $endDate < $startDate) {
@@ -451,6 +536,8 @@ final class Book
             'page_count'     => $pageCount,
             'chapter_count'  => $chapterCount,
             'current_page'   => $currentPage,
+            'series_name'    => $seriesName,
+            'series_number'  => $seriesNumber,
             'start_date'     => $startDate,
             'end_date'       => $endDate,
             'rating'         => sanitizeRating($input['rating'] ?? null),
@@ -480,6 +567,8 @@ final class Book
             'page_count'     => $row['page_count'] !== null ? (int) $row['page_count'] : null,
             'chapter_count'  => isset($row['chapter_count']) && $row['chapter_count'] !== null ? (int) $row['chapter_count'] : null,
             'current_page'   => isset($row['current_page']) && $row['current_page'] !== null ? (int) $row['current_page'] : null,
+            'series_name'    => isset($row['series_name']) && $row['series_name'] !== null ? (string) $row['series_name'] : null,
+            'series_number'  => isset($row['series_number']) && $row['series_number'] !== null ? (float) $row['series_number'] : null,
             'start_date'     => $row['start_date'] !== null ? (string) $row['start_date'] : null,
             'end_date'       => $row['end_date'] !== null ? (string) $row['end_date'] : null,
             'rating'         => $row['rating'] !== null ? (float) $row['rating'] : null,

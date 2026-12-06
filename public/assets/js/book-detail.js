@@ -459,15 +459,40 @@ document.addEventListener('DOMContentLoaded', () => {
         const pageHtml = quote.page !== null && quote.page !== undefined
             ? `<span class="px-2 py-0.5 rounded-md bg-paper-200 text-ink-700 font-medium">pàg. ${escapeHtml(quote.page)}</span>`
             : '<span>Fragment guardat</span>';
+        const pageInputVal = quote.page !== null && quote.page !== undefined ? escapeHtml(quote.page) : '';
 
         el.innerHTML = `
-            <p class="font-serif italic text-base sm:text-[17px] leading-relaxed text-ink-900 whitespace-pre-line">${escapeHtml(quote.text)}</p>
-            <div class="mt-2.5 flex items-center justify-between gap-2 text-xs text-ink-400">
-                <span>${pageHtml}</span>
-                <button type="button" data-delete-quote="${escapeHtml(quote.id)}" class="text-ink-400 hover:text-terracotta-600 transition-colors font-medium">
-                    Eliminar
-                </button>
+            <div data-detail-quote-view>
+                <p data-detail-quote-text class="font-serif italic text-base sm:text-[17px] leading-relaxed text-ink-900 whitespace-pre-line">${escapeHtml(quote.text)}</p>
+                <div class="mt-2.5 flex items-center justify-between gap-2 text-xs text-ink-400">
+                    <span data-detail-quote-page-wrap>${pageHtml}</span>
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <button type="button" data-edit-detail-quote="${escapeHtml(quote.id)}" class="text-ink-500 hover:text-forest-700 transition-colors font-medium">
+                            Editar
+                        </button>
+                        <button type="button" data-delete-quote="${escapeHtml(quote.id)}" class="text-ink-400 hover:text-terracotta-600 transition-colors font-medium">
+                            Eliminar
+                        </button>
+                    </div>
+                </div>
             </div>
+            <form data-detail-quote-form class="hidden space-y-2.5">
+                <textarea data-detail-quote-input rows="3" required class="w-full px-3 py-2 text-base sm:text-sm bg-paper-50 border border-paper-300 rounded-xl text-ink-900 font-serif italic focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">${escapeHtml(quote.text)}</textarea>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5">
+                        <label class="text-xs text-ink-500">Pàg.:</label>
+                        <input type="number" data-detail-quote-page-input min="1" max="50000" value="${pageInputVal}" placeholder="Opcional" class="w-20 px-2.5 py-1 text-base sm:text-xs bg-paper-50 border border-paper-300 rounded-lg text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30">
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" data-cancel-detail-quote class="px-3 py-1 rounded-lg border border-paper-300 text-xs font-medium text-ink-600 hover:bg-paper-200 transition-colors">
+                            Cancel·lar
+                        </button>
+                        <button type="submit" class="px-3.5 py-1 rounded-lg bg-forest-600 text-paper-50 text-xs font-medium hover:bg-forest-700 transition-colors">
+                            Guardar
+                        </button>
+                    </div>
+                </div>
+            </form>
         `;
         return el;
     }
@@ -506,6 +531,27 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     quotesList?.addEventListener('click', async (event) => {
+        const editBtn = event.target.closest('[data-edit-detail-quote]');
+        if (editBtn) {
+            const card = editBtn.closest('[data-quote-id]');
+            card?.querySelector('[data-detail-quote-view]')?.classList.add('hidden');
+            const formEl = card?.querySelector('[data-detail-quote-form]');
+            formEl?.classList.remove('hidden');
+            formEl?.querySelector('[data-detail-quote-input]')?.focus();
+            return;
+        }
+
+        const cancelBtn = event.target.closest('[data-cancel-detail-quote]');
+        if (cancelBtn) {
+            const card = cancelBtn.closest('[data-quote-id]');
+            const textEl = card?.querySelector('[data-detail-quote-text]');
+            const inputEl = card?.querySelector('[data-detail-quote-input]');
+            if (textEl && inputEl) inputEl.value = textEl.textContent || '';
+            card?.querySelector('[data-detail-quote-form]')?.classList.add('hidden');
+            card?.querySelector('[data-detail-quote-view]')?.classList.remove('hidden');
+            return;
+        }
+
         const btn = event.target.closest('[data-delete-quote]');
         if (!btn) return;
 
@@ -524,6 +570,54 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (err) {
             showToast(err.message, 'error');
             btn.disabled = false;
+        }
+    });
+
+    quotesList?.addEventListener('submit', async (event) => {
+        const formEl = event.target.closest('[data-detail-quote-form]');
+        if (!formEl) return;
+        event.preventDefault();
+
+        const card = formEl.closest('[data-quote-id]');
+        const quoteId = card?.dataset.quoteId;
+        if (!card || !quoteId) return;
+
+        const inputEl = formEl.querySelector('[data-detail-quote-input]');
+        const pageInput = formEl.querySelector('[data-detail-quote-page-input]');
+        const submitBtn = formEl.querySelector('button[type="submit"]');
+        const nextText = inputEl?.value.trim() || '';
+        const nextPageRaw = pageInput?.value.trim() || '';
+
+        if (nextText === '') {
+            showToast('El text de la cita no pot estar buit.', 'info');
+            return;
+        }
+
+        if (submitBtn) submitBtn.disabled = true;
+        try {
+            const res = await apiRequest(`/api/quotes/${encodeURIComponent(quoteId)}`, {
+                method: 'PUT',
+                body: JSON.stringify({
+                    text: nextText,
+                    page: nextPageRaw !== '' ? Number(nextPageRaw) : null,
+                }),
+            });
+            const saved = res.quote || { text: nextText, page: nextPageRaw !== '' ? Number(nextPageRaw) : null };
+            const textEl = card.querySelector('[data-detail-quote-text]');
+            const pageWrap = card.querySelector('[data-detail-quote-page-wrap]');
+            if (textEl) textEl.textContent = saved.text;
+            if (pageWrap) {
+                pageWrap.innerHTML = saved.page !== null && saved.page !== undefined
+                    ? `<span class="px-2 py-0.5 rounded-md bg-paper-200 text-ink-700 font-medium">pàg. ${escapeHtml(saved.page)}</span>`
+                    : '<span>Fragment guardat</span>';
+            }
+            formEl.classList.add('hidden');
+            card.querySelector('[data-detail-quote-view]')?.classList.remove('hidden');
+            showToast('Cita actualitzada.');
+        } catch (err) {
+            showToast(err.message, 'error');
+        } finally {
+            if (submitBtn) submitBtn.disabled = false;
         }
     });
 

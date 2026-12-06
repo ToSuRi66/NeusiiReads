@@ -74,6 +74,52 @@ final class ApiQuoteController extends Controller
     }
 
     /**
+     * GET /api/quotes/random -> Retorna una cita aleatòria (evitant opcionalment `?exclude={id}`).
+     */
+    public function random(): void
+    {
+        $excludeRaw = isset($_GET['exclude']) ? trim((string) $_GET['exclude']) : '';
+        $excludeId = ($excludeRaw !== '' && ctype_digit($excludeRaw)) ? (int) $excludeRaw : null;
+
+        $quote = $this->quoteModel->findRandomWithBook($excludeId);
+        $this->json([
+            'quote'       => $quote,
+            'total_count' => $this->quoteModel->countActive(),
+        ]);
+    }
+
+    /**
+     * PUT /api/quotes/{id} -> Edita el text o la pàgina d'una cita existent.
+     */
+    public function update(string $id): void
+    {
+        try {
+            $quoteId = $this->parseId($id);
+            $input = $this->readJsonBody();
+
+            $updated = $this->quoteModel->update(
+                $quoteId,
+                (string) ($input['text'] ?? ''),
+                $input['page'] ?? null
+            );
+
+            if ($updated === null) {
+                $this->json(['error' => 'No s’ha trobat cap cita amb aquest identificador.'], 404);
+            }
+
+            $this->json([
+                'message' => 'Cita actualitzada correctament.',
+                'quote'   => $updated,
+            ]);
+        } catch (InvalidArgumentException $e) {
+            $this->json(['error' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            error_log('[NeusiiReads] Error en actualitzar cita: ' . $e->getMessage());
+            $this->json(['error' => 'S’ha produït un error intern en actualitzar la cita.'], 500);
+        }
+    }
+
+    /**
      * DELETE /api/quotes/{id} -> Elimina una cita concreta.
      */
     public function destroy(string $id): void

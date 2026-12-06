@@ -413,3 +413,33 @@ function computeBookProgress(array $book): array
         'has_progress' => $hasProgress,
     ];
 }
+
+/**
+ * Formata el número de volum d'una saga (ex: 1.0 -> "1", 1.5 -> "1,5").
+ */
+function formatSeriesNumber(?float $number): string
+{
+    if ($number === null || $number <= 0) {
+        return '';
+    }
+
+    if (abs($number - round($number)) < 0.001) {
+        return (string) (int) round($number);
+    }
+
+    return rtrim(rtrim(str_replace('.', ',', number_format($number, 2, '.', '')), '0'), ',');
+}
+
+/**
+ * Genera l'etiqueta completa d'una saga + volum (ex: "L'arxiu de les tempestes #1").
+ */
+function formatSeriesLabel(?string $seriesName, ?float $seriesNumber): string
+{
+    $name = trim((string) ($seriesName ?? ''));
+    if ($name === '') {
+        return '';
+    }
+
+    $num = formatSeriesNumber($seriesNumber);
+    return $num !== '' ? "{$name} #{$num}" : $name;
+}

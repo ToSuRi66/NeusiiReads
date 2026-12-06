@@ -16,6 +16,10 @@ $genresList = parseGenres((string) ($book['genres'] ?? ''));
 $buyLinks = buildBookBuyLinks($book);
 $isWishlist = ($status === 'DESITJAT');
 $progress = computeBookProgress($book);
+$seriesName = trim((string) ($book['series_name'] ?? ''));
+$seriesNumber = isset($book['series_number']) && $book['series_number'] !== null ? (float) $book['series_number'] : null;
+$seriesLabel = formatSeriesLabel($seriesName, $seriesNumber);
+$seriesBooks = $seriesBooks ?? [];
 ?>
 
 <div id="book-detail-page" data-book-id="<?= (int) $book['id'] ?>">
@@ -271,6 +275,18 @@ $progress = computeBookProgress($book);
                         </div>
                     <?php endif; ?>
 
+                    <?php if ($seriesLabel !== ''): ?>
+                        <div class="flex items-start justify-between gap-2">
+                            <dt class="text-ink-400 shrink-0">Saga</dt>
+                            <dd class="font-medium text-right">
+                                <a href="/?saga=<?= e(rawurlencode($seriesName)) ?>"
+                                   class="text-forest-700 hover:underline">
+                                    <?= e($seriesLabel) ?>
+                                </a>
+                            </dd>
+                        </div>
+                    <?php endif; ?>
+
                     <?php if ($book['published_year'] !== null): ?>
                         <div class="flex items-center justify-between gap-2">
                             <dt class="text-ink-400">Any de publicació</dt>
@@ -358,6 +374,13 @@ $progress = computeBookProgress($book);
                     </span>
                     <span class="text-xs text-ink-400">·</span>
                     <span class="text-xs text-ink-500"><?= e($formatLabel) ?></span>
+                    <?php if ($seriesLabel !== ''): ?>
+                        <span class="text-xs text-ink-400">·</span>
+                        <a href="/?saga=<?= e(rawurlencode($seriesName)) ?>"
+                           class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-forest-50 text-forest-700 border border-forest-200 hover:bg-forest-100 transition-colors">
+                            <?= e($seriesLabel) ?>
+                        </a>
+                    <?php endif; ?>
                 </div>
 
                 <h1 class="font-serif text-2xl sm:text-4xl font-semibold text-ink-900 leading-tight break-words">
@@ -367,6 +390,56 @@ $progress = computeBookProgress($book);
                     per <?= e($book['author']) ?>
                 </p>
             </section>
+
+            <?php if ($seriesName !== '' && count($seriesBooks) > 1): ?>
+                <!-- Altres volums de la mateixa saga -->
+                <section class="bg-paper-50 border border-paper-300/90 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-paper-200 mb-3.5">
+                        <div>
+                            <h2 class="font-serif text-lg sm:text-xl font-semibold text-ink-900">
+                                Saga: <?= e($seriesName) ?>
+                            </h2>
+                            <p class="text-xs text-ink-400 mt-0.5">
+                                <?= count($seriesBooks) ?> volums a la teva biblioteca
+                            </p>
+                        </div>
+                        <a href="/?saga=<?= e(rawurlencode($seriesName)) ?>"
+                           class="text-xs font-medium text-forest-700 hover:underline">
+                            Veure a la prestatgeria →
+                        </a>
+                    </div>
+
+                    <ol class="space-y-1.5">
+                        <?php foreach ($seriesBooks as $sb): ?>
+                            <?php
+                            $isCurrentVol = ((int) $sb['id'] === (int) $book['id']);
+                            $sbStatus = BOOK_STATUSES[(string) ($sb['status'] ?? 'PER_LLEGIR')] ?? BOOK_STATUSES['PER_LLEGIR'];
+                            $sbVolNum = formatSeriesNumber($sb['series_number'] !== null ? (float) $sb['series_number'] : null);
+                            ?>
+                            <li>
+                                <a href="/llibres/<?= (int) $sb['id'] ?>"
+                                   class="flex items-center justify-between gap-3 px-3 py-2 rounded-xl border transition-colors <?= $isCurrentVol ? 'bg-forest-50 border-forest-200 font-semibold' : 'bg-paper-100/70 border-paper-300/70 hover:border-forest-500' ?>">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold shrink-0 <?= $isCurrentVol ? 'bg-forest-600 text-paper-50' : 'bg-paper-200 text-ink-700' ?>">
+                                            <?= $sbVolNum !== '' ? '#' . e($sbVolNum) : '·' ?>
+                                        </span>
+                                        <span class="text-sm text-ink-900 truncate"><?= e($sb['title']) ?></span>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <?php if ($sb['rating'] !== null): ?>
+                                            <span class="text-xs font-medium text-amberstar-500">★ <?= e(formatRating((float) $sb['rating'])) ?></span>
+                                        <?php endif; ?>
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border <?= e($sbStatus['badge_class']) ?>">
+                                            <span class="w-1.5 h-1.5 rounded-full <?= e($sbStatus['dot_class']) ?>"></span>
+                                            <span class="hidden sm:inline"><?= e($sbStatus['label']) ?></span>
+                                        </span>
+                                    </div>
+                                </a>
+                            </li>
+                        <?php endforeach; ?>
+                    </ol>
+                </section>
+            <?php endif; ?>
 
             <!-- Ressenya -->
             <section class="bg-paper-50 border border-paper-300/90 rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-sm">
@@ -453,26 +526,63 @@ $progress = computeBookProgress($book);
                     <?php foreach ($quotes as $quote): ?>
                         <blockquote data-quote-id="<?= (int) $quote['id'] ?>"
                                     class="quote-card bg-paper-100/90 border border-paper-300/80 rounded-2xl pl-8 sm:pl-10 pr-3.5 sm:pr-4 py-3.5 sm:py-4 break-words">
-                            <p class="font-serif italic text-base sm:text-[17px] leading-relaxed text-ink-900 whitespace-pre-line">
-                                <?= e($quote['text']) ?>
-                            </p>
-                            <div class="mt-2.5 flex items-center justify-between gap-2 text-xs text-ink-400">
-                                <span>
-                                    <?php if ($quote['page'] !== null): ?>
-                                        <span class="px-2 py-0.5 rounded-md bg-paper-200 text-ink-700 font-medium">
-                                            pàg. <?= (int) $quote['page'] ?>
-                                        </span>
-                                    <?php else: ?>
-                                        <span>Fragment guardat</span>
-                                    <?php endif; ?>
-                                </span>
+                            <div data-detail-quote-view>
+                                <p data-detail-quote-text class="font-serif italic text-base sm:text-[17px] leading-relaxed text-ink-900 whitespace-pre-line"><?= e($quote['text']) ?></p>
+                                <div class="mt-2.5 flex items-center justify-between gap-2 text-xs text-ink-400">
+                                    <span data-detail-quote-page-wrap>
+                                        <?php if ($quote['page'] !== null): ?>
+                                            <span class="px-2 py-0.5 rounded-md bg-paper-200 text-ink-700 font-medium">
+                                                pàg. <?= (int) $quote['page'] ?>
+                                            </span>
+                                        <?php else: ?>
+                                            <span>Fragment guardat</span>
+                                        <?php endif; ?>
+                                    </span>
 
-                                <button type="button"
-                                        data-delete-quote="<?= (int) $quote['id'] ?>"
-                                        class="text-ink-400 hover:text-terracotta-600 transition-colors font-medium">
-                                    Eliminar
-                                </button>
+                                    <div class="flex items-center gap-2.5 shrink-0">
+                                        <button type="button"
+                                                data-edit-detail-quote="<?= (int) $quote['id'] ?>"
+                                                class="text-ink-500 hover:text-forest-700 transition-colors font-medium">
+                                            Editar
+                                        </button>
+                                        <button type="button"
+                                                data-delete-quote="<?= (int) $quote['id'] ?>"
+                                                class="text-ink-400 hover:text-terracotta-600 transition-colors font-medium">
+                                            Eliminar
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
+
+                            <form data-detail-quote-form class="hidden space-y-2.5">
+                                <textarea data-detail-quote-input
+                                          rows="3"
+                                          required
+                                          class="w-full px-3 py-2 text-base sm:text-sm bg-paper-50 border border-paper-300 rounded-xl text-ink-900 font-serif italic focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600"><?= e($quote['text']) ?></textarea>
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex items-center gap-1.5">
+                                        <label class="text-xs text-ink-500">Pàg.:</label>
+                                        <input type="number"
+                                               data-detail-quote-page-input
+                                               min="1"
+                                               max="50000"
+                                               value="<?= $quote['page'] !== null ? (int) $quote['page'] : '' ?>"
+                                               placeholder="Opcional"
+                                               class="w-20 px-2.5 py-1 text-base sm:text-xs bg-paper-50 border border-paper-300 rounded-lg text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30">
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button"
+                                                data-cancel-detail-quote
+                                                class="px-3 py-1 rounded-lg border border-paper-300 text-xs font-medium text-ink-600 hover:bg-paper-200 transition-colors">
+                                            Cancel·lar
+                                        </button>
+                                        <button type="submit"
+                                                class="px-3.5 py-1 rounded-lg bg-forest-600 text-paper-50 text-xs font-medium hover:bg-forest-700 transition-colors">
+                                            Guardar
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
                         </blockquote>
                     <?php endforeach; ?>
                 </div>

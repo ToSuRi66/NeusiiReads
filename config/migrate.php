@@ -103,6 +103,14 @@ function runMigrations(?PDO $pdo = null, bool $verbose = false): array
                 "ALTER TABLE books ADD COLUMN current_page INTEGER DEFAULT NULL;",
             ],
         ],
+        '005_afegir_sagues' => [
+            'description' => 'Afegeix series_name i series_number a books per al suport de sagues i sèries',
+            'sql' => [
+                "ALTER TABLE books ADD COLUMN series_name TEXT DEFAULT NULL;",
+                "ALTER TABLE books ADD COLUMN series_number REAL DEFAULT NULL;",
+                "CREATE INDEX IF NOT EXISTS idx_books_series_name ON books(series_name);",
+            ],
+        ],
     ];
 
     // 3. Consultem quines migracions ja s'han aplicat prèviament

@@ -67,6 +67,10 @@ $pageScripts = $pageScripts ?? [];
                    class="hidden sm:inline-flex px-3 py-2 rounded-lg text-sm font-medium transition-colors <?= $activeNav === 'shelf' ? 'bg-paper-200 text-ink-900' : 'text-ink-500 hover:text-ink-900 hover:bg-paper-200/60' ?>">
                     Prestatgeria
                 </a>
+                <a href="/cites"
+                   class="hidden sm:inline-flex px-3 py-2 rounded-lg text-sm font-medium transition-colors <?= $activeNav === 'quotes' ? 'bg-paper-200 text-ink-900' : 'text-ink-500 hover:text-ink-900 hover:bg-paper-200/60' ?>">
+                    Cites
+                </a>
                 <a href="/estadistiques"
                    class="hidden sm:inline-flex px-3 py-2 rounded-lg text-sm font-medium transition-colors <?= $activeNav === 'stats' ? 'bg-paper-200 text-ink-900' : 'text-ink-500 hover:text-ink-900 hover:bg-paper-200/60' ?>">
                     Estadístiques
@@ -115,14 +119,23 @@ $pageScripts = $pageScripts ?? [];
     <!-- Barra de navegació inferior exclusiva per a mòbil (estil app nativa) -->
     <nav class="sm:hidden mobile-bottom-nav fixed bottom-0 inset-x-0 z-40 bg-paper-50/95 backdrop-blur-md border-t border-paper-300/90 shadow-lg"
          aria-label="Navegació mòbil">
-        <div class="grid grid-cols-4 items-center h-16 px-1.5">
+        <div class="grid grid-cols-5 items-center h-16 px-1">
             <a href="/"
                class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-colors <?= $activeNav === 'shelf' ? 'text-forest-700 font-semibold' : 'text-ink-500' ?>">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
                     <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
                 </svg>
-                <span class="text-[11px]">Prestatgeria</span>
+                <span class="text-[10px]">Llibres</span>
+            </a>
+
+            <a href="/cites"
+               class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-colors <?= $activeNav === 'quotes' ? 'text-forest-700 font-semibold' : 'text-ink-500' ?>">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/>
+                    <path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/>
+                </svg>
+                <span class="text-[10px]">Cites</span>
             </a>
 
             <a href="/llibres/nou"
@@ -132,7 +145,7 @@ $pageScripts = $pageScripts ?? [];
                         <path d="M12 5v14M5 12h14"/>
                     </svg>
                 </span>
-                <span class="text-[11px] font-medium <?= $activeNav === 'new' ? 'text-forest-700 font-semibold' : 'text-ink-700' ?>">Afegir</span>
+                <span class="text-[10px] font-medium <?= $activeNav === 'new' ? 'text-forest-700 font-semibold' : 'text-ink-700' ?>">Afegir</span>
             </a>
 
             <a href="/estadistiques"
@@ -143,7 +156,7 @@ $pageScripts = $pageScripts ?? [];
                     <path d="M13 17V5"/>
                     <path d="M8 17v-3"/>
                 </svg>
-                <span class="text-[11px]">Estadístiques</span>
+                <span class="text-[10px]">Recap</span>
             </a>
 
             <a href="/copies"
@@ -152,7 +165,7 @@ $pageScripts = $pageScripts ?? [];
                     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
                     <path d="m9 12 2 2 4-4"/>
                 </svg>
-                <span class="text-[11px]">Còpies</span>
+                <span class="text-[10px]">Còpies</span>
             </a>
         </div>
     </nav>

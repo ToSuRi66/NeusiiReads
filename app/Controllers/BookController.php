@@ -40,15 +40,19 @@ final class BookController extends Controller
         $stats = $this->bookModel->computeStats($books);
         $annualGoal = $this->goalModel->findByYear((int) $stats['current_year']);
         $backupStatus = $this->backupService->getExternalBackupStatus(count($books));
+        $randomQuote = $this->quoteModel->findRandomWithBook();
+        $totalQuotesCount = $randomQuote !== null ? $this->quoteModel->countActive() : 0;
 
         $this->render('books/index', [
-            'pageTitle'    => 'Prestatgeria',
-            'activeNav'    => 'shelf',
-            'pageScripts'  => ['/assets/js/shelf.js'],
-            'books'        => $books,
-            'stats'        => $stats,
-            'annualGoal'   => $annualGoal,
-            'backupStatus' => $backupStatus,
+            'pageTitle'        => 'Prestatgeria',
+            'activeNav'        => 'shelf',
+            'pageScripts'      => ['/assets/js/shelf.js'],
+            'books'            => $books,
+            'stats'            => $stats,
+            'annualGoal'       => $annualGoal,
+            'backupStatus'     => $backupStatus,
+            'randomQuote'      => $randomQuote,
+            'totalQuotesCount' => $totalQuotesCount,
         ]);
     }
 
@@ -64,6 +68,7 @@ final class BookController extends Controller
             'isEditing'   => false,
             'book'        => null,
             'usedGenres'  => $this->bookModel->allUsedGenres(),
+            'usedSeries'  => $this->bookModel->allUsedSeries(),
         ]);
     }
 
@@ -86,6 +91,9 @@ final class BookController extends Controller
         }
 
         $quotes = $this->quoteModel->findByBookId($bookId);
+        $seriesBooks = !empty($book['series_name'])
+            ? $this->bookModel->findBySeries((string) $book['series_name'])
+            : [];
 
         $this->render('books/show', [
             'pageTitle'   => $book['title'],
@@ -93,6 +101,7 @@ final class BookController extends Controller
             'pageScripts' => ['/assets/js/book-detail.js'],
             'book'        => $book,
             'quotes'      => $quotes,
+            'seriesBooks' => $seriesBooks,
         ]);
     }
 
@@ -119,6 +128,7 @@ final class BookController extends Controller
             'isEditing'   => true,
             'book'        => $book,
             'usedGenres'  => $this->bookModel->allUsedGenres(),
+            'usedSeries'  => $this->bookModel->allUsedSeries(),
         ]);
     }
 }

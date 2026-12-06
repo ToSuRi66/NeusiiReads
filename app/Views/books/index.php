@@ -163,6 +163,52 @@ declare(strict_types=1);
     </section>
 <?php endif; ?>
 
+<!-- Cita aleatòria del diari (quan hi ha almenys una cita guardada) -->
+<?php if (!empty($randomQuote)): ?>
+    <?php
+    $rqId = (int) $randomQuote['id'];
+    $rqBookId = (int) $randomQuote['book_id'];
+    $rqPage = $randomQuote['page'] !== null ? (int) $randomQuote['page'] : null;
+    ?>
+    <section id="random-quote-card"
+             data-quote-id="<?= $rqId ?>"
+             class="quote-card mb-5 sm:mb-6 bg-paper-50 border border-paper-300/90 rounded-2xl pl-9 sm:pl-11 pr-4 sm:pr-5 py-3.5 sm:py-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="min-w-0 flex-1">
+            <p id="random-quote-text" class="font-serif italic text-sm sm:text-base text-ink-900 leading-relaxed line-clamp-2">
+                <?= e($randomQuote['text']) ?>
+            </p>
+            <p id="random-quote-source" class="text-xs text-ink-500 mt-1 truncate">
+                <a href="/llibres/<?= $rqBookId ?>" class="font-medium text-forest-700 hover:underline"><?= e($randomQuote['book_title']) ?></a>
+                <span>· <?= e($randomQuote['book_author']) ?></span>
+                <?php if ($rqPage !== null): ?>
+                    <span class="text-ink-400">(pàg. <?= $rqPage ?>)</span>
+                <?php endif; ?>
+            </p>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+            <?php if (($totalQuotesCount ?? 0) > 1): ?>
+                <button type="button"
+                        id="random-quote-refresh-btn"
+                        title="Mostrar una altra cita aleatòria"
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-paper-300 bg-paper-100 text-xs font-medium text-ink-700 hover:bg-paper-200 transition-colors">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                        <path d="M3 3v5h5"/>
+                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                        <path d="M16 16h5v5"/>
+                    </svg>
+                    <span>Altra</span>
+                </button>
+            <?php endif; ?>
+            <a href="/cites"
+               class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-forest-700 hover:bg-forest-50 transition-colors">
+                Totes (<?= (int) ($totalQuotesCount ?? 1) ?>) →
+            </a>
+        </div>
+    </section>
+<?php endif; ?>
+
 <!-- Barra de filtres i cerca en temps real -->
 <section class="bg-paper-50 border border-paper-300/90 rounded-2xl p-3.5 sm:p-5 shadow-sm mb-5 sm:mb-7" aria-label="Filtres de la prestatgeria">
     <div class="flex items-center justify-between gap-2 pb-3.5 border-b border-paper-200">
@@ -216,19 +262,20 @@ declare(strict_types=1);
         </div>
     </div>
 
+    <?php $hasSeries = !empty($stats['all_series']); ?>
     <div class="grid grid-cols-2 lg:grid-cols-12 gap-2.5 sm:gap-3 pt-3.5">
-        <div class="col-span-2 lg:col-span-5 relative">
-            <label for="shelf-search" class="sr-only">Cerca per títol o autor</label>
+        <div class="col-span-2 <?= $hasSeries ? 'lg:col-span-4' : 'lg:col-span-5' ?> relative">
+            <label for="shelf-search" class="sr-only">Cerca per títol, autor o saga</label>
             <svg class="w-4 h-4 text-ink-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
             </svg>
             <input type="search"
                    id="shelf-search"
-                   placeholder="Cerca per títol o autor..."
+                   placeholder="Cerca per títol, autor o saga..."
                    class="w-full pl-10 pr-4 py-2.5 text-base sm:text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600 transition">
         </div>
 
-        <div class="col-span-1 lg:col-span-3">
+        <div class="col-span-1 <?= $hasSeries ? 'lg:col-span-2' : 'lg:col-span-3' ?>">
             <label for="shelf-genre" class="sr-only">Filtrar per gènere</label>
             <select id="shelf-genre"
                     class="w-full px-3 py-2.5 text-base sm:text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600 transition">
@@ -238,6 +285,19 @@ declare(strict_types=1);
                 <?php endforeach; ?>
             </select>
         </div>
+
+        <?php if ($hasSeries): ?>
+            <div class="col-span-1 lg:col-span-2">
+                <label for="shelf-series" class="sr-only">Filtrar per saga</label>
+                <select id="shelf-series"
+                        class="w-full px-3 py-2.5 text-base sm:text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600 transition">
+                    <option value="">Totes les sagues</option>
+                    <?php foreach ($stats['all_series'] as $sName): ?>
+                        <option value="<?= e(mb_strtolower($sName, 'UTF-8')) ?>"><?= e($sName) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+        <?php endif; ?>
 
         <div class="col-span-1 lg:col-span-2">
             <label for="shelf-rating" class="sr-only">Filtrar per puntuació</label>
@@ -251,12 +311,13 @@ declare(strict_types=1);
             </select>
         </div>
 
-        <div class="col-span-2 lg:col-span-2">
+        <div class="<?= $hasSeries ? 'col-span-1' : 'col-span-2' ?> lg:col-span-2">
             <label for="shelf-sort" class="sr-only">Ordenar llibres</label>
             <select id="shelf-sort"
                     class="w-full px-3 py-2.5 text-base sm:text-sm bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600 transition">
                 <option value="recent">Ordenar: Més recents</option>
                 <option value="rating">Ordenar: Millor puntuats</option>
+                <option value="series">Ordenar: Saga i volum</option>
                 <option value="end_date">Ordenar: Data lectura</option>
                 <option value="title">Ordenar: Títol (A–Z)</option>
                 <option value="author">Ordenar: Autor (A–Z)</option>
