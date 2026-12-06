@@ -78,6 +78,12 @@ document.addEventListener('DOMContentLoaded', () => {
     pageCountInput?.addEventListener('input', updateFormProgressPreview);
     updateFormProgressPreview();
 
+    const isOwnedCheckbox = document.getElementById('is_owned');
+    const ownedDetailsWrap = document.getElementById('form-owned-details');
+    isOwnedCheckbox?.addEventListener('change', () => {
+        ownedDetailsWrap?.classList.toggle('hidden', !isOwnedCheckbox.checked);
+    });
+
     function updateFormStatusUI(selectedStatus) {
         if (statusInput) statusInput.value = selectedStatus;
         if (formProgressWrap) {
@@ -463,6 +469,9 @@ document.addEventListener('DOMContentLoaded', () => {
             current_page: currentPageInput ? currentPageInput.value : '',
             series_name: document.getElementById('series_name')?.value.trim() || '',
             series_number: document.getElementById('series_number')?.value.trim() || '',
+            is_owned: Boolean(isOwnedCheckbox?.checked),
+            shelf_location: isOwnedCheckbox?.checked ? (document.getElementById('shelf_location')?.value.trim() || '') : '',
+            lent_to: isOwnedCheckbox?.checked ? (document.getElementById('lent_to')?.value.trim() || '') : '',
             published_year: document.getElementById('published_year').value,
             isbn: document.getElementById('isbn').value.trim(),
             start_date: document.getElementById('start_date').value,

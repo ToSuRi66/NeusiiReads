@@ -22,7 +22,7 @@ Full de ruta d'idees, millores i tasques pendents per evolucionar el diari de le
 - [x] **Llista de desitjos (`Desitjat`):** nou estat destacat en rosa per guardar llibres que vols comprar o demanar, filtrable directament des de la prestatgeria i convertible amb un sol clic a *Per llegir* o *Llegint*.
 - [x] **Enllaços on comprar el llibre:** secció discreta a la fitxa del llibre (ressaltada en rosa si està a la Llista de desitjos) amb cerca automàtica per ISBN o títol + autor a TodosTusLibros, Abacus, La Central, Casa del Llibre i Amazon.
 - [ ] **Col·leccions o prestatgeries personalitzades:** agrupar llibres en llistes pròpies (ex. *Preferits*, *Sagues*, *Per regalar*, *Club de lectura*).
-- [ ] **Rerelectures:** poder registrar més d'una lectura (dates d'inici/fi) per a un mateix llibre sense perdre l'historial anterior.
+- [x] **Rerelectures:** taula `reading_sessions` (migració `006_afegir_rerelectures_i_inventari`), botó «Tornar a llegir» per arxivar automàticament la lectura anterior, registre manual de lectures passades i inclusió automàtica al repte anual i a `/estadistiques`.
 - [ ] **Importació des de Goodreads / StoryGraph (`.csv`):** facilitar portar una biblioteca existent cap a NeusiiReads.
 - [ ] **Exportació bonica d'una fitxa (Markdown / imprimir a PDF):** botó per exportar una fitxa individual de llibre llesta per imprimir o guardar *(el resum anual ja es pot imprimir des del Recap)*.
 - [x] **Cercador alternatiu per a llibres en català/castellà:** afegit **Apple Books (`country=ES`)** en paral·lel amb **Open Library** (amb deduplicació i enriquiment automàtic de pàgines/ISBN).
@@ -47,7 +47,7 @@ Full de ruta d'idees, millores i tasques pendents per evolucionar el diari de le
 
 ## Visió a llarg termini (v2.0 / versió pública / comunitat)
 
-- [ ] **Biblioteca física / inventari de llibres a casa (`v2.0`):** portar el recompte complet dels llibres que es tenen físicament a casa (llegits o no), distingint «en propietat / prestatgeria de casa» vs «llegit sense tenir-lo» (biblioteca, préstec, eBook), amb opcions com ubicació/prestatge, estat de préstec (*prestat a...*) i filtre propi d'inventari.
+- [x] **Biblioteca física / inventari de llibres a casa (`/casa`):** pàgina dedicada separada de la prestatgeria de lectures amb recompte de llibres a casa (llegits, pendents i prestats), ubicació/prestatge, seguiment de préstecs amb botó «Tornat», selector ràpid per marcar llibres ja registrats i gestió directa des del formulari i la fitxa (migració `006_afegir_rerelectures_i_inventari`).
 - [ ] **Bloqueig opcional amb PIN/contrasenya per a LAN i Tailscale:** capa lleugera opcional abans del sistema complet d'usuaris (i guia opcional d'HTTPS via Tailscale Serve / *reverse proxy*).
 - [ ] **Control de sessions i multiusuari (diferents persones):** registre, inici i tancament de sessió segurs (`password_hash`, cookies `HttpOnly`/`SameSite`, gestió de sessions actives), separació de llibres i cites per `user_id` perquè diverses persones puguin fer servir el mateix servidor amb el seu propi diari, i control de privacitat (privat vs perfil públic).
 - [ ] **Comentaris i fòrum de lectura:** permetre que altres lectors comentin ressenyes, comparteixin impressions o debatin sobre un llibre (estil club de lectura / fòrum), amb eines bàsiques de moderació.

@@ -90,6 +90,7 @@ final class StatsService
         $allBooks = $this->bookModel->all();
 
         $readBooksAll = [];
+        $booksById = [];
         $yearsSet = [$currentYear => true];
         $librarySummary = [
             'total_books'        => count($allBooks),
@@ -98,9 +99,19 @@ final class StatsService
             'to_read'            => 0,
             'wishlist'           => 0,
             'abandoned'          => 0,
+            'owned_count'        => 0,
+            'lent_count'         => 0,
         ];
 
         foreach ($allBooks as $book) {
+            $booksById[(int) $book['id']] = $book;
+            if (!empty($book['is_owned'])) {
+                $librarySummary['owned_count']++;
+                if (!empty($book['lent_to'])) {
+                    $librarySummary['lent_count']++;
+                }
+            }
+
             $status = (string) ($book['status'] ?? 'PER_LLEGIR');
             match ($status) {
                 'LLEGIT'     => $librarySummary['total_read_all']++,
@@ -125,6 +136,35 @@ final class StatsService
             }
 
             $readBooksAll[] = $book;
+        }
+
+        // Incloem també rerelectures arxivades amb data de finalització a les estadístiques anuals/mensuals
+        try {
+            $sessionModel = new ReadingSession($this->pdo);
+            foreach ($sessionModel->allForActiveBooks() as $session) {
+                $parent = $booksById[(int) $session['book_id']] ?? null;
+                if ($parent === null || empty($session['end_date'])) {
+                    continue;
+                }
+                $virtualBook = $parent;
+                $virtualBook['start_date'] = $session['start_date'];
+                $virtualBook['end_date'] = $session['end_date'];
+                if ($session['rating'] !== null) {
+                    $virtualBook['rating'] = $session['rating'];
+                }
+                $ref = $this->extractReadingYearMonth($virtualBook);
+                $virtualBook['_read_year'] = $ref['year'];
+                $virtualBook['_read_month'] = $ref['month'];
+                $virtualBook['_read_date'] = $ref['date'];
+
+                if ($ref['year'] !== null && $ref['year'] >= 1900 && $ref['year'] <= 2100) {
+                    $yearsSet[$ref['year']] = true;
+                }
+                $readBooksAll[] = $virtualBook;
+                $librarySummary['total_read_all']++;
+            }
+        } catch (Throwable) {
+            // Compatibilitat segura
         }
 
         $availableYears = array_keys($yearsSet);

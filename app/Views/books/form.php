@@ -342,6 +342,55 @@ $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
                         </div>
                     </div>
 
+                    <!-- Inventari de casa (opcional) -->
+                    <?php
+                    $isOwnedChecked = ($isEditing && !empty($book['is_owned'])) || !empty($presetOwned);
+                    ?>
+                    <div class="bg-paper-100/90 border border-paper-300 rounded-2xl p-3.5 sm:p-4 space-y-3">
+                        <label class="flex items-center justify-between gap-3 cursor-pointer">
+                            <div>
+                                <span class="block text-sm font-semibold text-ink-900">El tinc a casa (Biblioteca de casa)</span>
+                                <span class="block text-[11px] text-ink-500">Apareixerà a la pàgina separada «A casa» per dur l'inventari i préstecs.</span>
+                            </div>
+                            <input type="checkbox"
+                                   id="is_owned"
+                                   name="is_owned"
+                                   value="1"
+                                   <?= $isOwnedChecked ? 'checked' : '' ?>
+                                   class="w-5 h-5 rounded accent-forest-600 shrink-0 cursor-pointer">
+                        </label>
+
+                        <div id="form-owned-details" class="<?= $isOwnedChecked ? '' : 'hidden' ?> grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-paper-200">
+                            <div>
+                                <label for="shelf_location" class="block text-xs font-medium text-ink-700 mb-1">Ubicació / prestatge</label>
+                                <input type="text"
+                                       id="shelf_location"
+                                       name="shelf_location"
+                                       list="used-locations-list"
+                                       value="<?= $isEditing && !empty($book['shelf_location']) ? e($book['shelf_location']) : '' ?>"
+                                       placeholder="Ex: Menjador · Prestatge 2"
+                                       class="w-full px-3 py-2 text-base sm:text-xs bg-paper-50 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+                                <?php if (!empty($usedLocations)): ?>
+                                    <datalist id="used-locations-list">
+                                        <?php foreach ($usedLocations as $locName): ?>
+                                            <option value="<?= e($locName) ?>"></option>
+                                        <?php endforeach; ?>
+                                    </datalist>
+                                <?php endif; ?>
+                            </div>
+
+                            <div>
+                                <label for="lent_to" class="block text-xs font-medium text-ink-700 mb-1">Prestat a... (opcional)</label>
+                                <input type="text"
+                                       id="lent_to"
+                                       name="lent_to"
+                                       value="<?= $isEditing && !empty($book['lent_to']) ? e($book['lent_to']) : '' ?>"
+                                       placeholder="Ex: Laura (deixa buit si és a casa)"
+                                       class="w-full px-3 py-2 text-base sm:text-xs bg-paper-50 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                         <div class="min-w-0">
                             <div class="flex items-center justify-between gap-2 mb-1">

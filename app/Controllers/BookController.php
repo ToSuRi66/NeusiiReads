@@ -15,12 +15,14 @@ use App\Models\BackupService;
 use App\Models\Book;
 use App\Models\Quote;
 use App\Models\ReadingGoal;
+use App\Models\ReadingSession;
 
 final class BookController extends Controller
 {
     private Book $bookModel;
     private Quote $quoteModel;
     private ReadingGoal $goalModel;
+    private ReadingSession $sessionModel;
     private BackupService $backupService;
 
     public function __construct()
@@ -28,6 +30,7 @@ final class BookController extends Controller
         $this->bookModel = new Book();
         $this->quoteModel = new Quote();
         $this->goalModel = new ReadingGoal();
+        $this->sessionModel = new ReadingSession();
         $this->backupService = new BackupService();
     }
 
@@ -61,14 +64,18 @@ final class BookController extends Controller
      */
     public function create(): void
     {
+        $presetOwned = isset($_GET['casa']) && (string) $_GET['casa'] === '1';
+
         $this->render('books/form', [
-            'pageTitle'   => 'Afegir llibre',
-            'activeNav'   => 'new',
-            'pageScripts' => ['/assets/js/book-form.js'],
-            'isEditing'   => false,
-            'book'        => null,
-            'usedGenres'  => $this->bookModel->allUsedGenres(),
-            'usedSeries'  => $this->bookModel->allUsedSeries(),
+            'pageTitle'     => $presetOwned ? 'Afegir llibre a casa' : 'Afegir llibre',
+            'activeNav'     => $presetOwned ? 'home-library' : 'new',
+            'pageScripts'   => ['/assets/js/book-form.js'],
+            'isEditing'     => false,
+            'book'          => null,
+            'presetOwned'   => $presetOwned,
+            'usedGenres'    => $this->bookModel->allUsedGenres(),
+            'usedSeries'    => $this->bookModel->allUsedSeries(),
+            'usedLocations' => $this->bookModel->allUsedShelfLocations(),
         ]);
     }
 
@@ -91,17 +98,20 @@ final class BookController extends Controller
         }
 
         $quotes = $this->quoteModel->findByBookId($bookId);
+        $readingSessions = $this->sessionModel->findByBookId($bookId);
         $seriesBooks = !empty($book['series_name'])
             ? $this->bookModel->findBySeries((string) $book['series_name'])
             : [];
 
         $this->render('books/show', [
-            'pageTitle'   => $book['title'],
-            'activeNav'   => 'detail',
-            'pageScripts' => ['/assets/js/book-detail.js'],
-            'book'        => $book,
-            'quotes'      => $quotes,
-            'seriesBooks' => $seriesBooks,
+            'pageTitle'       => $book['title'],
+            'activeNav'       => 'detail',
+            'pageScripts'     => ['/assets/js/book-detail.js'],
+            'book'            => $book,
+            'quotes'          => $quotes,
+            'readingSessions' => $readingSessions,
+            'seriesBooks'     => $seriesBooks,
+            'usedLocations'   => $this->bookModel->allUsedShelfLocations(),
         ]);
     }
 
@@ -122,13 +132,15 @@ final class BookController extends Controller
         }
 
         $this->render('books/form', [
-            'pageTitle'   => 'Editar: ' . $book['title'],
-            'activeNav'   => 'detail',
-            'pageScripts' => ['/assets/js/book-form.js'],
-            'isEditing'   => true,
-            'book'        => $book,
-            'usedGenres'  => $this->bookModel->allUsedGenres(),
-            'usedSeries'  => $this->bookModel->allUsedSeries(),
+            'pageTitle'     => 'Editar: ' . $book['title'],
+            'activeNav'     => 'detail',
+            'pageScripts'   => ['/assets/js/book-form.js'],
+            'isEditing'     => true,
+            'book'          => $book,
+            'presetOwned'   => false,
+            'usedGenres'    => $this->bookModel->allUsedGenres(),
+            'usedSeries'    => $this->bookModel->allUsedSeries(),
+            'usedLocations' => $this->bookModel->allUsedShelfLocations(),
         ]);
     }
 }

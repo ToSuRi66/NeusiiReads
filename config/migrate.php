@@ -111,6 +111,26 @@ function runMigrations(?PDO $pdo = null, bool $verbose = false): array
                 "CREATE INDEX IF NOT EXISTS idx_books_series_name ON books(series_name);",
             ],
         ],
+        '006_afegir_rerelectures_i_inventari' => [
+            'description' => 'Afegeix inventari de casa (is_owned, shelf_location, lent_to) i taula reading_sessions per a rerelectures',
+            'sql' => [
+                "ALTER TABLE books ADD COLUMN is_owned INTEGER NOT NULL DEFAULT 0;",
+                "ALTER TABLE books ADD COLUMN shelf_location TEXT DEFAULT NULL;",
+                "ALTER TABLE books ADD COLUMN lent_to TEXT DEFAULT NULL;",
+                "CREATE INDEX IF NOT EXISTS idx_books_is_owned ON books(is_owned);",
+                "CREATE TABLE IF NOT EXISTS reading_sessions (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    book_id INTEGER NOT NULL,
+                    start_date TEXT DEFAULT NULL,
+                    end_date TEXT DEFAULT NULL,
+                    rating REAL DEFAULT NULL,
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE
+                );",
+                "CREATE INDEX IF NOT EXISTS idx_reading_sessions_book_id ON reading_sessions(book_id);",
+            ],
+        ],
     ];
 
     // 3. Consultem quines migracions ja s'han aplicat prèviament

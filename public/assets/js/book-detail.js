@@ -167,6 +167,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (progressSection) {
                     progressSection.classList.toggle('hidden', newStatus !== 'LLEGINT');
                 }
+                const rereadBtnInline = document.getElementById('start-reread-btn');
+                if (rereadBtnInline) {
+                    rereadBtnInline.classList.toggle('hidden', newStatus !== 'LLEGIT');
+                }
 
                 if (autoFilledField) {
                     savedDates[autoFilledField] = today;
@@ -767,4 +771,136 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     }
+
+    // --- Biblioteca de casa (en propietat, ubicació i préstec a la fitxa) ---
+    const ownedToggleBtn = document.getElementById('detail-owned-toggle');
+    const detailInvForm = document.getElementById('detail-inventory-form');
+    const detailLocInput = document.getElementById('detail-shelf-location');
+    const detailLentInput = document.getElementById('detail-lent-to');
+    const detailInvSaveBtn = document.getElementById('detail-inventory-save-btn');
+
+    ownedToggleBtn?.addEventListener('click', async () => {
+        const currentlyOwned = ownedToggleBtn.dataset.owned === '1';
+        const nextOwned = !currentlyOwned;
+        ownedToggleBtn.disabled = true;
+
+        try {
+            const payload = nextOwned
+                ? { is_owned: true }
+                : { is_owned: false, lent_to: null };
+            await apiRequest(`/api/books/${bookId}`, {
+                method: 'PATCH',
+                body: JSON.stringify(payload),
+            });
+
+            ownedToggleBtn.dataset.owned = nextOwned ? '1' : '0';
+            ownedToggleBtn.textContent = nextOwned ? 'A casa ✓' : '+ Tinc a casa';
+            ownedToggleBtn.className = nextOwned
+                ? 'px-3 py-1 rounded-full text-xs font-semibold border transition-colors shrink-0 bg-forest-600 text-paper-50 border-forest-600'
+                : 'px-3 py-1 rounded-full text-xs font-semibold border transition-colors shrink-0 bg-paper-100 text-ink-700 border-paper-300 hover:bg-paper-200';
+            detailInvForm?.classList.toggle('hidden', !nextOwned);
+            if (!nextOwned && detailLentInput) detailLentInput.value = '';
+            showToast(nextOwned ? 'Afegit a la biblioteca de casa!' : 'Tret de la biblioteca de casa.');
+        } catch (err) {
+            showToast(err.message, 'error');
+        } finally {
+            ownedToggleBtn.disabled = false;
+        }
+    });
+
+    detailInvForm?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (detailInvSaveBtn) detailInvSaveBtn.disabled = true;
+        try {
+            const loc = detailLocInput?.value.trim() || '';
+            const lent = detailLentInput?.value.trim() || '';
+            await apiRequest(`/api/books/${bookId}`, {
+                method: 'PATCH',
+                body: JSON.stringify({
+                    is_owned: true,
+                    shelf_location: loc !== '' ? loc : null,
+                    lent_to: lent !== '' ? lent : null,
+                }),
+            });
+            showToast('Ubicació i préstec guardats.');
+        } catch (err) {
+            showToast(err.message, 'error');
+        } finally {
+            if (detailInvSaveBtn) detailInvSaveBtn.disabled = false;
+        }
+    });
+
+    // --- Rerelectures i historial de lectures ---
+    const startRereadBtn = document.getElementById('start-reread-btn');
+    const toggleAddSessionBtn = document.getElementById('toggle-add-session-btn');
+    const addSessionForm = document.getElementById('add-session-form');
+    const cancelAddSessionBtn = document.getElementById('cancel-add-session-btn');
+    const saveSessionBtn = document.getElementById('save-session-btn');
+    const sessionsList = document.getElementById('reading-sessions-list');
+
+    startRereadBtn?.addEventListener('click', async () => {
+        const confirmed = window.confirm(
+            'Iniciar una rerelectura? La lectura actual s’arxivarà a l’historial i el llibre passarà a «Llegint» amb data d’inici d’avui.'
+        );
+        if (!confirmed) return;
+
+        startRereadBtn.disabled = true;
+        try {
+            const res = await apiRequest(`/api/books/${bookId}/reread`, { method: 'POST' });
+            showToast(res.message || 'Bona rerelectura!');
+            setTimeout(() => window.location.reload(), 500);
+        } catch (err) {
+            showToast(err.message, 'error');
+            startRereadBtn.disabled = false;
+        }
+    });
+
+    toggleAddSessionBtn?.addEventListener('click', () => {
+        addSessionForm?.classList.toggle('hidden');
+    });
+
+    cancelAddSessionBtn?.addEventListener('click', () => {
+        addSessionForm?.classList.add('hidden');
+    });
+
+    addSessionForm?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (saveSessionBtn) saveSessionBtn.disabled = true;
+
+        try {
+            const payload = {
+                start_date: document.getElementById('session-start-date')?.value || null,
+                end_date: document.getElementById('session-end-date')?.value || null,
+                rating: document.getElementById('session-rating')?.value || null,
+                notes: document.getElementById('session-notes')?.value.trim() || '',
+            };
+            const res = await apiRequest(`/api/books/${bookId}/sessions`, {
+                method: 'POST',
+                body: JSON.stringify(payload),
+            });
+            showToast(res.message || 'Lectura afegida a l’historial.');
+            setTimeout(() => window.location.reload(), 450);
+        } catch (err) {
+            showToast(err.message, 'error');
+            if (saveSessionBtn) saveSessionBtn.disabled = false;
+        }
+    });
+
+    sessionsList?.addEventListener('click', async (event) => {
+        const btn = event.target.closest('[data-delete-session]');
+        if (!btn) return;
+        const sessId = btn.dataset.deleteSession;
+        if (!sessId) return;
+        if (!window.confirm('Eliminar aquesta lectura de l’historial?')) return;
+
+        btn.disabled = true;
+        try {
+            await apiRequest(`/api/sessions/${encodeURIComponent(sessId)}`, { method: 'DELETE' });
+            showToast('Lectura eliminada de l’historial.');
+            setTimeout(() => window.location.reload(), 400);
+        } catch (err) {
+            showToast(err.message, 'error');
+            btn.disabled = false;
+        }
+    });
 });

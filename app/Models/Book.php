@@ -89,10 +89,12 @@ final class Book
                 INSERT INTO books (
                     title, author, isbn, published_year, cover_url, status, format,
                     genres, page_count, chapter_count, current_page, series_name, series_number,
+                    is_owned, shelf_location, lent_to,
                     start_date, end_date, rating, review, notes
                 ) VALUES (
                     :title, :author, :isbn, :published_year, :cover_url, :status, :format,
                     :genres, :page_count, :chapter_count, :current_page, :series_name, :series_number,
+                    :is_owned, :shelf_location, :lent_to,
                     :start_date, :end_date, :rating, :review, :notes
                 )
             ");
@@ -111,6 +113,9 @@ final class Book
                 ':current_page'   => $data['current_page'],
                 ':series_name'    => $data['series_name'],
                 ':series_number'  => $data['series_number'],
+                ':is_owned'       => $data['is_owned'] ? 1 : 0,
+                ':shelf_location' => $data['shelf_location'],
+                ':lent_to'        => $data['lent_to'],
                 ':start_date'     => $data['start_date'],
                 ':end_date'       => $data['end_date'],
                 ':rating'         => $data['rating'],
@@ -187,6 +192,9 @@ final class Book
                 current_page = :current_page,
                 series_name = :series_name,
                 series_number = :series_number,
+                is_owned = :is_owned,
+                shelf_location = :shelf_location,
+                lent_to = :lent_to,
                 start_date = :start_date,
                 end_date = :end_date,
                 rating = :rating,
@@ -210,6 +218,9 @@ final class Book
             ':current_page'   => $data['current_page'],
             ':series_name'    => $data['series_name'],
             ':series_number'  => $data['series_number'],
+            ':is_owned'       => $data['is_owned'] ? 1 : 0,
+            ':shelf_location' => $data['shelf_location'],
+            ':lent_to'        => $data['lent_to'],
             ':start_date'     => $data['start_date'],
             ':end_date'       => $data['end_date'],
             ':rating'         => $data['rating'],
@@ -334,6 +345,97 @@ final class Book
     }
 
     /**
+     * Retorna totes les ubicacions/prestatges únics utilitzats a l'inventari de casa.
+     *
+     * @return array<int, string>
+     */
+    public function allUsedShelfLocations(): array
+    {
+        $stmt = $this->pdo->query(
+            "SELECT DISTINCT shelf_location FROM books WHERE deleted_at IS NULL AND shelf_location IS NOT NULL AND TRIM(shelf_location) != ''"
+        );
+
+        $locSet = [];
+        foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $raw) {
+            $clean = trim((string) $raw);
+            if ($clean === '') {
+                continue;
+            }
+            $key = mb_strtolower($clean, 'UTF-8');
+            if (!isset($locSet[$key])) {
+                $locSet[$key] = $clean;
+            }
+        }
+
+        $all = array_values($locSet);
+        natcasesort($all);
+        return array_values($all);
+    }
+
+    /**
+     * Arxiva la lectura actual a `reading_sessions` i inicia una nova rerelectura (`LLEGINT`, data d'inici = avui).
+     *
+     * @return array{book: array<string, mixed>, session: array<string, mixed>}|null
+     */
+    public function startReread(int $bookId): ?array
+    {
+        $existing = $this->find($bookId);
+        if ($existing === null) {
+            return null;
+        }
+
+        $this->pdo->beginTransaction();
+        try {
+            $fallbackEnd = !empty($existing['end_date'])
+                ? (string) $existing['end_date']
+                : substr((string) ($existing['created_at'] ?? date('Y-m-d')), 0, 10);
+
+            $stmt = $this->pdo->prepare("
+                INSERT INTO reading_sessions (book_id, start_date, end_date, rating, notes)
+                VALUES (:book_id, :start_date, :end_date, :rating, :notes)
+            ");
+            $stmt->execute([
+                ':book_id'    => $bookId,
+                ':start_date' => $existing['start_date'],
+                ':end_date'   => sanitizeDate($fallbackEnd) ?? date('Y-m-d'),
+                ':rating'     => $existing['rating'],
+                ':notes'      => '',
+            ]);
+            $sessionId = (int) $this->pdo->lastInsertId();
+
+            $today = date('Y-m-d');
+            $upd = $this->pdo->prepare("
+                UPDATE books SET
+                    status = 'LLEGINT',
+                    start_date = :today,
+                    end_date = NULL,
+                    current_page = NULL,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = :id AND deleted_at IS NULL
+            ");
+            $upd->execute([
+                ':today' => $today,
+                ':id'    => $bookId,
+            ]);
+
+            $this->pdo->commit();
+        } catch (\Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            throw $e;
+        }
+
+        $this->triggerDailyBackupSafely();
+        $sessionModel = new ReadingSession($this->pdo);
+
+        return [
+            'book'    => $this->find($bookId) ?? $existing,
+            'session' => $sessionModel->find($sessionId) ?? [],
+        ];
+    }
+
+    /**
      * Retorna tots els llibres actius que pertanyen a una mateixa saga, ordenats per número de volum.
      *
      * @return array<int, array<string, mixed>>
@@ -377,7 +479,9 @@ final class Book
         $genreSet = [];
         $seriesSet = [];
 
+        $booksById = [];
         foreach ($books as $book) {
+            $booksById[(int) $book['id']] = $book;
             $status = (string) ($book['status'] ?? 'PER_LLEGIR');
             if (isset($countsByStatus[$status])) {
                 $countsByStatus[$status]++;
@@ -419,6 +523,27 @@ final class Book
 
         $allSeries = array_values($seriesSet);
         natcasesort($allSeries);
+
+        // També sumem rerelectures arxivades amb `end_date` dins l'any actual i pàgines totals
+        try {
+            $sessionModel = new ReadingSession($this->pdo);
+            foreach ($sessionModel->allForActiveBooks() as $session) {
+                $parentBook = $booksById[(int) $session['book_id']] ?? null;
+                if ($parentBook === null) {
+                    continue;
+                }
+                $pages = (int) ($parentBook['page_count'] ?? 0);
+                if ($pages > 0) {
+                    $totalPagesRead += $pages;
+                }
+                $sDate = (string) ($session['end_date'] ?? '');
+                if ($sDate !== '' && (int) substr($sDate, 0, 4) === $currentYear) {
+                    $readThisYear++;
+                }
+            }
+        } catch (\Throwable) {
+            // Si la taula encara no existeix en entorns antics, no bloquegem la càrrega
+        }
 
         return [
             'current_year'      => $currentYear,
@@ -524,6 +649,12 @@ final class Book
             throw new InvalidArgumentException("La data de finalització no pot ser anterior a la data d'inici.");
         }
 
+        $isOwned = !empty($input['is_owned']) && $input['is_owned'] !== '0' && $input['is_owned'] !== 'false';
+        $shelfLocRaw = trim((string) ($input['shelf_location'] ?? ''));
+        $shelfLocation = $shelfLocRaw !== '' ? mb_substr($shelfLocRaw, 0, 120, 'UTF-8') : null;
+        $lentToRaw = trim((string) ($input['lent_to'] ?? ''));
+        $lentTo = $lentToRaw !== '' ? mb_substr($lentToRaw, 0, 120, 'UTF-8') : null;
+
         return [
             'title'          => mb_substr($title, 0, 255, 'UTF-8'),
             'author'         => mb_substr($author, 0, 255, 'UTF-8'),
@@ -538,6 +669,9 @@ final class Book
             'current_page'   => $currentPage,
             'series_name'    => $seriesName,
             'series_number'  => $seriesNumber,
+            'is_owned'       => $isOwned,
+            'shelf_location' => $shelfLocation,
+            'lent_to'        => $lentTo,
             'start_date'     => $startDate,
             'end_date'       => $endDate,
             'rating'         => sanitizeRating($input['rating'] ?? null),
@@ -569,6 +703,9 @@ final class Book
             'current_page'   => isset($row['current_page']) && $row['current_page'] !== null ? (int) $row['current_page'] : null,
             'series_name'    => isset($row['series_name']) && $row['series_name'] !== null ? (string) $row['series_name'] : null,
             'series_number'  => isset($row['series_number']) && $row['series_number'] !== null ? (float) $row['series_number'] : null,
+            'is_owned'       => !empty($row['is_owned']),
+            'shelf_location' => isset($row['shelf_location']) && $row['shelf_location'] !== null ? (string) $row['shelf_location'] : null,
+            'lent_to'        => isset($row['lent_to']) && $row['lent_to'] !== null ? (string) $row['lent_to'] : null,
             'start_date'     => $row['start_date'] !== null ? (string) $row['start_date'] : null,
             'end_date'       => $row['end_date'] !== null ? (string) $row['end_date'] : null,
             'rating'         => $row['rating'] !== null ? (float) $row['rating'] : null,

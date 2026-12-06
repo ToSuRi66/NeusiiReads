@@ -20,6 +20,11 @@ $seriesName = trim((string) ($book['series_name'] ?? ''));
 $seriesNumber = isset($book['series_number']) && $book['series_number'] !== null ? (float) $book['series_number'] : null;
 $seriesLabel = formatSeriesLabel($seriesName, $seriesNumber);
 $seriesBooks = $seriesBooks ?? [];
+$readingSessions = $readingSessions ?? [];
+$usedLocations = $usedLocations ?? [];
+$isOwned = !empty($book['is_owned']);
+$shelfLocation = trim((string) ($book['shelf_location'] ?? ''));
+$lentTo = trim((string) ($book['lent_to'] ?? ''));
 ?>
 
 <div id="book-detail-page" data-book-id="<?= (int) $book['id'] ?>">
@@ -316,6 +321,69 @@ $seriesBooks = $seriesBooks ?? [];
                 <?php endif; ?>
             </div>
 
+            <!-- Biblioteca de casa (en propietat, ubicació i préstec) -->
+            <section id="detail-inventory-card"
+                     class="bg-paper-50 border border-paper-300/90 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-7 h-7 rounded-lg inline-flex items-center justify-center shrink-0 <?= $isOwned ? 'bg-forest-50 text-forest-700 border border-forest-200' : 'bg-paper-200 text-ink-500' ?>" aria-hidden="true">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                                <polyline points="9 22 9 12 15 12 15 22"/>
+                            </svg>
+                        </span>
+                        <h2 class="text-xs uppercase tracking-wider font-semibold text-ink-500 truncate">
+                            Biblioteca de casa
+                        </h2>
+                    </div>
+                    <button type="button"
+                            id="detail-owned-toggle"
+                            data-owned="<?= $isOwned ? '1' : '0' ?>"
+                            class="px-3 py-1 rounded-full text-xs font-semibold border transition-colors shrink-0 <?= $isOwned ? 'bg-forest-600 text-paper-50 border-forest-600' : 'bg-paper-100 text-ink-700 border-paper-300 hover:bg-paper-200' ?>">
+                        <?= $isOwned ? 'A casa ✓' : '+ Tinc a casa' ?>
+                    </button>
+                </div>
+
+                <form id="detail-inventory-form" class="<?= $isOwned ? '' : 'hidden' ?> space-y-2.5 pt-2 border-t border-paper-200">
+                    <div>
+                        <label for="detail-shelf-location" class="block text-[11px] font-medium text-ink-500 mb-1">Ubicació / prestatge</label>
+                        <input type="text"
+                               id="detail-shelf-location"
+                               list="detail-locations-datalist"
+                               value="<?= e($shelfLocation) ?>"
+                               placeholder="Ex: Menjador · Prestatge 2"
+                               class="w-full px-3 py-1.5 text-base sm:text-xs bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30">
+                        <?php if (!empty($usedLocations)): ?>
+                            <datalist id="detail-locations-datalist">
+                                <?php foreach ($usedLocations as $locOpt): ?>
+                                    <option value="<?= e($locOpt) ?>"></option>
+                                <?php endforeach; ?>
+                            </datalist>
+                        <?php endif; ?>
+                    </div>
+
+                    <div>
+                        <label for="detail-lent-to" class="block text-[11px] font-medium text-ink-500 mb-1">Prestat a...</label>
+                        <input type="text"
+                               id="detail-lent-to"
+                               value="<?= e($lentTo) ?>"
+                               placeholder="Buit si el tens a casa"
+                               class="w-full px-3 py-1.5 text-base sm:text-xs bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30">
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-0.5">
+                        <a href="/casa" class="text-[11px] font-medium text-forest-700 hover:underline">
+                            Obrir inventari →
+                        </a>
+                        <button type="submit"
+                                id="detail-inventory-save-btn"
+                                class="px-3 py-1 rounded-lg bg-forest-600 text-paper-50 text-xs font-medium hover:bg-forest-700 transition-colors">
+                            Guardar
+                        </button>
+                    </div>
+                </form>
+            </section>
+
             <?php if (!empty($buyLinks)): ?>
                 <!-- Enllaços discrets on comprar el llibre -->
                 <section class="rounded-2xl sm:rounded-3xl p-4 sm:p-5 border shadow-sm transition-colors <?= $isWishlist ? 'bg-rose-50/70 border-rose-200' : 'bg-paper-50 border-paper-300/90' ?>">
@@ -590,6 +658,134 @@ $seriesBooks = $seriesBooks ?? [];
                 <p id="quotes-empty-msg" class="<?= empty($quotes) ? '' : 'hidden' ?> text-sm text-ink-400 italic text-center py-4">
                     Encara no has guardat cap cita d'aquest llibre.
                 </p>
+            </section>
+
+            <!-- Historial de lectures i rerelectures -->
+            <section id="rereads-section" class="bg-paper-50 border border-paper-300/90 rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-paper-200 mb-4">
+                    <div>
+                        <h2 class="font-serif text-xl sm:text-2xl font-semibold text-ink-900">Historial de lectures</h2>
+                        <p class="text-xs text-ink-400 mt-0.5">Guarda totes les rerelectures sense perdre dates ni notes anteriors</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <button type="button"
+                                id="start-reread-btn"
+                                class="<?= $status === 'LLEGIT' ? '' : 'hidden' ?> inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-forest-600 text-paper-50 text-xs font-medium hover:bg-forest-700 shadow-sm transition-colors">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                <path d="M3 3v5h5"/>
+                                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                                <path d="M16 16h5v5"/>
+                            </svg>
+                            <span>Tornar a llegir</span>
+                        </button>
+                        <button type="button"
+                                id="toggle-add-session-btn"
+                                class="px-3 py-1.5 rounded-xl border border-paper-300 bg-paper-100 text-ink-700 text-xs font-medium hover:bg-paper-200 transition-colors">
+                            + Lectura anterior
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Formulari desplegable per afegir manualment una lectura antiga -->
+                <form id="add-session-form" class="hidden bg-paper-100 border border-paper-300/80 rounded-2xl p-4 mb-4 space-y-3">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-ink-500">Afegir lectura anterior</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div>
+                            <label for="session-start-date" class="block text-xs text-ink-500 mb-1">Data d'inici</label>
+                            <input type="date" id="session-start-date" class="w-full px-3 py-1.5 text-base sm:text-xs bg-paper-50 border border-paper-300 rounded-xl text-ink-900">
+                        </div>
+                        <div>
+                            <label for="session-end-date" class="block text-xs text-ink-500 mb-1">Data de finalització</label>
+                            <input type="date" id="session-end-date" class="w-full px-3 py-1.5 text-base sm:text-xs bg-paper-50 border border-paper-300 rounded-xl text-ink-900">
+                        </div>
+                        <div>
+                            <label for="session-rating" class="block text-xs text-ink-500 mb-1">Nota (opcional)</label>
+                            <select id="session-rating" class="w-full px-3 py-1.5 text-base sm:text-xs bg-paper-50 border border-paper-300 rounded-xl text-ink-900">
+                                <option value="">Sense nota</option>
+                                <?php foreach ([5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1, 0.5] as $rOpt): ?>
+                                    <option value="<?= e((string) $rOpt) ?>"><?= e(formatRating((float) $rOpt)) ?> ★</option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+                    <input type="text"
+                           id="session-notes"
+                           placeholder="Nota curta opcional (ex: Lectura d'estiu, club de lectura...)"
+                           class="w-full px-3 py-2 text-base sm:text-xs bg-paper-50 border border-paper-300 rounded-xl text-ink-900">
+                    <div class="flex items-center justify-end gap-2">
+                        <button type="button" id="cancel-add-session-btn" class="px-3 py-1.5 rounded-lg border border-paper-300 text-xs text-ink-600 hover:bg-paper-200">
+                            Cancel·lar
+                        </button>
+                        <button type="submit" id="save-session-btn" class="px-4 py-1.5 rounded-lg bg-forest-600 text-paper-50 text-xs font-medium hover:bg-forest-700">
+                            Guardar lectura
+                        </button>
+                    </div>
+                </form>
+
+                <?php if (empty($readingSessions)): ?>
+                    <p class="text-sm text-ink-400 italic">
+                        <?= $status === 'LLEGIT'
+                            ? 'Aquesta és la teva primera lectura registrada. Si algun dia el rellegeixes, clica «Tornar a llegir» per arxivar-la aquí automàticament.'
+                            : 'Encara no hi ha lectures anteriors arxivades per a aquest llibre.' ?>
+                    </p>
+                <?php else: ?>
+                    <ol id="reading-sessions-list" class="space-y-2.5">
+                        <?php foreach ($readingSessions as $idx => $sess): ?>
+                            <li data-session-id="<?= (int) $sess['id'] ?>"
+                                class="flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl bg-paper-100 border border-paper-300/80 text-xs sm:text-sm">
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="px-2 py-0.5 rounded-md bg-paper-200 text-ink-700 text-[11px] font-semibold">
+                                            <?= $idx + 1 ?>a lectura
+                                        </span>
+                                        <span class="text-ink-900 font-medium">
+                                            <?php
+                                            $sStart = !empty($sess['start_date']) ? formatDateCatalan((string) $sess['start_date']) : '';
+                                            $sEnd = !empty($sess['end_date']) ? formatDateCatalan((string) $sess['end_date']) : '';
+                                            if ($sStart !== '' && $sEnd !== '') {
+                                                echo e($sStart . ' → ' . $sEnd);
+                                            } elseif ($sEnd !== '') {
+                                                echo 'Acabat el ' . e($sEnd);
+                                            } elseif ($sStart !== '') {
+                                                echo 'Iniciat el ' . e($sStart);
+                                            } else {
+                                                echo 'Lectura arxivada';
+                                            }
+                                            ?>
+                                        </span>
+                                        <?php if ($sess['rating'] !== null): ?>
+                                            <span class="text-xs font-semibold text-amberstar-500">★ <?= e(formatRating((float) $sess['rating'])) ?></span>
+                                        <?php endif; ?>
+                                    </div>
+                                    <?php if (trim((string) ($sess['notes'] ?? '')) !== ''): ?>
+                                        <p class="text-xs text-ink-500 mt-1"><?= e($sess['notes']) ?></p>
+                                    <?php endif; ?>
+                                </div>
+                                <button type="button"
+                                        data-delete-session="<?= (int) $sess['id'] ?>"
+                                        class="text-xs text-ink-400 hover:text-terracotta-600 font-medium shrink-0">
+                                    Eliminar
+                                </button>
+                            </li>
+                        <?php endforeach; ?>
+
+                        <!-- Entrada informativa de la lectura actual -->
+                        <li class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-forest-50/70 border border-forest-200 text-xs sm:text-sm">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2 py-0.5 rounded-md bg-forest-600 text-paper-50 text-[11px] font-semibold">
+                                    <?= count($readingSessions) + 1 ?>a lectura (actual)
+                                </span>
+                                <span class="text-ink-900 font-medium"><?= e($statusMeta['label']) ?></span>
+                                <?php if (!empty($book['end_date'])): ?>
+                                    <span class="text-ink-500">· <?= e(formatDateCatalan((string) $book['end_date'])) ?></span>
+                                <?php elseif (!empty($book['start_date'])): ?>
+                                    <span class="text-ink-500">· des del <?= e(formatDateCatalan((string) $book['start_date'])) ?></span>
+                                <?php endif; ?>
+                            </div>
+                        </li>
+                    </ol>
+                <?php endif; ?>
             </section>
 
             <!-- Sensacions / Notes lliures -->

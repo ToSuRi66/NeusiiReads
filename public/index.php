@@ -35,8 +35,10 @@ use App\Controllers\ApiBookController;
 use App\Controllers\ApiBookSearchController;
 use App\Controllers\ApiGoalController;
 use App\Controllers\ApiQuoteController;
+use App\Controllers\ApiReadingSessionController;
 use App\Controllers\BackupController;
 use App\Controllers\BookController;
+use App\Controllers\HomeLibraryController;
 use App\Controllers\QuoteController;
 use App\Controllers\StatsController;
 use App\Controllers\UploadController;
@@ -54,6 +56,7 @@ $router = new Router();
 
 // --- Vistes HTML ---
 $router->get('/', [BookController::class, 'index']);
+$router->get('/casa', [HomeLibraryController::class, 'index']);
 $router->get('/cites', [QuoteController::class, 'index']);
 $router->get('/estadistiques', [StatsController::class, 'index']);
 $router->get('/llibres/nou', [BookController::class, 'create']);
@@ -81,6 +84,11 @@ $router->delete('/api/books/{id}/permanent', [ApiBookController::class, 'destroy
 
 // --- API REST JSON (Repte anual de lectura) ---
 $router->put('/api/goals/{year}', [ApiGoalController::class, 'upsert']);
+
+// --- API REST JSON (Rerelectures i historial de lectures) ---
+$router->post('/api/books/{id}/reread', [ApiReadingSessionController::class, 'startReread']);
+$router->post('/api/books/{id}/sessions', [ApiReadingSessionController::class, 'store']);
+$router->delete('/api/sessions/{id}', [ApiReadingSessionController::class, 'destroy']);
 
 // --- API REST JSON (Cites preferides) ---
 $router->get('/api/quotes/random', [ApiQuoteController::class, 'random']);

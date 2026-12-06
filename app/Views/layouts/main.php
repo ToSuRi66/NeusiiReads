@@ -68,6 +68,10 @@ $pageScripts = $pageScripts ?? [];
                    class="hidden sm:inline-flex px-3 py-2 rounded-lg text-sm font-medium transition-colors <?= $activeNav === 'shelf' ? 'bg-paper-200 text-ink-900' : 'text-ink-500 hover:text-ink-900 hover:bg-paper-200/60' ?>">
                     Prestatgeria
                 </a>
+                <a href="/casa"
+                   class="hidden sm:inline-flex px-3 py-2 rounded-lg text-sm font-medium transition-colors <?= $activeNav === 'home-library' ? 'bg-paper-200 text-ink-900' : 'text-ink-500 hover:text-ink-900 hover:bg-paper-200/60' ?>">
+                    A casa
+                </a>
                 <a href="/cites"
                    class="hidden sm:inline-flex px-3 py-2 rounded-lg text-sm font-medium transition-colors <?= $activeNav === 'quotes' ? 'bg-paper-200 text-ink-900' : 'text-ink-500 hover:text-ink-900 hover:bg-paper-200/60' ?>">
                     Cites
@@ -86,6 +90,16 @@ $pageScripts = $pageScripts ?? [];
                         <path d="M12 5v14M5 12h14"/>
                     </svg>
                     <span>Afegir llibre</span>
+                </a>
+                <a href="/casa"
+                   aria-label="Biblioteca de casa"
+                   title="Biblioteca de casa"
+                   class="sm:hidden inline-flex items-center gap-1 px-2.5 h-9 rounded-lg border text-xs font-medium transition-colors shrink-0 <?= $activeNav === 'home-library' ? 'border-forest-500 bg-forest-50 text-forest-700' : 'border-paper-300 bg-paper-100 text-ink-700 hover:bg-paper-200' ?>">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                    <span>A casa</span>
                 </a>
                 <button type="button"
                         id="theme-toggle-btn"

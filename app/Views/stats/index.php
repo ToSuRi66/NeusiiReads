@@ -717,6 +717,7 @@ $podiumMedals = [
                 <span><strong class="text-ink-900"><?= (int) $librarySummary['to_read'] ?></strong> per llegir</span>
                 <span><strong class="text-rose-700"><?= (int) $librarySummary['wishlist'] ?></strong> desitjats</span>
                 <span><strong class="text-terracotta-700"><?= (int) $librarySummary['abandoned'] ?></strong> abandonats</span>
+                <span><a href="/casa" class="hover:underline"><strong class="text-forest-700"><?= (int) ($librarySummary['owned_count'] ?? 0) ?></strong> a casa</a></span>
             </div>
         </div>
     </section>
