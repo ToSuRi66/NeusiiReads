@@ -22,6 +22,7 @@ $pageScripts = $pageScripts ?? [];
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#27d3f5">
     <title><?= e($fullTitle) ?></title>
 
     <!-- Aplica el tema guardat abans del pintat per evitar flash blanc en mode nocturn -->
@@ -50,7 +51,7 @@ $pageScripts = $pageScripts ?? [];
     <header class="sticky top-0 z-30 bg-paper-50/95 backdrop-blur-sm border-b border-paper-300/80">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
             <a href="/" class="flex items-center gap-2.5 sm:gap-3 group min-w-0">
-                <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-forest-600 text-paper-50 flex items-center justify-center shadow-sm group-hover:bg-forest-700 transition-colors shrink-0">
+                <span class="brand-badge w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center transition-all shrink-0">
                     <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
                         <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>

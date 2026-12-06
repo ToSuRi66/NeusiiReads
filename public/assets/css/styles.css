@@ -1,68 +1,71 @@
 /* ==========================================================================
-   NeusiiReads — Estils artesanals d'inspiració literària i diari en paper
-   Suporta mode paper càlid (clar) i mode lectura nocturna (fosc càlid / sèpia)
+   NeusiiReads — Tema vibrant Turquesa (#27D3F5) amb accents de color
+   Suporta mode dia lluminós i mode lectura nocturna (oceà profund + neó #27D3F5)
    ========================================================================== */
 
 :root {
-    --color-paper-50:  255 253 249;
-    --color-paper-100: 250 247 242;
-    --color-paper-200: 243 237 227;
-    --color-paper-300: 232 224 212;
-    --color-paper-400: 213 200 182;
+    --color-paper-50:  255 255 255;
+    --color-paper-100: 241 251 254;
+    --color-paper-200: 223 245 252;
+    --color-paper-300: 190 233 247;
+    --color-paper-400: 128 214 239;
 
-    --color-ink-900: 43 37 32;
-    --color-ink-700: 74 64 56;
-    --color-ink-500: 107 94 83;
-    --color-ink-400: 140 125 112;
+    --color-ink-900: 14 34 48;
+    --color-ink-700: 38 66 84;
+    --color-ink-500: 78 109 128;
+    --color-ink-400: 118 147 166;
 
-    --color-forest-50:  238 244 240;
-    --color-forest-100: 215 230 220;
-    --color-forest-200: 181 209 191;
-    --color-forest-500: 61 106 84;
-    --color-forest-600: 47 82 65;
-    --color-forest-700: 35 63 50;
+    /* Escala principal basada en #27D3F5 (39 211 245) */
+    --color-forest-50:  230 250 255;
+    --color-forest-100: 191 243 254;
+    --color-forest-200: 120 230 251;
+    --color-forest-500: 39 211 245;
+    --color-forest-600: 11 163 196;
+    --color-forest-700: 10 116 146;
 
-    --color-terracotta-50:  251 241 236;
-    --color-terracotta-100: 245 221 209;
-    --color-terracotta-200: 232 190 170;
-    --color-terracotta-500: 184 107 71;
-    --color-terracotta-600: 158 86 54;
-    --color-terracotta-700: 126 67 40;
+    /* Accent secundari corall / fúcsia càlid */
+    --color-terracotta-50:  255 241 244;
+    --color-terracotta-100: 255 224 231;
+    --color-terracotta-200: 253 188 203;
+    --color-terracotta-500: 244 63 94;
+    --color-terracotta-600: 225 29 72;
+    --color-terracotta-700: 190 18 60;
 
-    --color-amberstar-400: 217 155 56;
-    --color-amberstar-500: 196 134 37;
+    /* Accent daurat / sol per a estrelles i destacats */
+    --color-amberstar-400: 251 191 36;
+    --color-amberstar-500: 245 158 11;
 }
 
 html.dark {
     color-scheme: dark;
 
-    --color-paper-50:  34 29 25;
-    --color-paper-100: 24 20 17;
-    --color-paper-200: 45 38 33;
-    --color-paper-300: 64 55 48;
-    --color-paper-400: 90 77 67;
+    --color-paper-50:  17 31 44;
+    --color-paper-100: 11 21 31;
+    --color-paper-200: 24 44 61;
+    --color-paper-300: 36 67 91;
+    --color-paper-400: 55 98 128;
 
-    --color-ink-900: 244 238 228;
-    --color-ink-700: 216 205 191;
-    --color-ink-500: 169 155 140;
-    --color-ink-400: 136 122 109;
+    --color-ink-900: 238 250 254;
+    --color-ink-700: 194 224 238;
+    --color-ink-500: 140 179 200;
+    --color-ink-400: 98 139 162;
 
-    --color-forest-50:  26 42 34;
-    --color-forest-100: 35 58 46;
-    --color-forest-200: 51 86 68;
-    --color-forest-500: 88 152 120;
-    --color-forest-600: 53 108 81;
-    --color-forest-700: 41 85 63;
+    --color-forest-50:  13 51 66;
+    --color-forest-100: 17 72 92;
+    --color-forest-200: 25 112 140;
+    --color-forest-500: 39 211 245;
+    --color-forest-600: 14 168 202;
+    --color-forest-700: 39 211 245;
 
-    --color-terracotta-50:  50 32 25;
-    --color-terracotta-100: 69 42 32;
-    --color-terracotta-200: 108 64 47;
-    --color-terracotta-500: 209 128 89;
-    --color-terracotta-600: 184 103 66;
-    --color-terracotta-700: 146 77 47;
+    --color-terracotta-50:  58 22 34;
+    --color-terracotta-100: 84 29 47;
+    --color-terracotta-200: 136 44 72;
+    --color-terracotta-500: 251 113 133;
+    --color-terracotta-600: 244 63 94;
+    --color-terracotta-700: 253 164 175;
 
-    --color-amberstar-400: 230 173 74;
-    --color-amberstar-500: 212 151 48;
+    --color-amberstar-400: 252 211 77;
+    --color-amberstar-500: 251 191 36;
 }
 
 html,
@@ -73,11 +76,81 @@ body {
 body {
     background-color: rgb(var(--color-paper-100));
     background-image:
-        radial-gradient(rgba(107, 94, 83, 0.045) 1px, transparent 0),
-        linear-gradient(180deg, rgba(255, 253, 249, 0.65) 0%, rgba(250, 247, 242, 1) 300px);
-    background-size: 24px 24px, 100% 100%;
+        radial-gradient(circle at 8% 4%, rgba(39, 211, 245, 0.22) 0%, transparent 42%),
+        radial-gradient(circle at 92% 8%, rgba(139, 92, 246, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 55% 96%, rgba(244, 63, 94, 0.10) 0%, transparent 44%),
+        radial-gradient(rgba(11, 163, 196, 0.08) 1px, transparent 0);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+    background-attachment: fixed, fixed, fixed, scroll;
     transition: background-color 0.2s ease, color 0.2s ease;
     -webkit-tap-highlight-color: transparent;
+}
+
+/* Franja superior multicolor i insígnia lluminosa #27D3F5 */
+header {
+    border-top: 3px solid transparent;
+    border-image: linear-gradient(90deg, #27d3f5 0%, #0ea5e9 40%, #8b5cf6 75%, #f43f5e 100%) 1;
+}
+
+.brand-badge {
+    background: linear-gradient(135deg, #27d3f5 0%, #0ca2c2 100%);
+    color: #062836;
+    box-shadow: 0 6px 18px -4px rgba(39, 211, 245, 0.55);
+}
+
+.brand-badge:hover {
+    filter: brightness(1.06);
+}
+
+/* Lluminositat #27D3F5 en botons principals, barres de progrés i targetes */
+a.bg-forest-600,
+button.bg-forest-600,
+span.bg-forest-600 {
+    background-image: linear-gradient(135deg, #0ba3c4 0%, #27d3f5 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 14px -4px rgba(39, 211, 245, 0.55);
+}
+
+a.bg-forest-600:hover,
+button.bg-forest-600:hover {
+    background-image: linear-gradient(135deg, #098da9 0%, #15c3e6 100%);
+    box-shadow: 0 8px 20px -4px rgba(39, 211, 245, 0.65);
+}
+
+#goal-progress-bar,
+#stats-goal-progress-bar,
+#detail-progress-bar {
+    background-image: linear-gradient(90deg, #0ba3c4 0%, #27d3f5 100%);
+}
+
+/* Targetes d'estadístiques amb accents de color vius */
+.stat-card-cyan {
+    border-top: 3px solid #27d3f5;
+    background-image: linear-gradient(180deg, rgba(39, 211, 245, 0.08) 0%, transparent 55%);
+}
+
+.stat-card-violet {
+    border-top: 3px solid #8b5cf6;
+    background-image: linear-gradient(180deg, rgba(139, 92, 246, 0.08) 0%, transparent 55%);
+}
+
+.stat-card-coral {
+    border-top: 3px solid #f43f5e;
+    background-image: linear-gradient(180deg, rgba(244, 63, 94, 0.08) 0%, transparent 55%);
+}
+
+.stat-card-amber {
+    border-top: 3px solid #f59e0b;
+    background-image: linear-gradient(180deg, rgba(245, 158, 11, 0.09) 0%, transparent 55%);
+}
+
+.random-quote-banner {
+    border-left: 4px solid #27d3f5;
+    background-image: linear-gradient(135deg, rgba(39, 211, 245, 0.10) 0%, rgba(139, 92, 246, 0.06) 100%);
+}
+
+.recap-hero-banner {
+    background: linear-gradient(135deg, #096985 0%, #0ba3c4 48%, #27d3f5 100%);
 }
 
 .no-scrollbar {
@@ -101,102 +174,106 @@ body {
 
 html.dark body {
     background-image:
-        radial-gradient(rgba(244, 238, 228, 0.035) 1px, transparent 0),
-        linear-gradient(180deg, rgba(34, 29, 25, 0.55) 0%, rgba(24, 20, 17, 1) 320px);
+        radial-gradient(circle at 10% 5%, rgba(39, 211, 245, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 90% 10%, rgba(139, 92, 246, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(244, 63, 94, 0.10) 0%, transparent 42%),
+        radial-gradient(rgba(39, 211, 245, 0.06) 1px, transparent 0);
 }
 
 /* Ajustos fins de contrast per a botons, etiquetes i superfícies en mode lectura nocturna */
 html.dark .text-paper-50 {
-    color: #FFFDF9;
+    color: #F4FCFF;
 }
 
 html.dark .bg-paper-50\/15 {
-    background-color: rgba(255, 253, 249, 0.14);
+    background-color: rgba(255, 255, 255, 0.14);
 }
 
 html.dark .bg-paper-50\/20 {
-    background-color: rgba(255, 253, 249, 0.18);
+    background-color: rgba(255, 255, 255, 0.18);
 }
 
 html.dark .bg-ink-900 {
-    background-color: #4C423A;
+    background-color: #1D3B52;
 }
 
 html.dark .border-ink-900 {
-    border-color: #63574D;
+    border-color: #2A5778;
 }
 
 html.dark .bg-ink-900\/45 {
-    background-color: rgba(8, 6, 5, 0.72);
+    background-color: rgba(5, 12, 18, 0.76);
 }
 
 html.dark .text-forest-700,
 html.dark .hover\:text-forest-700:hover,
 html.dark .group:hover .group-hover\:text-forest-700 {
-    color: #8FD1AE;
+    color: #27D3F5;
 }
 
 html.dark .text-forest-600,
 html.dark .hover\:text-forest-600:hover {
-    color: #77BE99;
+    color: #5CE1FA;
 }
 
 html.dark .text-terracotta-700,
 html.dark .hover\:text-terracotta-700:hover {
-    color: #E7A07E;
+    color: #FDA4AF;
 }
 
 html.dark .text-terracotta-600,
 html.dark .hover\:text-terracotta-600:hover {
-    color: #DF8D66;
+    color: #FB7185;
 }
 
 html.dark .bg-amber-50 {
-    background-color: rgba(180, 122, 34, 0.18);
+    background-color: rgba(245, 158, 11, 0.16);
 }
 
 html.dark .text-amber-900 {
-    color: #F4CF86;
+    color: #FCD34D;
 }
 
 html.dark .border-amber-200 {
-    border-color: rgba(212, 151, 48, 0.35);
+    border-color: rgba(251, 191, 36, 0.35);
 }
 
 html.dark .hover\:bg-amber-50:hover {
-    background-color: rgba(180, 122, 34, 0.24);
+    background-color: rgba(245, 158, 11, 0.24);
 }
 
 html.dark .bg-rose-50 {
-    background-color: rgba(190, 62, 92, 0.18);
+    background-color: rgba(244, 63, 94, 0.18);
 }
 
 html.dark .text-rose-700 {
-    color: #F4A3B5;
+    color: #FDA4AF;
 }
 
 html.dark .border-rose-200 {
-    border-color: rgba(225, 92, 122, 0.38);
+    border-color: rgba(251, 113, 133, 0.38);
 }
 
 html.dark .hover\:bg-rose-50:hover {
-    background-color: rgba(190, 62, 92, 0.24);
+    background-color: rgba(244, 63, 94, 0.25);
 }
 
 .book-card {
-    box-shadow: 0 2px 8px -2px rgba(43, 37, 32, 0.07), 0 1px 2px rgba(43, 37, 32, 0.04);
+    box-shadow: 0 3px 12px -3px rgba(11, 116, 146, 0.10), 0 1px 2px rgba(14, 34, 48, 0.04);
 }
 
 .book-card:hover {
-    box-shadow: 0 14px 28px -8px rgba(43, 37, 32, 0.16), 0 4px 10px -2px rgba(43, 37, 32, 0.08);
+    border-color: rgba(39, 211, 245, 0.72);
+    box-shadow: 0 16px 30px -8px rgba(39, 211, 245, 0.26), 0 4px 10px -2px rgba(11, 116, 146, 0.12);
 }
 
 html.dark .book-card {
-    box-shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 3px 12px -2px rgba(0, 0, 0, 0.42), 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
 html.dark .book-card:hover {
-    box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.55), 0 4px 12px -2px rgba(0, 0, 0, 0.35);
+    border-color: rgba(39, 211, 245, 0.65);
+    box-shadow: 0 16px 32px -8px rgba(39, 211, 245, 0.22), 0 4px 12px -2px rgba(0, 0, 0, 0.45);
 }
 
 .book-cover-frame {
@@ -260,7 +337,7 @@ html.dark .journal-notebook {
     font-family: 'Newsreader', Georgia, serif;
     font-size: 3.25rem;
     line-height: 1;
-    color: rgba(158, 86, 54, 0.22);
+    color: rgba(39, 211, 245, 0.38);
     position: absolute;
     top: 0.35rem;
     left: 0.85rem;
@@ -268,7 +345,7 @@ html.dark .journal-notebook {
 }
 
 html.dark .quote-card::before {
-    color: rgba(209, 128, 89, 0.28);
+    color: rgba(39, 211, 245, 0.35);
 }
 
 .star-picker-item {
@@ -400,15 +477,15 @@ html.dark .quote-card::before {
     :root,
     html.dark {
         --color-paper-50:  255 255 255;
-        --color-paper-100: 250 247 242;
-        --color-paper-200: 243 237 227;
-        --color-paper-300: 224 214 200;
-        --color-ink-900:   43 37 32;
-        --color-ink-700:   74 64 56;
-        --color-ink-500:   107 94 83;
-        --color-ink-400:   140 125 112;
-        --color-forest-600: 47 82 65;
-        --color-forest-700: 35 63 50;
+        --color-paper-100: 241 251 254;
+        --color-paper-200: 223 245 252;
+        --color-paper-300: 190 233 247;
+        --color-ink-900:   14 34 48;
+        --color-ink-700:   38 66 84;
+        --color-ink-500:   78 109 128;
+        --color-ink-400:   118 147 166;
+        --color-forest-600: 11 163 196;
+        --color-forest-700: 10 116 146;
     }
 
     body {

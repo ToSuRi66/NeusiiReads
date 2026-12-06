@@ -189,7 +189,7 @@ $podiumMedals = [
     <!-- Bloc Recap (estil Wrapped imprimible) -->
     <section id="recap-card" class="bg-paper-50 border border-paper-300 rounded-3xl overflow-hidden shadow-sm print-avoid-break">
         <!-- Banda editorial superior -->
-        <div class="bg-gradient-to-r from-forest-700 to-forest-600 text-paper-50 px-5 sm:px-8 py-6 sm:py-7">
+        <div class="recap-hero-banner text-paper-50 px-5 sm:px-8 py-6 sm:py-7">
             <div class="flex flex-wrap items-start justify-between gap-4">
                 <div>
                     <p class="text-[11px] uppercase tracking-[0.22em] opacity-80 font-medium">

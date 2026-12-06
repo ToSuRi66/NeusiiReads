@@ -29,7 +29,7 @@ declare(strict_types=1);
     $goalPercent = $goalTarget !== null ? min(100, (int) round(($readThisYear / $goalTarget) * 100)) : 0;
     ?>
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-        <div class="bg-paper-50 border border-paper-300/90 rounded-2xl p-3.5 sm:p-5 shadow-sm"
+        <div class="stat-card-cyan bg-paper-50 border border-paper-300/90 rounded-2xl p-3.5 sm:p-5 shadow-sm"
              id="annual-goal-card"
              data-goal-year="<?= $currentYear ?>"
              data-read-count="<?= $readThisYear ?>"
@@ -87,10 +87,10 @@ declare(strict_types=1);
             </form>
         </div>
 
-        <div class="bg-paper-50 border border-paper-300/90 rounded-2xl p-3.5 sm:p-5 shadow-sm">
+        <div class="stat-card-violet bg-paper-50 border border-paper-300/90 rounded-2xl p-3.5 sm:p-5 shadow-sm">
             <div class="flex items-center justify-between gap-1 text-ink-400 mb-1.5 sm:mb-2">
                 <span class="text-[11px] sm:text-xs font-medium uppercase tracking-wider truncate">Pàgines</span>
-                <svg class="w-4 h-4 text-forest-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg class="w-4 h-4 text-violet-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
                 </svg>
             </div>
@@ -100,7 +100,7 @@ declare(strict_types=1);
             <p class="text-[11px] sm:text-xs text-ink-400 mt-0.5 sm:mt-1">Dels llibres llegits</p>
         </div>
 
-        <div class="bg-paper-50 border border-paper-300/90 rounded-2xl p-3.5 sm:p-5 shadow-sm">
+        <div class="stat-card-coral bg-paper-50 border border-paper-300/90 rounded-2xl p-3.5 sm:p-5 shadow-sm">
             <div class="flex items-center justify-between gap-1 text-ink-400 mb-1.5 sm:mb-2">
                 <span class="text-[11px] sm:text-xs font-medium uppercase tracking-wider truncate">En curs</span>
                 <svg class="w-4 h-4 text-terracotta-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -112,10 +112,10 @@ declare(strict_types=1);
             <p class="text-[11px] sm:text-xs text-ink-400 mt-0.5 sm:mt-1">Llegint ara mateix</p>
         </div>
 
-        <div class="bg-paper-50 border border-paper-300/90 rounded-2xl p-3.5 sm:p-5 shadow-sm">
+        <div class="stat-card-amber bg-paper-50 border border-paper-300/90 rounded-2xl p-3.5 sm:p-5 shadow-sm">
             <div class="flex items-center justify-between gap-1 text-ink-400 mb-1.5 sm:mb-2">
                 <span class="text-[11px] sm:text-xs font-medium uppercase tracking-wider truncate">Total</span>
-                <svg class="w-4 h-4 text-ink-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg class="w-4 h-4 text-amberstar-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
                     <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
                 </svg>
@@ -172,7 +172,7 @@ declare(strict_types=1);
     ?>
     <section id="random-quote-card"
              data-quote-id="<?= $rqId ?>"
-             class="quote-card mb-5 sm:mb-6 bg-paper-50 border border-paper-300/90 rounded-2xl pl-9 sm:pl-11 pr-4 sm:pr-5 py-3.5 sm:py-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+             class="quote-card random-quote-banner mb-5 sm:mb-6 bg-paper-50 border border-paper-300/90 rounded-2xl pl-9 sm:pl-11 pr-4 sm:pr-5 py-3.5 sm:py-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="min-w-0 flex-1">
             <p id="random-quote-text" class="font-serif italic text-sm sm:text-base text-ink-900 leading-relaxed line-clamp-2">
                 <?= e($randomQuote['text']) ?>
