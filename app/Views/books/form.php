@@ -380,14 +380,26 @@ $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
                             </div>
 
                             <div>
-                                <label for="lent_to" class="block text-xs font-medium text-ink-700 mb-1">Prestat a... (opcional)</label>
+                                <label for="lent_to" class="block text-xs font-medium text-ink-700 mb-1">Prestat a... (l'he deixat jo)</label>
                                 <input type="text"
                                        id="lent_to"
                                        name="lent_to"
                                        value="<?= $isEditing && !empty($book['lent_to']) ? e($book['lent_to']) : '' ?>"
-                                       placeholder="Ex: Laura (deixa buit si és a casa)"
+                                       placeholder="Ex: Laura (buit si és a casa)"
                                        class="w-full px-3 py-2 text-base sm:text-xs bg-paper-50 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
                             </div>
+                        </div>
+
+                        <div id="form-borrowed-wrap" class="<?= $isOwnedChecked ? 'hidden' : '' ?> pt-2 border-t border-paper-200">
+                            <label for="borrowed_from" class="block text-xs font-medium text-ink-700 mb-1">
+                                Me l'han prestat (de...) <span class="font-normal text-ink-400">· opcional</span>
+                            </label>
+                            <input type="text"
+                                   id="borrowed_from"
+                                   name="borrowed_from"
+                                   value="<?= $isEditing && !empty($book['borrowed_from']) ? e($book['borrowed_from']) : '' ?>"
+                                   placeholder="Ex: Marta, Biblioteca municipal..."
+                                   class="w-full px-3 py-2 text-base sm:text-xs bg-paper-50 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30 focus:border-forest-600">
                         </div>
                     </div>
 

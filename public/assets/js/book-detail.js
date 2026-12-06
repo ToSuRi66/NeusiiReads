@@ -772,12 +772,17 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // --- Biblioteca de casa (en propietat, ubicació i préstec a la fitxa) ---
+    // --- Biblioteca de casa (en propietat, ubicació, préstec fet i préstec rebut) ---
     const ownedToggleBtn = document.getElementById('detail-owned-toggle');
     const detailInvForm = document.getElementById('detail-inventory-form');
+    const detailBorrowedForm = document.getElementById('detail-borrowed-form');
     const detailLocInput = document.getElementById('detail-shelf-location');
     const detailLentInput = document.getElementById('detail-lent-to');
     const detailInvSaveBtn = document.getElementById('detail-inventory-save-btn');
+    const detailBorrowedInput = document.getElementById('detail-borrowed-from');
+    const detailBorrowedSaveBtn = document.getElementById('detail-borrowed-save-btn');
+    const detailBorrowedClearBtn = document.getElementById('detail-borrowed-clear-btn');
+    const detailBorrowedLink = document.getElementById('detail-borrowed-link');
 
     ownedToggleBtn?.addEventListener('click', async () => {
         const currentlyOwned = ownedToggleBtn.dataset.owned === '1';
@@ -786,7 +791,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             const payload = nextOwned
-                ? { is_owned: true }
+                ? { is_owned: true, borrowed_from: null }
                 : { is_owned: false, lent_to: null };
             await apiRequest(`/api/books/${bookId}`, {
                 method: 'PATCH',
@@ -799,7 +804,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? 'px-3 py-1 rounded-full text-xs font-semibold border transition-colors shrink-0 bg-forest-600 text-paper-50 border-forest-600'
                 : 'px-3 py-1 rounded-full text-xs font-semibold border transition-colors shrink-0 bg-paper-100 text-ink-700 border-paper-300 hover:bg-paper-200';
             detailInvForm?.classList.toggle('hidden', !nextOwned);
+            detailBorrowedForm?.classList.toggle('hidden', nextOwned);
             if (!nextOwned && detailLentInput) detailLentInput.value = '';
+            if (nextOwned && detailBorrowedInput) detailBorrowedInput.value = '';
             showToast(nextOwned ? 'Afegit a la biblioteca de casa!' : 'Tret de la biblioteca de casa.');
         } catch (err) {
             showToast(err.message, 'error');
@@ -828,6 +835,37 @@ document.addEventListener('DOMContentLoaded', () => {
         } finally {
             if (detailInvSaveBtn) detailInvSaveBtn.disabled = false;
         }
+    });
+
+    async function saveBorrowedFrom(nextValue) {
+        if (detailBorrowedSaveBtn) detailBorrowedSaveBtn.disabled = true;
+        try {
+            const val = String(nextValue || '').trim();
+            await apiRequest(`/api/books/${bookId}`, {
+                method: 'PATCH',
+                body: JSON.stringify({
+                    is_owned: false,
+                    borrowed_from: val !== '' ? val : null,
+                }),
+            });
+            if (detailBorrowedInput) detailBorrowedInput.value = val;
+            detailBorrowedClearBtn?.classList.toggle('hidden', val === '');
+            detailBorrowedLink?.classList.toggle('hidden', val !== '');
+            showToast(val !== '' ? `Préstec de «${val}» guardat.` : 'Préstec marcat com a retornat!');
+        } catch (err) {
+            showToast(err.message, 'error');
+        } finally {
+            if (detailBorrowedSaveBtn) detailBorrowedSaveBtn.disabled = false;
+        }
+    }
+
+    detailBorrowedForm?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        saveBorrowedFrom(detailBorrowedInput?.value || '');
+    });
+
+    detailBorrowedClearBtn?.addEventListener('click', () => {
+        saveBorrowedFrom('');
     });
 
     // --- Rerelectures i historial de lectures ---

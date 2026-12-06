@@ -89,12 +89,12 @@ final class Book
                 INSERT INTO books (
                     title, author, isbn, published_year, cover_url, status, format,
                     genres, page_count, chapter_count, current_page, series_name, series_number,
-                    is_owned, shelf_location, lent_to,
+                    is_owned, shelf_location, lent_to, borrowed_from,
                     start_date, end_date, rating, review, notes
                 ) VALUES (
                     :title, :author, :isbn, :published_year, :cover_url, :status, :format,
                     :genres, :page_count, :chapter_count, :current_page, :series_name, :series_number,
-                    :is_owned, :shelf_location, :lent_to,
+                    :is_owned, :shelf_location, :lent_to, :borrowed_from,
                     :start_date, :end_date, :rating, :review, :notes
                 )
             ");
@@ -116,6 +116,7 @@ final class Book
                 ':is_owned'       => $data['is_owned'] ? 1 : 0,
                 ':shelf_location' => $data['shelf_location'],
                 ':lent_to'        => $data['lent_to'],
+                ':borrowed_from'  => $data['borrowed_from'],
                 ':start_date'     => $data['start_date'],
                 ':end_date'       => $data['end_date'],
                 ':rating'         => $data['rating'],
@@ -195,6 +196,7 @@ final class Book
                 is_owned = :is_owned,
                 shelf_location = :shelf_location,
                 lent_to = :lent_to,
+                borrowed_from = :borrowed_from,
                 start_date = :start_date,
                 end_date = :end_date,
                 rating = :rating,
@@ -221,6 +223,7 @@ final class Book
             ':is_owned'       => $data['is_owned'] ? 1 : 0,
             ':shelf_location' => $data['shelf_location'],
             ':lent_to'        => $data['lent_to'],
+            ':borrowed_from'  => $data['borrowed_from'],
             ':start_date'     => $data['start_date'],
             ':end_date'       => $data['end_date'],
             ':rating'         => $data['rating'],
@@ -398,6 +401,7 @@ final class Book
         if ($locVal !== null) {
             $sql = "UPDATE books
                     SET is_owned = 1,
+                        borrowed_from = NULL,
                         shelf_location = CASE WHEN shelf_location IS NULL OR TRIM(shelf_location) = '' THEN ? ELSE shelf_location END,
                         updated_at = CURRENT_TIMESTAMP
                     WHERE id IN ({$placeholders}) AND deleted_at IS NULL";
@@ -405,6 +409,7 @@ final class Book
         } else {
             $sql = "UPDATE books
                     SET is_owned = 1,
+                        borrowed_from = NULL,
                         updated_at = CURRENT_TIMESTAMP
                     WHERE id IN ({$placeholders}) AND deleted_at IS NULL";
             $params = $cleanIds;
@@ -700,9 +705,11 @@ final class Book
 
         $isOwned = !empty($input['is_owned']) && $input['is_owned'] !== '0' && $input['is_owned'] !== 'false';
         $shelfLocRaw = trim((string) ($input['shelf_location'] ?? ''));
-        $shelfLocation = $shelfLocRaw !== '' ? mb_substr($shelfLocRaw, 0, 120, 'UTF-8') : null;
+        $shelfLocation = $isOwned && $shelfLocRaw !== '' ? mb_substr($shelfLocRaw, 0, 120, 'UTF-8') : null;
         $lentToRaw = trim((string) ($input['lent_to'] ?? ''));
-        $lentTo = $lentToRaw !== '' ? mb_substr($lentToRaw, 0, 120, 'UTF-8') : null;
+        $lentTo = $isOwned && $lentToRaw !== '' ? mb_substr($lentToRaw, 0, 120, 'UTF-8') : null;
+        $borrowedFromRaw = trim((string) ($input['borrowed_from'] ?? ''));
+        $borrowedFrom = !$isOwned && $borrowedFromRaw !== '' ? mb_substr($borrowedFromRaw, 0, 120, 'UTF-8') : null;
 
         return [
             'title'          => mb_substr($title, 0, 255, 'UTF-8'),
@@ -721,6 +728,7 @@ final class Book
             'is_owned'       => $isOwned,
             'shelf_location' => $shelfLocation,
             'lent_to'        => $lentTo,
+            'borrowed_from'  => $borrowedFrom,
             'start_date'     => $startDate,
             'end_date'       => $endDate,
             'rating'         => sanitizeRating($input['rating'] ?? null),
@@ -755,6 +763,7 @@ final class Book
             'is_owned'       => !empty($row['is_owned']),
             'shelf_location' => isset($row['shelf_location']) && $row['shelf_location'] !== null ? (string) $row['shelf_location'] : null,
             'lent_to'        => isset($row['lent_to']) && $row['lent_to'] !== null ? (string) $row['lent_to'] : null,
+            'borrowed_from'  => isset($row['borrowed_from']) && $row['borrowed_from'] !== null ? (string) $row['borrowed_from'] : null,
             'start_date'     => $row['start_date'] !== null ? (string) $row['start_date'] : null,
             'end_date'       => $row['end_date'] !== null ? (string) $row['end_date'] : null,
             'rating'         => $row['rating'] !== null ? (float) $row['rating'] : null,

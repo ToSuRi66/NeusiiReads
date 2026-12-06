@@ -25,6 +25,7 @@ $showCardProgress = ($status === 'LLEGINT' && $progress['has_progress']);
 $seriesName = trim((string) ($book['series_name'] ?? ''));
 $seriesNumber = isset($book['series_number']) && $book['series_number'] !== null ? (float) $book['series_number'] : null;
 $seriesLabel = formatSeriesLabel($seriesName, $seriesNumber);
+$borrowedFrom = empty($book['is_owned']) ? trim((string) ($book['borrowed_from'] ?? '')) : '';
 
 $fallbackPalettes = [
     'from-forest-700 to-forest-600 text-paper-50',
@@ -107,6 +108,11 @@ $paletteClass = $fallbackPalettes[$id % count($fallbackPalettes)];
                 <p class="text-xs sm:text-sm text-ink-500 mt-0.5 line-clamp-1">
                     <?= e($author) ?>
                 </p>
+                <?php if ($borrowedFrom !== ''): ?>
+                    <p class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-violet-500/15 text-violet-600 dark:text-violet-300 max-w-full truncate">
+                        <span>Prestat per: <?= e($borrowedFrom) ?></span>
+                    </p>
+                <?php endif; ?>
             </div>
 
             <div class="book-card-meta pt-2 border-t border-paper-200 flex flex-col gap-1.5">

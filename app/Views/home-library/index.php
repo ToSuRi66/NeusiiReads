@@ -150,13 +150,21 @@ $stats = $inventoryStats;
         </div>
 
         <div class="stat-card-coral bg-paper-50 border border-paper-300/90 rounded-2xl p-3.5 sm:p-5 shadow-sm">
-            <span class="text-[11px] sm:text-xs font-medium uppercase tracking-wider text-ink-400 block">Prestats</span>
-            <p class="font-serif text-2xl sm:text-3xl font-semibold text-ink-900 mt-1"><?= (int) $stats['owned_lent'] ?></p>
-            <p class="text-[11px] sm:text-xs text-ink-400 mt-0.5">Fora de casa ara mateix</p>
+            <span class="text-[11px] sm:text-xs font-medium uppercase tracking-wider text-ink-400 block">Préstecs</span>
+            <div class="flex items-baseline gap-2 mt-1 flex-wrap">
+                <p class="font-serif text-2xl sm:text-3xl font-semibold text-ink-900"><?= (int) $stats['owned_lent'] ?></p>
+                <span class="text-xs text-ink-500">deixats</span>
+                <?php if ((int) ($stats['borrowed_count'] ?? 0) > 0): ?>
+                    <span class="text-xs font-semibold text-violet-600 dark:text-violet-300">
+                        · <?= (int) $stats['borrowed_count'] ?> rebuts
+                    </span>
+                <?php endif; ?>
+            </div>
+            <p class="text-[11px] sm:text-xs text-ink-400 mt-0.5">Deixats i rebuts en préstec</p>
         </div>
     </section>
 
-    <?php if (empty($ownedBooks)): ?>
+    <?php if (empty($ownedBooks) && empty($borrowedBooks)): ?>
         <section class="bg-paper-50 border border-dashed border-paper-400 rounded-3xl p-10 sm:p-14 text-center max-w-2xl mx-auto">
             <div class="w-14 h-14 mx-auto rounded-2xl bg-forest-50 text-forest-600 flex items-center justify-center mb-4">
                 <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -204,7 +212,11 @@ $stats = $inventoryStats;
                 </button>
                 <button type="button" data-inv-tab="LENT"
                         class="inv-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-colors bg-paper-100 text-ink-700 border-paper-300 hover:bg-paper-200">
-                    Prestats (<?= (int) $stats['owned_lent'] ?>)
+                    Deixats (<?= (int) $stats['owned_lent'] ?>)
+                </button>
+                <button type="button" data-inv-tab="BORROWED"
+                        class="inv-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-colors bg-paper-100 text-ink-700 border-paper-300 hover:bg-paper-200">
+                    Me l'han prestat (<?= (int) ($stats['borrowed_count'] ?? 0) ?>)
                 </button>
             </div>
 
@@ -282,6 +294,8 @@ $stats = $inventoryStats;
                 ?>
                 <article data-inv-card
                          data-id="<?= $id ?>"
+                         data-owned="1"
+                         data-borrowed="0"
                          data-status="<?= e($status) ?>"
                          data-format="<?= e($format) ?>"
                          data-title="<?= e(mb_strtolower($book['title'], 'UTF-8')) ?>"
@@ -369,6 +383,79 @@ $stats = $inventoryStats;
                                     Cancel·lar
                                 </button>
                             </form>
+                        </div>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+
+            <!-- Llibres rebuts en préstec (visibles a la pestanya "Me l'han prestat") -->
+            <?php foreach (($borrowedBooks ?? []) as $bBook): ?>
+                <?php
+                $id = (int) $bBook['id'];
+                $status = (string) ($bBook['status'] ?? 'PER_LLEGIR');
+                $statusMeta = BOOK_STATUSES[$status] ?? BOOK_STATUSES['PER_LLEGIR'];
+                $format = (string) ($bBook['format'] ?? 'PAPER');
+                $formatLabel = BOOK_FORMATS[$format] ?? 'Paper';
+                $coverUrl = $bBook['cover_url'] !== null ? (string) $bBook['cover_url'] : '';
+                $borrowedFrom = trim((string) ($bBook['borrowed_from'] ?? ''));
+                $seriesName = trim((string) ($bBook['series_name'] ?? ''));
+                $seriesNum = isset($bBook['series_number']) && $bBook['series_number'] !== null ? (float) $bBook['series_number'] : null;
+                $seriesLabel = formatSeriesLabel($seriesName, $seriesNum);
+                ?>
+                <article data-inv-card
+                         data-id="<?= $id ?>"
+                         data-owned="0"
+                         data-borrowed="1"
+                         data-status="<?= e($status) ?>"
+                         data-format="<?= e($format) ?>"
+                         data-title="<?= e(mb_strtolower($bBook['title'], 'UTF-8')) ?>"
+                         data-author="<?= e(mb_strtolower($bBook['author'], 'UTF-8')) ?>"
+                         data-series="<?= e(mb_strtolower($seriesName, 'UTF-8')) ?>"
+                         data-series-number="<?= $seriesNum !== null ? e((string) $seriesNum) : '' ?>"
+                         data-location=""
+                         data-lent-to="<?= e(mb_strtolower($borrowedFrom, 'UTF-8')) ?>"
+                         data-updated-at="<?= e((string) $bBook['updated_at']) ?>"
+                         class="<?= empty($ownedBooks) ? '' : 'hidden' ?> bg-paper-50 border border-violet-300/80 dark:border-violet-500/40 rounded-2xl p-3.5 sm:p-4 shadow-sm transition-colors">
+                    <div class="flex items-start gap-3.5">
+                        <a href="/llibres/<?= $id ?>"
+                           class="w-12 h-[72px] rounded-lg overflow-hidden bg-paper-200 book-cover-frame shrink-0 shadow-sm">
+                            <?php if ($coverUrl !== ''): ?>
+                                <img src="<?= e($coverUrl) ?>" alt="<?= e($bBook['title']) ?>" loading="lazy" class="w-full h-full object-cover">
+                            <?php else: ?>
+                                <div class="w-full h-full bg-gradient-to-br from-forest-700 to-forest-600"></div>
+                            <?php endif; ?>
+                        </a>
+
+                        <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <?php if ($seriesLabel !== ''): ?>
+                                        <p class="text-[11px] font-medium text-forest-700 truncate"><?= e($seriesLabel) ?></p>
+                                    <?php endif; ?>
+                                    <a href="/llibres/<?= $id ?>"
+                                       class="font-serif text-base sm:text-lg font-semibold text-ink-900 hover:text-forest-700 transition-colors leading-snug block truncate">
+                                        <?= e($bBook['title']) ?>
+                                    </a>
+                                    <p class="text-xs text-ink-500 truncate"><?= e($bBook['author']) ?> · <?= e($formatLabel) ?></p>
+                                </div>
+
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border shrink-0 <?= e($statusMeta['badge_class']) ?>">
+                                    <span class="w-1.5 h-1.5 rounded-full <?= e($statusMeta['dot_class']) ?>"></span>
+                                    <?= e($statusMeta['label']) ?>
+                                </span>
+                            </div>
+
+                            <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-violet-500/15 text-violet-700 dark:text-violet-300 text-xs font-medium">
+                                    <span>Prestat per: <strong><?= e($borrowedFrom) ?></strong></span>
+                                </span>
+
+                                <button type="button"
+                                        data-inv-return-borrowed="<?= $id ?>"
+                                        class="px-3 py-1 rounded-lg bg-forest-600 text-paper-50 text-xs font-medium hover:bg-forest-700 transition-colors shrink-0">
+                                    Ja l'he tornat ✓
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </article>

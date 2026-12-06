@@ -25,6 +25,7 @@ $usedLocations = $usedLocations ?? [];
 $isOwned = !empty($book['is_owned']);
 $shelfLocation = trim((string) ($book['shelf_location'] ?? ''));
 $lentTo = trim((string) ($book['lent_to'] ?? ''));
+$borrowedFrom = !$isOwned ? trim((string) ($book['borrowed_from'] ?? '')) : '';
 ?>
 
 <div id="book-detail-page" data-book-id="<?= (int) $book['id'] ?>">
@@ -377,6 +378,36 @@ $lentTo = trim((string) ($book['lent_to'] ?? ''));
                         </a>
                         <button type="submit"
                                 id="detail-inventory-save-btn"
+                                class="px-3 py-1 rounded-lg bg-forest-600 text-paper-50 text-xs font-medium hover:bg-forest-700 transition-colors">
+                            Guardar
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Si el llibre NO és meu: control de si me l'han prestat -->
+                <form id="detail-borrowed-form" class="<?= $isOwned ? 'hidden' : '' ?> space-y-2.5 pt-2 border-t border-paper-200">
+                    <div>
+                        <label for="detail-borrowed-from" class="block text-[11px] font-medium text-ink-500 mb-1">
+                            Me l'han prestat (de...)
+                        </label>
+                        <input type="text"
+                               id="detail-borrowed-from"
+                               value="<?= e($borrowedFrom) ?>"
+                               placeholder="Ex: Marta, Biblioteca..."
+                               class="w-full px-3 py-1.5 text-base sm:text-xs bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30">
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-0.5">
+                        <button type="button"
+                                id="detail-borrowed-clear-btn"
+                                class="<?= $borrowedFrom !== '' ? '' : 'hidden' ?> text-[11px] font-medium text-violet-600 dark:text-violet-300 hover:underline">
+                            Ja l'he tornat ✓
+                        </button>
+                        <a href="/casa" class="<?= $borrowedFrom !== '' ? 'hidden' : '' ?> text-[11px] font-medium text-forest-700 hover:underline" id="detail-borrowed-link">
+                            Obrir inventari →
+                        </a>
+                        <button type="submit"
+                                id="detail-borrowed-save-btn"
                                 class="px-3 py-1 rounded-lg bg-forest-600 text-paper-50 text-xs font-medium hover:bg-forest-700 transition-colors">
                             Guardar
                         </button>

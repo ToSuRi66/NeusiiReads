@@ -122,7 +122,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const sortSelect = document.getElementById('inv-sort');
     const emptyFiltered = document.getElementById('inv-empty-filtered');
     const resetBtn = document.getElementById('inv-reset-btn');
-    let activeTab = 'ALL';
+    const hasAnyOwned = Boolean(listEl.querySelector('[data-inv-card][data-owned="1"]'));
+    let activeTab = hasAnyOwned ? 'ALL' : 'BORROWED';
 
     function updateTabUI() {
         tabs.forEach((tab) => {
@@ -145,6 +146,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const visible = [];
 
         cards.forEach((card) => {
+            const isOwned = card.dataset.owned === '1';
+            const isBorrowed = card.dataset.borrowed === '1';
             const st = card.dataset.status || '';
             const cLoc = (card.dataset.location || '').toLowerCase();
             const cLent = (card.dataset.lentTo || '').toLowerCase();
@@ -154,14 +157,19 @@ document.addEventListener('DOMContentLoaded', () => {
             );
 
             let ok = true;
-            if (activeTab === 'READ' && st !== 'LLEGIT') ok = false;
-            if (activeTab === 'UNREAD' && st === 'LLEGIT') ok = false;
-            if (activeTab === 'READING' && st !== 'LLEGINT') ok = false;
-            if (activeTab === 'LENT' && cLent === '') ok = false;
+            if (activeTab === 'BORROWED') {
+                if (!isBorrowed) ok = false;
+            } else {
+                if (!isOwned) ok = false;
+                if (activeTab === 'READ' && st !== 'LLEGIT') ok = false;
+                if (activeTab === 'UNREAD' && st === 'LLEGIT') ok = false;
+                if (activeTab === 'READING' && st !== 'LLEGINT') ok = false;
+                if (activeTab === 'LENT' && cLent === '') ok = false;
+            }
 
             if (ok && q !== '' && !hay.includes(q)) ok = false;
             if (ok && fmt !== '' && cFmt !== fmt) ok = false;
-            if (ok && loc !== '') {
+            if (ok && activeTab !== 'BORROWED' && loc !== '') {
                 if (loc === '__none__') {
                     if (cLoc !== '') ok = false;
                 } else if (cLoc !== loc) {
@@ -214,6 +222,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    updateTabUI();
+    applyFilters();
+
     searchInput?.addEventListener('input', applyFilters);
     locationSelect?.addEventListener('change', applyFilters);
     formatSelect?.addEventListener('change', applyFilters);
@@ -259,6 +270,25 @@ document.addEventListener('DOMContentLoaded', () => {
             } catch (err) {
                 showToast(err.message, 'error');
                 returnBtn.disabled = false;
+            }
+            return;
+        }
+
+        const returnBorrowedBtn = event.target.closest('[data-inv-return-borrowed]');
+        if (returnBorrowedBtn) {
+            const id = returnBorrowedBtn.dataset.invReturnBorrowed;
+            if (!id) return;
+            returnBorrowedBtn.disabled = true;
+            try {
+                await apiRequest(`/api/books/${encodeURIComponent(id)}`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({ borrowed_from: null }),
+                });
+                showToast('Préstec marcat com a retornat!');
+                setTimeout(() => window.location.reload(), 450);
+            } catch (err) {
+                showToast(err.message, 'error');
+                returnBorrowedBtn.disabled = false;
             }
             return;
         }

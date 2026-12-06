@@ -28,6 +28,7 @@ final class HomeLibraryController extends Controller
         $allBooks = $this->bookModel->all();
 
         $ownedBooks = [];
+        $borrowedBooks = [];
         $unownedBooks = [];
         $ownedRead = 0;
         $ownedUnread = 0;
@@ -39,6 +40,9 @@ final class HomeLibraryController extends Controller
         foreach ($allBooks as $book) {
             if (empty($book['is_owned'])) {
                 $unownedBooks[] = $book;
+                if (!empty($book['borrowed_from'])) {
+                    $borrowedBooks[] = $book;
+                }
                 continue;
             }
 
@@ -77,20 +81,22 @@ final class HomeLibraryController extends Controller
         $readPercent = $totalOwned > 0 ? (int) round(($ownedRead / $totalOwned) * 100) : 0;
 
         $this->render('home-library/index', [
-            'pageTitle'     => 'Biblioteca de casa',
-            'activeNav'     => 'home-library',
-            'pageScripts'   => ['/assets/js/home-library.js'],
-            'ownedBooks'    => $ownedBooks,
-            'unownedBooks'  => $unownedBooks,
-            'locations'     => array_values($locations),
-            'series'        => array_values($series),
-            'inventoryStats'=> [
-                'total_owned'   => $totalOwned,
-                'owned_read'    => $ownedRead,
-                'owned_unread'  => $ownedUnread,
-                'owned_reading' => $ownedReading,
-                'owned_lent'    => $ownedLent,
-                'read_percent'  => $readPercent,
+            'pageTitle'      => 'Biblioteca de casa',
+            'activeNav'      => 'home-library',
+            'pageScripts'    => ['/assets/js/home-library.js'],
+            'ownedBooks'     => $ownedBooks,
+            'borrowedBooks'  => $borrowedBooks,
+            'unownedBooks'   => $unownedBooks,
+            'locations'      => array_values($locations),
+            'series'         => array_values($series),
+            'inventoryStats' => [
+                'total_owned'    => $totalOwned,
+                'owned_read'     => $ownedRead,
+                'owned_unread'   => $ownedUnread,
+                'owned_reading'  => $ownedReading,
+                'owned_lent'     => $ownedLent,
+                'borrowed_count' => count($borrowedBooks),
+                'read_percent'   => $readPercent,
             ],
         ]);
     }

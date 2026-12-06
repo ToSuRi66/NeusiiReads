@@ -131,6 +131,13 @@ function runMigrations(?PDO $pdo = null, bool $verbose = false): array
                 "CREATE INDEX IF NOT EXISTS idx_reading_sessions_book_id ON reading_sessions(book_id);",
             ],
         ],
+        '007_afegir_prestecs_rebuts' => [
+            'description' => 'Afegeix borrowed_from a books per controlar llibres que ens han prestat',
+            'sql' => [
+                "ALTER TABLE books ADD COLUMN borrowed_from TEXT DEFAULT NULL;",
+                "CREATE INDEX IF NOT EXISTS idx_books_borrowed_from ON books(borrowed_from);",
+            ],
+        ],
     ];
 
     // 3. Consultem quines migracions ja s'han aplicat prèviament

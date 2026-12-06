@@ -80,8 +80,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const isOwnedCheckbox = document.getElementById('is_owned');
     const ownedDetailsWrap = document.getElementById('form-owned-details');
+    const borrowedWrap = document.getElementById('form-borrowed-wrap');
     isOwnedCheckbox?.addEventListener('change', () => {
         ownedDetailsWrap?.classList.toggle('hidden', !isOwnedCheckbox.checked);
+        borrowedWrap?.classList.toggle('hidden', isOwnedCheckbox.checked);
     });
 
     function updateFormStatusUI(selectedStatus) {
@@ -472,6 +474,7 @@ document.addEventListener('DOMContentLoaded', () => {
             is_owned: Boolean(isOwnedCheckbox?.checked),
             shelf_location: isOwnedCheckbox?.checked ? (document.getElementById('shelf_location')?.value.trim() || '') : '',
             lent_to: isOwnedCheckbox?.checked ? (document.getElementById('lent_to')?.value.trim() || '') : '',
+            borrowed_from: !isOwnedCheckbox?.checked ? (document.getElementById('borrowed_from')?.value.trim() || '') : '',
             published_year: document.getElementById('published_year').value,
             isbn: document.getElementById('isbn').value.trim(),
             start_date: document.getElementById('start_date').value,
