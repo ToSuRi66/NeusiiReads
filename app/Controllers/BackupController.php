@@ -40,6 +40,9 @@ final class BackupController extends Controller
         $backups = $this->backupService->listBackups();
         $trashedBooks = $this->bookModel->allTrashed();
         $activeBooks = $this->bookModel->all();
+        $activeCount = count($activeBooks);
+        $diagnostics = $this->backupService->getStorageDiagnostics();
+        $backupStatus = $this->backupService->getExternalBackupStatus($activeCount);
 
         $this->render('backups/index', [
             'pageTitle'    => 'Còpies de seguretat',
@@ -47,7 +50,9 @@ final class BackupController extends Controller
             'pageScripts'  => ['/assets/js/backups.js'],
             'backups'      => $backups,
             'trashedBooks' => $trashedBooks,
-            'activeCount'  => count($activeBooks),
+            'activeCount'  => $activeCount,
+            'diagnostics'  => $diagnostics,
+            'backupStatus' => $backupStatus,
         ]);
     }
 
@@ -58,6 +63,7 @@ final class BackupController extends Controller
     {
         try {
             $zipPath = $this->backupService->createFullZipExport();
+            $this->backupService->recordZipExport();
             register_shutdown_function(static function () use ($zipPath): void {
                 if (is_file($zipPath)) {
                     @unlink($zipPath);
@@ -191,6 +197,29 @@ final class BackupController extends Controller
             ]);
         } catch (Throwable $e) {
             $this->json(['error' => $e->getMessage()], 422);
+        }
+    }
+
+    /**
+     * POST /api/backups/cleanup-orphans -> Elimina portades locals no referenciades per cap llibre.
+     */
+    public function cleanupOrphans(): void
+    {
+        try {
+            $result = $this->backupService->cleanupOrphanCovers();
+            $count = $result['deleted_count'];
+            $message = $count === 0
+                ? 'No hi havia cap portada òrfena per eliminar.'
+                : ($count === 1
+                    ? sprintf('S’ha eliminat 1 portada òrfena (%s alliberats).', $result['freed_human'])
+                    : sprintf('S’han eliminat %d portades òrfenes (%s alliberats).', $count, $result['freed_human']));
+
+            $this->json([
+                'message' => $message,
+                'result'  => $result,
+            ]);
+        } catch (Throwable $e) {
+            $this->json(['error' => $e->getMessage()], 500);
         }
     }
 }

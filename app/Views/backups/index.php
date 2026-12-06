@@ -50,6 +50,18 @@ declare(strict_types=1);
                 <p class="text-sm text-ink-500 mt-1.5 leading-relaxed">
                     Inclou la base de dades completa (<strong><?= (int) $activeCount ?></strong> <?= (int) $activeCount === 1 ? 'llibre actiu' : 'llibres actius' ?>), totes les portades pujades manualment i un fitxer <code>diari_lectura.json</code> llegible per sempre.
                 </p>
+                <?php if (!empty($backupStatus)): ?>
+                    <p class="mt-2.5 text-xs <?= !empty($backupStatus['is_overdue']) ? 'text-amber-900 bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-lg inline-block' : 'text-ink-400' ?>">
+                        <?php if (!empty($backupStatus['last_export_human'])): ?>
+                            Darrera descàrrega externa: <strong><?= e((string) $backupStatus['last_export_human']) ?></strong>
+                            <?php if (isset($backupStatus['days_since'])): ?>
+                                (fa <?= (int) $backupStatus['days_since'] ?> <?= (int) $backupStatus['days_since'] === 1 ? 'dia' : 'dies' ?>)
+                            <?php endif; ?>
+                        <?php else: ?>
+                            Encara no s'ha registrat cap descàrrega externa <code>.zip</code>.
+                        <?php endif; ?>
+                    </p>
+                <?php endif; ?>
             </div>
             <div class="mt-5 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5">
                 <a href="/copies/descarregar-zip"
@@ -92,6 +104,65 @@ declare(strict_types=1);
             </form>
         </section>
     </div>
+
+    <!-- Diagnòstic d'emmagatzematge i neteja de portades òrfenes -->
+    <?php if (!empty($diagnostics)): ?>
+        <section class="bg-paper-50 border border-paper-300/90 rounded-2xl p-4 sm:p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-paper-200 mb-4">
+                <div class="min-w-0">
+                    <h2 class="font-serif text-xl sm:text-2xl font-semibold text-ink-900">Diagnòstic i emmagatzematge</h2>
+                    <p class="text-xs text-ink-400 mt-0.5">Espai ocupat dins <code>data/</code> i comprovació de portades sense ús</p>
+                </div>
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-paper-200 text-ink-700 shrink-0">
+                    Total: <?= e((string) $diagnostics['total_human']) ?>
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                <div class="rounded-xl bg-paper-100 border border-paper-300/80 p-3.5">
+                    <span class="block text-[11px] uppercase tracking-wider text-ink-400 font-semibold">Base de dades</span>
+                    <p class="font-serif text-xl font-semibold text-ink-900 mt-1"><?= e((string) $diagnostics['db_human']) ?></p>
+                    <span class="text-[11px] text-ink-400"><code>books.db</code> (inclòs WAL)</span>
+                </div>
+
+                <div class="rounded-xl bg-paper-100 border border-paper-300/80 p-3.5">
+                    <span class="block text-[11px] uppercase tracking-wider text-ink-400 font-semibold">Portades locals</span>
+                    <p class="font-serif text-xl font-semibold text-ink-900 mt-1"><?= e((string) $diagnostics['uploads_human']) ?></p>
+                    <span class="text-[11px] text-ink-400">
+                        <?= (int) $diagnostics['uploads_count'] ?> <?= (int) $diagnostics['uploads_count'] === 1 ? 'imatge' : 'imatges' ?> a <code>uploads/</code>
+                    </span>
+                </div>
+
+                <div class="rounded-xl bg-paper-100 border border-paper-300/80 p-3.5">
+                    <span class="block text-[11px] uppercase tracking-wider text-ink-400 font-semibold">Còpies locals</span>
+                    <p class="font-serif text-xl font-semibold text-ink-900 mt-1"><?= e((string) $diagnostics['backups_human']) ?></p>
+                    <span class="text-[11px] text-ink-400">
+                        <?= (int) $diagnostics['backups_count'] ?> <?= (int) $diagnostics['backups_count'] === 1 ? 'fitxer' : 'fitxers' ?> a <code>backups/</code>
+                    </span>
+                </div>
+            </div>
+
+            <div class="rounded-xl border border-paper-300/80 bg-paper-100/80 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <?php if ((int) $diagnostics['orphan_count'] === 0): ?>
+                    <div class="flex items-center gap-2 text-xs sm:text-sm text-forest-700">
+                        <span class="w-2 h-2 rounded-full bg-forest-600 shrink-0"></span>
+                        <span><strong>Tot net:</strong> no hi ha cap portada òrfena ocupant espai.</span>
+                    </div>
+                <?php else: ?>
+                    <div class="text-xs sm:text-sm text-ink-700">
+                        S'han detectat <strong><?= (int) $diagnostics['orphan_count'] ?> <?= (int) $diagnostics['orphan_count'] === 1 ? 'portada òrfena' : 'portades òrfenes' ?></strong>
+                        (<?= e((string) $diagnostics['orphan_human']) ?>) que ja no pertanyen a cap llibre actiu ni a la paperera.
+                    </div>
+                    <button type="button"
+                            id="cleanup-orphans-btn"
+                            data-orphan-count="<?= (int) $diagnostics['orphan_count'] ?>"
+                            class="px-3.5 py-2 rounded-xl border border-terracotta-200 bg-terracotta-50 text-terracotta-700 text-xs font-semibold hover:bg-terracotta-100 transition-colors shrink-0">
+                        Netejar portades òrfenes
+                    </button>
+                <?php endif; ?>
+            </div>
+        </section>
+    <?php endif; ?>
 
     <!-- Paperera de llibres eliminats -->
     <section class="bg-paper-50 border border-paper-300/90 rounded-2xl p-4 sm:p-6 shadow-sm">

@@ -136,4 +136,28 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
+
+    // 6. Netejar portades òrfenes (no referenciades per cap llibre actiu ni a la paperera)
+    const cleanupOrphansBtn = document.getElementById('cleanup-orphans-btn');
+    cleanupOrphansBtn?.addEventListener('click', async () => {
+        const count = Number(cleanupOrphansBtn.dataset.orphanCount || 0);
+        const confirmed = window.confirm(
+            `Vols eliminar ${count === 1 ? '1 portada òrfena' : `${count} portades òrfenes`} de data/uploads/? Cap llibre actiu ni de la paperera les fa servir.`
+        );
+        if (!confirmed) return;
+
+        const originalText = cleanupOrphansBtn.textContent;
+        cleanupOrphansBtn.disabled = true;
+        cleanupOrphansBtn.textContent = 'Netejant...';
+
+        try {
+            const res = await apiRequest('/api/backups/cleanup-orphans', { method: 'POST' });
+            showToast(res.message || 'Portades òrfenes netejades.');
+            setTimeout(() => window.location.reload(), 700);
+        } catch (err) {
+            showToast(err.message, 'error');
+            cleanupOrphansBtn.disabled = false;
+            cleanupOrphansBtn.textContent = originalText;
+        }
+    });
 });

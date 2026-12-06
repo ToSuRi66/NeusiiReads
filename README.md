@@ -54,24 +54,43 @@ Des de la pestanya **Còpies** (`/copies`) de la pròpia aplicació es pot:
 
 ## Arquitectura MVC del projecte
 
-- `public/`: única carpeta exposada per Apache (`DocumentRoot`), amb el **Front Controller** (`public/index.php`) i `public/assets/`.
+- `public/`: única carpeta exposada per Apache (`DocumentRoot`), amb el **Front Controller** (`public/index.php`) i `public/assets/` (incloent-hi `tailwind.css` compilat i tipografies offline a `public/assets/fonts/`).
 - `app/Core/`: nucli MVC (`Database.php`, `Router.php`, `Controller.php`).
-- `app/Models/`: accés a dades PDO i serveis (`Book.php`, `Quote.php`, `BackupService.php`).
-- `app/Controllers/`: controladors HTML, API REST, portades i còpies (`BookController.php`, `ApiBookController.php`, `ApiQuoteController.php`, `UploadController.php`, `BackupController.php`).
-- `app/Views/`: plantilles HTML5 amb escapat XSS `e()` (`layouts/`, `partials/`, `books/`, `backups/`).
+- `app/Models/`: accés a dades PDO i serveis (`Book.php`, `Quote.php`, `ReadingGoal.php`, `StatsService.php`, `CoverStorage.php`, `BackupService.php`).
+- `app/Controllers/`: controladors HTML, API REST, cerca externa, estadístiques, portades i còpies (`BookController.php`, `StatsController.php`, `ApiBookController.php`, `ApiBookSearchController.php`, `ApiGoalController.php`, `ApiQuoteController.php`, `UploadController.php`, `BackupController.php`).
+- `app/Views/`: plantilles HTML5 amb escapat XSS `e()` (`layouts/`, `partials/`, `books/`, `stats/`, `backups/`).
 - `config/`: migracions automàtiques amb còpia prèvia (`migrate.php`) i funcions auxiliars (`helpers.php`).
+- `scripts/`: scripts auxiliars de manteniment (`build-css.ps1` / `build-css.sh`).
 
-## Flux de branques Git (seguretat en actualitzacions)
+## Desenvolupament i manteniment
+
+### Recompilar Tailwind CSS (sense instal·lar Node)
+Sempre que afegeixis classes noves de Tailwind a `app/Views/` o `public/assets/js/`, recompila `public/assets/css/tailwind.css`:
+- **Windows (PowerShell):** `.\scripts\build-css.ps1`
+- **Mac / Linux:** `./scripts/build-css.sh`
+
+### Migracions manuals fora de Docker
+Dins Docker, `entrypoint.sh` executa automàticament les migracions (amb còpia prèvia `premigracio_*.db`) en cada arrencada. En canvi, `public/index.php` només crida `runMigrations()` si encara no existeix `data/books.db`. Si proves una migració nova **fora de Docker** contra una base de dades existent, executa manualment:
+```bash
+php config/migrate.php
+```
+
+## Flux de branques Git i *checklist* de release
 
 - **`main` (producció / versió estable):** és l'única branca d'on descarreguen les actualitzacions els scripts `obrir-journal.bat` i `obrir-journal.command` (`git pull --ff-only origin main`). Només s'hi pugen versions provades.
 - **`develop` (desenvolupament):** branca de treball habitual per fer proves, millores i noves funcionalitats sense afectar mai la versió que fa servir la usuària.
 
-### Com publicar una versió nova de `develop` a `main`
-Quan hagis provat els canvis a `develop` i vulguis que estiguin disponibles per a la usuària:
+### Checklist abans de publicar una versió nova (`develop` → `main`)
+1. Si s'han afegit classes Tailwind noves, recompilar `public/assets/css/tailwind.css` (`.\scripts\build-css.ps1`).
+2. Reconstruir el contenidor (`docker compose up -d --build`) i verificar als logs que les migracions s'han aplicat sense errors.
+3. Passar comprovació de sintaxi PHP (`docker exec neusiireads sh -c "find app config public -name '*.php' -exec php -l {} +"`) i provar les rutes principals.
+4. Sincronitzar `main`, fer el merge, etiquetar i pujar:
 ```bash
 git checkout main
+git pull --ff-only origin main
 git merge develop
-git push origin main
+git tag -a vX.Y.Z -m "vX.Y.Z"
+git push origin main --tags
 git checkout develop
 ```
 Després, quan la usuària obri `obrir-journal.bat` (o `.command`), rebrà l'actualització automàticament amb còpia de seguretat prèvia i migracions.

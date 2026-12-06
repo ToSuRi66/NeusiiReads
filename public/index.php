@@ -93,6 +93,7 @@ $router->delete('/api/uploads/{filename}', [UploadController::class, 'destroy'])
 $router->post('/api/backups', [BackupController::class, 'createManual']);
 $router->post('/api/backups/restore-upload', [BackupController::class, 'restoreUpload']);
 $router->post('/api/backups/restore-local', [BackupController::class, 'restoreLocal']);
+$router->post('/api/backups/cleanup-orphans', [BackupController::class, 'cleanupOrphans']);
 
 // 4. Despatxem la petició HTTP actual
 $router->dispatch(

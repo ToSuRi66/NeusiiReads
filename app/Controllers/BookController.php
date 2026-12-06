@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Controller;
+use App\Models\BackupService;
 use App\Models\Book;
 use App\Models\Quote;
 use App\Models\ReadingGoal;
@@ -20,12 +21,14 @@ final class BookController extends Controller
     private Book $bookModel;
     private Quote $quoteModel;
     private ReadingGoal $goalModel;
+    private BackupService $backupService;
 
     public function __construct()
     {
         $this->bookModel = new Book();
         $this->quoteModel = new Quote();
         $this->goalModel = new ReadingGoal();
+        $this->backupService = new BackupService();
     }
 
     /**
@@ -36,14 +39,16 @@ final class BookController extends Controller
         $books = $this->bookModel->all();
         $stats = $this->bookModel->computeStats($books);
         $annualGoal = $this->goalModel->findByYear((int) $stats['current_year']);
+        $backupStatus = $this->backupService->getExternalBackupStatus(count($books));
 
         $this->render('books/index', [
-            'pageTitle'   => 'Prestatgeria',
-            'activeNav'   => 'shelf',
-            'pageScripts' => ['/assets/js/shelf.js'],
-            'books'       => $books,
-            'stats'       => $stats,
-            'annualGoal'  => $annualGoal,
+            'pageTitle'    => 'Prestatgeria',
+            'activeNav'    => 'shelf',
+            'pageScripts'  => ['/assets/js/shelf.js'],
+            'books'        => $books,
+            'stats'        => $stats,
+            'annualGoal'   => $annualGoal,
+            'backupStatus' => $backupStatus,
         ]);
     }
 

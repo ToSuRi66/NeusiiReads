@@ -239,4 +239,73 @@ document.addEventListener('DOMContentLoaded', () => {
     sortSelect?.addEventListener('change', applyFiltersAndSort);
     resetBtn?.addEventListener('click', resetAllFilters);
     emptyResetBtn?.addEventListener('click', resetAllFilters);
+
+    // --- Interruptor de vista Graella / Llista compacta ---
+    const VIEW_STORAGE_KEY = 'neusiireads_shelf_view';
+    const viewButtons = Array.from(document.querySelectorAll('[data-shelf-view]'));
+
+    function applyShelfView(mode) {
+        const isList = mode === 'list';
+        grid.classList.toggle('shelf-list-view', isList);
+
+        viewButtons.forEach((btn) => {
+            const active = btn.dataset.shelfView === (isList ? 'list' : 'grid');
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+            btn.className = active
+                ? 'p-1.5 rounded-lg text-paper-50 bg-forest-600 shadow-sm transition-colors'
+                : 'p-1.5 rounded-lg text-ink-500 hover:text-ink-900 transition-colors';
+        });
+
+        try {
+            localStorage.setItem(VIEW_STORAGE_KEY, isList ? 'list' : 'grid');
+        } catch (_) {}
+    }
+
+    if (viewButtons.length > 0) {
+        let savedView = 'grid';
+        try {
+            if (localStorage.getItem(VIEW_STORAGE_KEY) === 'list') {
+                savedView = 'list';
+            }
+        } catch (_) {}
+        applyShelfView(savedView);
+
+        viewButtons.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                applyShelfView(btn.dataset.shelfView || 'grid');
+            });
+        });
+    }
+
+    // --- Recordatori discret de còpia externa (.zip) amb ajornament de 7 dies ---
+    const reminderBanner = document.getElementById('backup-reminder-banner');
+    const reminderDismiss = document.getElementById('backup-reminder-dismiss');
+    const reminderDownload = document.getElementById('backup-reminder-download');
+    const SNOOZE_KEY = 'neusiireads_backup_reminder_snooze_until';
+
+    if (reminderBanner) {
+        let snoozed = false;
+        try {
+            const until = Number(localStorage.getItem(SNOOZE_KEY) || 0);
+            if (until > Date.now()) {
+                snoozed = true;
+            }
+        } catch (_) {}
+
+        if (!snoozed) {
+            reminderBanner.classList.remove('hidden');
+        }
+
+        reminderDismiss?.addEventListener('click', () => {
+            reminderBanner.classList.add('hidden');
+            try {
+                const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+                localStorage.setItem(SNOOZE_KEY, String(Date.now() + sevenDaysMs));
+            } catch (_) {}
+        });
+
+        reminderDownload?.addEventListener('click', () => {
+            reminderBanner.classList.add('hidden');
+        });
+    }
 });

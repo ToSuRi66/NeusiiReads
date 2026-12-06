@@ -31,18 +31,18 @@ Full de ruta d'idees, millores i tasques pendents per evolucionar el diari de le
 
 - [x] **Autoguardat discret de ressenyes i notes:** desar automàticament els canvis mentre s'escriu a la fitxa del llibre (amb *debounce* de 900 ms, `keepalive` en tancar/canviar d'app i indicador «Guardant… / Guardat»).
 - [x] **Mode lectura nocturna (tema fosc càlid):** paleta sèpia/fosc suau amb variables CSS, botó lluna/sol a la barra superior, detecció inicial sense *flash* blanc i preferència guardada a `localStorage`.
-- [ ] **Tipografies autoallotjades (100% offline):** incloure `Newsreader` i `DM Sans` en local (`public/assets/fonts/`) per no dependre tampoc de Google Fonts sense connexió.
-- [ ] **Vista compacta / llista a la prestatgeria:** interruptor entre graella de portades i vista de taula/llista per a biblioteques grans.
-- [ ] **Recordatori discret de còpia externa (`.zip`):** avís suau quan faci més de 30 dies que no es descarrega una còpia al núvol o USB.
+- [x] **Tipografies autoallotjades (100% offline):** `Newsreader` i `DM Sans` (`latin` + `latin-ext` en format `.woff2`) servides en local des de `public/assets/fonts/` i `public/assets/css/fonts.css`, sense dependència de Google Fonts.
+- [x] **Vista compacta / llista a la prestatgeria:** interruptor ràpid Graella / Llista a la barra de filtres amb preferència guardada a `localStorage`.
+- [x] **Recordatori discret de còpia externa (`.zip`):** avís suau i ajornable (7 dies) a la prestatgeria i a `/copies` quan fa més de 30 dies sense descarregar una còpia externa `.zip`.
 
 ## Tècnic, manteniment i qualitat
 
 - [x] **Suport `HEAD` al `Router`:** les peticions `HEAD` sobre rutes `GET` responen `200 OK` sense cos (útil per a *healthchecks* i `curl -I`).
 - [ ] **Tests automatitzats:** suite de proves CLI en PHP dins Docker per verificar automàticament Models, API REST, CSRF, migracions i restauració de `.zip` abans de cada release.
-- [ ] **Eina de neteja i diagnòstic a `/copies`:** mostrar l'espai ocupat per `books.db`, `uploads/` i `backups/`, i botó per netejar portades òrfenes si n'hi hagués.
-- [ ] **Ordre de compilació de Tailwind documentat:** script curt per recompilar `public/assets/css/tailwind.css` via Docker sempre que s'afegeixin classes Tailwind noves a `app/Views/` o `public/assets/js/`.
-- [ ] **Sincronitzar branca local `main` i *checklist* de release:** actualitzar la branca local `main` amb `origin/main` (`git checkout main && git pull --ff-only origin main && git checkout develop`) i recordar verificar la compilació de Tailwind i les migracions abans de cada nou tag.
-- [ ] **Documentar migracions manuals fora de Docker:** recordar que com que `public/index.php` només executa `runMigrations()` si falta `books.db`, en provar una migració nova fora de Docker amb una BD existent cal llançar `php config/migrate.php` manualment.
+- [x] **Eina de neteja i diagnòstic a `/copies`:** mostra l'espai ocupat per `books.db`, `uploads/` i `backups/`, detecta portades òrfenes (respectant la paperera) i permet netejar-les amb un clic (`POST /api/backups/cleanup-orphans`).
+- [x] **Ordre de compilació de Tailwind documentat:** afegits `scripts/build-css.ps1`, `scripts/build-css.sh` i instruccions al `README.md`.
+- [x] **Sincronitzar branca local `main` i *checklist* de release:** documentat el *checklist* complet de release al `README.md` i branca `main` sincronitzada.
+- [x] **Documentar migracions manuals fora de Docker:** documentat `php config/migrate.php` al `README.md`.
 - [x] **Consistència d'error `413` a `UploadController::store()`:** comprovació de `CONTENT_LENGTH > 0` quan `$_FILES['cover']` arriba buit per retornar un missatge clar `413` si se supera `post_max_size`.
 
 ## Visió a llarg termini (versió pública / comunitat)

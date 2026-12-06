@@ -28,6 +28,8 @@ final class BackupService
 {
     private const MAX_AUTO_BACKUPS = 15;
     private const MAX_COVER_BYTES = 8 * 1024 * 1024; // 8 MB
+    private const ZIP_REMINDER_DAYS = 30;
+    private const LAST_ZIP_MARKER = '.last_zip_export';
     private const ALLOWED_COVER_MIMES = [
         'image/jpeg',
         'image/png',
@@ -347,6 +349,202 @@ final class BackupService
             'books_restored' => $this->countLiveBooks(),
             'safety_backup'  => $safetyBackup,
         ];
+    }
+
+    /**
+     * Registra la data/hora actual com a darrera descàrrega de còpia externa `.zip`.
+     */
+    public function recordZipExport(): void
+    {
+        $backupsDir = Database::getBackupsDir();
+        if (!is_dir($backupsDir)) {
+            @mkdir($backupsDir, 0775, true);
+        }
+        $markerPath = $backupsDir . DIRECTORY_SEPARATOR . self::LAST_ZIP_MARKER;
+        @file_put_contents($markerPath, (string) time(), LOCK_EX);
+    }
+
+    /**
+     * Retorna l'estat de la darrera còpia externa `.zip` per al recordatori discret (>30 dies).
+     *
+     * @return array{
+     *     last_export_timestamp: ?int,
+     *     last_export_human: ?string,
+     *     days_since: ?int,
+     *     is_overdue: bool,
+     *     never_exported: bool,
+     *     threshold_days: int
+     * }
+     */
+    public function getExternalBackupStatus(?int $activeBooksCount = null): array
+    {
+        $markerPath = Database::getBackupsDir() . DIRECTORY_SEPARATOR . self::LAST_ZIP_MARKER;
+        $lastTs = null;
+
+        if (is_file($markerPath)) {
+            $raw = trim((string) @file_get_contents($markerPath));
+            if ($raw !== '' && ctype_digit($raw)) {
+                $val = (int) $raw;
+                if ($val > 0) {
+                    $lastTs = $val;
+                }
+            }
+        }
+
+        $count = $activeBooksCount ?? $this->countLiveBooks();
+        $daysSince = $lastTs !== null ? max(0, (int) floor((time() - $lastTs) / 86400)) : null;
+        $isOverdue = ($count > 0) && ($lastTs === null || $daysSince >= self::ZIP_REMINDER_DAYS);
+
+        return [
+            'last_export_timestamp' => $lastTs,
+            'last_export_human'     => $lastTs !== null ? date('d/m/Y H:i', $lastTs) : null,
+            'days_since'            => $daysSince,
+            'is_overdue'            => $isOverdue,
+            'never_exported'        => $lastTs === null,
+            'threshold_days'        => self::ZIP_REMINDER_DAYS,
+        ];
+    }
+
+    /**
+     * Calcula l'espai en disc de la BD, portades i còpies locals, i detecta portades òrfenes.
+     *
+     * @return array<string, mixed>
+     */
+    public function getStorageDiagnostics(): array
+    {
+        $dbPath = Database::getDatabasePath();
+        $dbBytes = 0;
+        foreach ([$dbPath, $dbPath . '-wal', $dbPath . '-shm'] as $candidate) {
+            if (is_file($candidate)) {
+                $dbBytes += (int) (filesize($candidate) ?: 0);
+            }
+        }
+
+        $uploadsDir = Database::getUploadsDir();
+        $uploadsBytes = 0;
+        $uploadsCount = 0;
+        if (is_dir($uploadsDir)) {
+            foreach (scandir($uploadsDir) ?: [] as $file) {
+                if ($file === '.' || $file === '..') {
+                    continue;
+                }
+                $full = $uploadsDir . DIRECTORY_SEPARATOR . $file;
+                if (is_file($full) && preg_match('/^[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp|gif)$/i', $file)) {
+                    $uploadsBytes += (int) (filesize($full) ?: 0);
+                    $uploadsCount++;
+                }
+            }
+        }
+
+        $backupsDir = Database::getBackupsDir();
+        $backupsBytes = 0;
+        $backupsCount = 0;
+        if (is_dir($backupsDir)) {
+            foreach (glob($backupsDir . DIRECTORY_SEPARATOR . '*.db') ?: [] as $full) {
+                if (is_file($full)) {
+                    $backupsBytes += (int) (filesize($full) ?: 0);
+                    $backupsCount++;
+                }
+            }
+        }
+
+        $orphans = $this->findOrphanCovers();
+        $orphanBytes = 0;
+        foreach ($orphans as $o) {
+            $orphanBytes += $o['size'];
+        }
+
+        $totalBytes = $dbBytes + $uploadsBytes + $backupsBytes;
+
+        return [
+            'db_bytes'      => $dbBytes,
+            'db_human'      => $this->formatBytes($dbBytes),
+            'uploads_bytes' => $uploadsBytes,
+            'uploads_human' => $this->formatBytes($uploadsBytes),
+            'uploads_count' => $uploadsCount,
+            'backups_bytes' => $backupsBytes,
+            'backups_human' => $this->formatBytes($backupsBytes),
+            'backups_count' => $backupsCount,
+            'total_bytes'   => $totalBytes,
+            'total_human'   => $this->formatBytes($totalBytes),
+            'orphan_count'  => count($orphans),
+            'orphan_bytes'  => $orphanBytes,
+            'orphan_human'  => $this->formatBytes($orphanBytes),
+        ];
+    }
+
+    /**
+     * Elimina de forma segura les portades locals de `data/uploads/` que no referencia cap llibre (ni actiu ni a la paperera).
+     *
+     * @return array{deleted_count: int, freed_bytes: int, freed_human: string}
+     */
+    public function cleanupOrphanCovers(): array
+    {
+        $orphans = $this->findOrphanCovers();
+        $deletedCount = 0;
+        $freedBytes = 0;
+
+        foreach ($orphans as $orphan) {
+            if (is_file($orphan['path']) && @unlink($orphan['path'])) {
+                $deletedCount++;
+                $freedBytes += $orphan['size'];
+            }
+        }
+
+        return [
+            'deleted_count' => $deletedCount,
+            'freed_bytes'   => $freedBytes,
+            'freed_human'   => $this->formatBytes($freedBytes),
+        ];
+    }
+
+    /**
+     * Llista els fitxers d'imatge a `data/uploads/` que no consten a cap fila de `books` (incloses les de la paperera).
+     *
+     * @return array<int, array{filename: string, path: string, size: int}>
+     */
+    private function findOrphanCovers(): array
+    {
+        $uploadsDir = Database::getUploadsDir();
+        if (!is_dir($uploadsDir)) {
+            return [];
+        }
+
+        $pdo = Database::getConnection();
+        $rows = $pdo
+            ->query("SELECT DISTINCT cover_url FROM books WHERE cover_url IS NOT NULL AND cover_url != ''")
+            ->fetchAll(PDO::FETCH_COLUMN);
+
+        $referenced = [];
+        foreach ($rows as $url) {
+            $urlStr = (string) $url;
+            if (preg_match('#^/(?:data/)?uploads/([a-zA-Z0-9_-]+\.(?:jpg|jpeg|png|webp|gif))$#i', $urlStr, $m)) {
+                $referenced[strtolower($m[1])] = true;
+            }
+        }
+
+        $orphans = [];
+        foreach (scandir($uploadsDir) ?: [] as $file) {
+            if ($file === '.' || $file === '..') {
+                continue;
+            }
+            if (!preg_match('/^[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp|gif)$/i', $file)) {
+                continue;
+            }
+            if (isset($referenced[strtolower($file)])) {
+                continue;
+            }
+            $fullPath = $uploadsDir . DIRECTORY_SEPARATOR . $file;
+            if (is_file($fullPath)) {
+                $orphans[] = [
+                    'filename' => $file,
+                    'path'     => $fullPath,
+                    'size'     => (int) (filesize($fullPath) ?: 0),
+                ];
+            }
+        }
+
+        return $orphans;
     }
 
     /**

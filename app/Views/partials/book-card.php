@@ -42,9 +42,9 @@ $paletteClass = $fallbackPalettes[$id % count($fallbackPalettes)];
     data-end-date="<?= e($endDate) ?>"
     data-updated-at="<?= e($updatedAt) ?>"
 >
-    <a href="/llibres/<?= $id ?>" class="flex flex-col flex-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-600 rounded-2xl">
+    <a href="/llibres/<?= $id ?>" class="book-card-link flex flex-col flex-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-600 rounded-2xl">
         <!-- Portada en proporció 2:3 -->
-        <div class="relative aspect-[2/3] w-full bg-paper-200 overflow-hidden book-cover-frame">
+        <div class="book-card-cover relative aspect-[2/3] w-full bg-paper-200 overflow-hidden book-cover-frame">
             <?php if ($coverUrl !== ''): ?>
                 <img
                     src="<?= e($coverUrl) ?>"
@@ -72,16 +72,23 @@ $paletteClass = $fallbackPalettes[$id % count($fallbackPalettes)];
                 </div>
             <?php endif; ?>
 
-            <!-- Etiqueta d'estat superposada -->
-            <span class="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-medium border shadow-sm backdrop-blur-sm <?= e($statusMeta['badge_class']) ?>">
+            <!-- Etiqueta d'estat superposada (en vista graella) -->
+            <span class="book-card-overlay-badge absolute top-2 left-2 sm:top-2.5 sm:left-2.5 inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-medium border shadow-sm backdrop-blur-sm <?= e($statusMeta['badge_class']) ?>">
                 <span class="w-1.5 h-1.5 rounded-full <?= e($statusMeta['dot_class']) ?>"></span>
                 <?= e($statusMeta['label']) ?>
             </span>
         </div>
 
         <!-- Informació principal de la targeta -->
-        <div class="p-3 sm:p-4 flex flex-col flex-1 justify-between gap-2">
-            <div>
+        <div class="book-card-body p-3 sm:p-4 flex flex-col flex-1 justify-between gap-2 min-w-0">
+            <div class="book-card-heading min-w-0">
+                <div class="book-card-list-status hidden items-center gap-1.5 mb-1">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border <?= e($statusMeta['badge_class']) ?>">
+                        <span class="w-1.5 h-1.5 rounded-full <?= e($statusMeta['dot_class']) ?>"></span>
+                        <?= e($statusMeta['label']) ?>
+                    </span>
+                    <span class="text-[11px] text-ink-400"><?= e($formatLabel) ?></span>
+                </div>
                 <h2 class="font-serif text-[15px] sm:text-[17px] font-semibold text-ink-900 leading-snug line-clamp-2 group-hover:text-forest-700 transition-colors">
                     <?= e($title) ?>
                 </h2>
@@ -90,10 +97,10 @@ $paletteClass = $fallbackPalettes[$id % count($fallbackPalettes)];
                 </p>
             </div>
 
-            <div class="pt-2 border-t border-paper-200 flex flex-col gap-1.5">
+            <div class="book-card-meta pt-2 border-t border-paper-200 flex flex-col gap-1.5">
                 <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                     <?= renderStarsHtml($rating, 'w-3.5 h-3.5') ?>
-                    <span class="text-[10px] sm:text-[11px] text-ink-400 shrink-0"><?= e($formatLabel) ?></span>
+                    <span class="book-card-grid-format text-[10px] sm:text-[11px] text-ink-400 shrink-0"><?= e($formatLabel) ?></span>
                 </div>
 
                 <?php if (!empty($genresList)): ?>

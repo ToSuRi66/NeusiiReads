@@ -126,25 +126,94 @@ declare(strict_types=1);
     </div>
 </section>
 
+<!-- Recordatori discret de còpia externa (.zip) si fa més de 30 dies -->
+<?php if (!empty($backupStatus['is_overdue'])): ?>
+    <section id="backup-reminder-banner"
+             class="hidden mb-5 bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs sm:text-sm">
+        <div class="flex items-start sm:items-center gap-2.5 min-w-0">
+            <span class="w-7 h-7 rounded-lg bg-amberstar-500/15 text-amberstar-500 inline-flex items-center justify-center shrink-0 mt-0.5 sm:mt-0" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+                    <line x1="12" x2="12" y1="8" y2="12"/>
+                    <line x1="12" x2="12.01" y1="16" y2="16"/>
+                </svg>
+            </span>
+            <p class="text-amber-900 leading-snug">
+                <?php if (!empty($backupStatus['never_exported'])): ?>
+                    <strong>Consell de seguretat:</strong> encara no has descarregat cap còpia externa <code>.zip</code> per guardar-la al núvol o a un USB.
+                <?php else: ?>
+                    <strong>Recordatori de còpia:</strong> fa <strong><?= (int) $backupStatus['days_since'] ?> dies</strong> que no descarregues una còpia externa <code>.zip</code> (darrera: <?= e((string) $backupStatus['last_export_human']) ?>).
+                <?php endif; ?>
+            </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+            <a href="/copies/descarregar-zip"
+               id="backup-reminder-download"
+               class="px-3 py-1.5 rounded-lg bg-forest-600 text-paper-50 text-xs font-medium hover:bg-forest-700 transition-colors">
+                Descarregar .zip
+            </a>
+            <button type="button"
+                    id="backup-reminder-dismiss"
+                    title="Recordar-m'ho d'aquí a 7 dies"
+                    aria-label="Tancar recordatori"
+                    class="w-7 h-7 rounded-lg text-amber-900/70 hover:text-amber-900 hover:bg-paper-50/40 inline-flex items-center justify-center transition-colors">
+                ×
+            </button>
+        </div>
+    </section>
+<?php endif; ?>
+
 <!-- Barra de filtres i cerca en temps real -->
 <section class="bg-paper-50 border border-paper-300/90 rounded-2xl p-3.5 sm:p-5 shadow-sm mb-5 sm:mb-7" aria-label="Filtres de la prestatgeria">
-    <div class="flex items-center gap-2 pb-3.5 border-b border-paper-200 overflow-x-auto no-scrollbar sm:flex-wrap sm:overflow-visible" role="tablist" aria-label="Filtrar per estat">
-        <button type="button"
-                data-status-filter="ALL"
-                class="status-pill active shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-colors bg-forest-600 text-paper-50 border-forest-600">
-            <span>Tots</span>
-            <span data-pill-count class="px-1.5 py-0.5 rounded-full text-[11px] bg-paper-50/20 text-paper-50"><?= (int) $stats['total_books'] ?></span>
-        </button>
-
-        <?php foreach (BOOK_STATUSES as $statusKey => $meta): ?>
+    <div class="flex items-center justify-between gap-2 pb-3.5 border-b border-paper-200">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar sm:flex-wrap sm:overflow-visible flex-1 min-w-0" role="tablist" aria-label="Filtrar per estat">
             <button type="button"
-                    data-status-filter="<?= e($statusKey) ?>"
-                    class="status-pill shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-colors bg-paper-100 text-ink-700 border-paper-300 hover:bg-paper-200">
-                <span class="w-1.5 h-1.5 rounded-full <?= e($meta['dot_class']) ?>"></span>
-                <span><?= e($meta['label']) ?></span>
-                <span data-pill-count class="px-1.5 py-0.5 rounded-full text-[11px] bg-paper-200 text-ink-500"><?= (int) ($stats['counts_by_status'][$statusKey] ?? 0) ?></span>
+                    data-status-filter="ALL"
+                    class="status-pill active shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-colors bg-forest-600 text-paper-50 border-forest-600">
+                <span>Tots</span>
+                <span data-pill-count class="px-1.5 py-0.5 rounded-full text-[11px] bg-paper-50/20 text-paper-50"><?= (int) $stats['total_books'] ?></span>
             </button>
-        <?php endforeach; ?>
+
+            <?php foreach (BOOK_STATUSES as $statusKey => $meta): ?>
+                <button type="button"
+                        data-status-filter="<?= e($statusKey) ?>"
+                        class="status-pill shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-colors bg-paper-100 text-ink-700 border-paper-300 hover:bg-paper-200">
+                    <span class="w-1.5 h-1.5 rounded-full <?= e($meta['dot_class']) ?>"></span>
+                    <span><?= e($meta['label']) ?></span>
+                    <span data-pill-count class="px-1.5 py-0.5 rounded-full text-[11px] bg-paper-200 text-ink-500"><?= (int) ($stats['counts_by_status'][$statusKey] ?? 0) ?></span>
+                </button>
+            <?php endforeach; ?>
+        </div>
+
+        <!-- Interruptor vista graella / llista compacta -->
+        <div class="inline-flex items-center p-0.5 rounded-xl bg-paper-200/80 border border-paper-300/80 shrink-0" role="group" aria-label="Format de visualització">
+            <button type="button"
+                    data-shelf-view="grid"
+                    aria-pressed="true"
+                    title="Vista en graella de portades"
+                    class="p-1.5 rounded-lg text-paper-50 bg-forest-600 shadow-sm transition-colors">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="7" height="7" x="3" y="3" rx="1"/>
+                    <rect width="7" height="7" x="14" y="3" rx="1"/>
+                    <rect width="7" height="7" x="14" y="14" rx="1"/>
+                    <rect width="7" height="7" x="3" y="14" rx="1"/>
+                </svg>
+            </button>
+            <button type="button"
+                    data-shelf-view="list"
+                    aria-pressed="false"
+                    title="Vista compacta en llista"
+                    class="p-1.5 rounded-lg text-ink-500 hover:text-ink-900 transition-colors">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="8" x2="21" y1="6" y2="6"/>
+                    <line x1="8" x2="21" y1="12" y2="12"/>
+                    <line x1="8" x2="21" y1="18" y2="18"/>
+                    <line x1="3" x2="3.01" y1="6" y2="6"/>
+                    <line x1="3" x2="3.01" y1="12" y2="12"/>
+                    <line x1="3" x2="3.01" y1="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
     </div>
 
     <div class="grid grid-cols-2 lg:grid-cols-12 gap-2.5 sm:gap-3 pt-3.5">
