@@ -154,6 +154,25 @@ $backUrl       = $isEditing ? '/llibres/' . (int) $book['id'] : '/';
 
                 <!-- Columna de camps principals -->
                 <div class="md:col-span-8 space-y-4">
+                    <!-- Avís discret de possible duplicat (es mostra automàticament si coincideix ISBN o títol/autor) -->
+                    <div id="duplicate-warning-banner"
+                         class="hidden rounded-2xl border border-amber-200 bg-amber-50 p-3.5 sm:p-4 text-xs sm:text-sm text-amber-900 space-y-2"
+                         role="status"
+                         aria-live="polite">
+                        <div class="flex items-start gap-2.5">
+                            <svg class="w-4 h-4 text-amberstar-500 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                                <path d="M12 9v4"/>
+                                <path d="M12 17h.01"/>
+                            </svg>
+                            <div class="min-w-0 flex-1">
+                                <p class="font-semibold">Possible llibre duplicat detectat</p>
+                                <p class="text-xs opacity-90 mt-0.5">Aquest títol o ISBN ja apareix a la teva biblioteca (pots continuar igualment si és una altra edició):</p>
+                                <ul id="duplicate-warning-list" class="mt-2 space-y-1.5"></ul>
+                            </div>
+                        </div>
+                    </div>
+
                     <div>
                         <label for="title" class="block text-sm font-medium text-ink-700 mb-1">
                             Títol <span class="text-terracotta-600">*</span>

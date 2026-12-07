@@ -160,6 +160,34 @@ final class ApiBookController extends Controller
         }
     }
 
+    /**
+     * GET /api/books/duplicates -> Detecta possibles duplicats per ISBN o títol/autor.
+     */
+    public function duplicates(): void
+    {
+        $isbn = isset($_GET['isbn']) ? (string) $_GET['isbn'] : null;
+        $title = isset($_GET['title']) ? (string) $_GET['title'] : null;
+        $author = isset($_GET['author']) ? (string) $_GET['author'] : null;
+        $excludeRaw = isset($_GET['exclude_id']) ? trim((string) $_GET['exclude_id']) : '';
+        $excludeId = ($excludeRaw !== '' && ctype_digit($excludeRaw)) ? (int) $excludeRaw : null;
+
+        $matches = $this->bookModel->findPossibleDuplicates($isbn, $title, $author, $excludeId);
+        $this->json(['duplicates' => $matches]);
+    }
+
+    /**
+     * GET /api/search?q=... -> Cerca global ràpida (llibres, sagues, cites i ubicacions de casa).
+     */
+    public function globalSearch(): void
+    {
+        $q = isset($_GET['q']) ? trim((string) $_GET['q']) : '';
+        $results = $this->bookModel->globalSearch($q);
+        $this->json([
+            'query'   => $q,
+            'results' => $results,
+        ]);
+    }
+
     private function saveUpdate(string $id, bool $partial): void
     {
         try {

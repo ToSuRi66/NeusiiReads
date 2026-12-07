@@ -34,6 +34,9 @@ Full de ruta d'idees, millores i tasques pendents per evolucionar el diari de le
 - [x] **Tipografies autoallotjades (100% offline):** `Newsreader` i `DM Sans` (`latin` + `latin-ext` en format `.woff2`) servides en local des de `public/assets/fonts/` i `public/assets/css/fonts.css`, sense dependència de Google Fonts.
 - [x] **Vista compacta / llista a la prestatgeria:** interruptor ràpid Graella / Llista a la barra de filtres amb preferència guardada a `localStorage`.
 - [x] **Recordatori discret de còpia externa (`.zip`):** avís suau i ajornable (7 dies) a la prestatgeria i a `/copies` quan fa més de 30 dies sense descarregar una còpia externa `.zip`.
+- [x] **Selector de paletes i configuració d'aparença:** modal accessible des de la capçalera per triar entre 5 paletes de color (*Turquesa `#27D3F5`*, *Paper i Bosc*, *Lavanda*, *Corall* i *Maragda*) i mode clar/nocturn amb aplicació instantània sense flash.
+- [x] **Cerca global ràpida (`Ctrl+K`):** cercador unificat des de qualsevol pàgina per trobar alhora llibres, sagues, cites i ubicacions de casa (`GET /api/search`) amb navegació per teclat.
+- [x] **Detecció automàtica de duplicats (`/llibres/nou`):** avís discret en temps real en escriure o importar un llibre si ja existeix el mateix ISBN o títol/autor al diari, a `/casa` o a la paperera (`GET /api/books/duplicates`).
 
 ## Tècnic, manteniment i qualitat
 

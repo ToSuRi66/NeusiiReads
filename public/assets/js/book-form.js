@@ -86,6 +86,84 @@ document.addEventListener('DOMContentLoaded', () => {
         borrowedWrap?.classList.toggle('hidden', isOwnedCheckbox.checked);
     });
 
+    // --- Detecció automàtica de possibles duplicats per ISBN o títol/autor ---
+    const titleInput = document.getElementById('title');
+    const authorInput = document.getElementById('author');
+    const isbnInput = document.getElementById('isbn');
+    const dupBanner = document.getElementById('duplicate-warning-banner');
+    const dupList = document.getElementById('duplicate-warning-list');
+    let dupTimer = null;
+    let lastDupKey = '';
+
+    async function checkDuplicatesNow() {
+        if (!dupBanner || !dupList) return;
+        const titleVal = titleInput?.value.trim() || '';
+        const authorVal = authorInput?.value.trim() || '';
+        const isbnVal = isbnInput?.value.trim() || '';
+        const cleanIsbn = isbnVal.replace(/[^0-9Xx]/g, '');
+
+        if (cleanIsbn.length < 10 && titleVal.length < 3) {
+            dupBanner.classList.add('hidden');
+            dupList.innerHTML = '';
+            lastDupKey = '';
+            return;
+        }
+
+        const key = `${cleanIsbn}|${titleVal.toLowerCase()}|${authorVal.toLowerCase()}`;
+        if (key === lastDupKey) return;
+        lastDupKey = key;
+
+        try {
+            const params = new URLSearchParams();
+            if (isbnVal) params.set('isbn', isbnVal);
+            if (titleVal) params.set('title', titleVal);
+            if (authorVal) params.set('author', authorVal);
+            if (mode === 'edit' && bookId) params.set('exclude_id', bookId);
+
+            const data = await apiRequest(`/api/books/duplicates?${params.toString()}`);
+            const dups = Array.isArray(data.duplicates) ? data.duplicates : [];
+
+            if (dups.length === 0) {
+                dupBanner.classList.add('hidden');
+                dupList.innerHTML = '';
+                return;
+            }
+
+            dupList.innerHTML = dups.map((d) => {
+                const ownedHint = d.is_owned
+                    ? (d.shelf_location ? ` · A casa (${escapeHtml(d.shelf_location)})` : ' · A casa')
+                    : '';
+                const trashHint = d.is_trashed ? ' · A la paperera' : '';
+                const linkHref = d.is_trashed ? '/copies' : `/llibres/${encodeURIComponent(d.id)}`;
+                const linkLabel = d.is_trashed ? 'Veure a Paperera' : 'Obrir fitxa →';
+                return `
+                    <li class="flex flex-wrap items-center justify-between gap-2 bg-paper-50/80 border border-amber-200 rounded-xl px-3 py-2 text-xs">
+                        <div class="min-w-0">
+                            <span class="font-semibold text-ink-900">${escapeHtml(d.title)}</span>
+                            <span class="text-ink-500"> · ${escapeHtml(d.author)}</span>
+                            <span class="block text-[11px] text-amber-900/80">
+                                ${escapeHtml(d.match_reason)} · ${escapeHtml(d.status_label)}${ownedHint}${trashHint}
+                            </span>
+                        </div>
+                        <a href="${linkHref}" class="font-semibold text-forest-700 hover:underline shrink-0">${linkLabel}</a>
+                    </li>
+                `;
+            }).join('');
+            dupBanner.classList.remove('hidden');
+        } catch (_) {
+            // Mai interrompem el formulari si falla la comprovació auxiliar
+        }
+    }
+
+    function scheduleDuplicateCheck() {
+        clearTimeout(dupTimer);
+        dupTimer = setTimeout(checkDuplicatesNow, 380);
+    }
+
+    titleInput?.addEventListener('input', scheduleDuplicateCheck);
+    authorInput?.addEventListener('input', scheduleDuplicateCheck);
+    isbnInput?.addEventListener('input', scheduleDuplicateCheck);
+
     function updateFormStatusUI(selectedStatus) {
         if (statusInput) statusInput.value = selectedStatus;
         if (formProgressWrap) {
@@ -423,6 +501,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (pages) document.getElementById('page_count').value = String(pages);
                     if (year) document.getElementById('published_year').value = String(year);
                     if (isbn) document.getElementById('isbn').value = isbn;
+                    checkDuplicatesNow();
 
                     if (coverLarge) {
                         coverUrlInput.value = coverLarge;

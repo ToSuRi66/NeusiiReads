@@ -22,10 +22,10 @@ $pageScripts = $pageScripts ?? [];
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#27d3f5">
+    <meta name="theme-color" id="meta-theme-color" content="#27d3f5">
     <title><?= e($fullTitle) ?></title>
 
-    <!-- Aplica el tema guardat abans del pintat per evitar flash blanc en mode nocturn -->
+    <!-- Aplica el tema i la paleta guardats abans del pintat per evitar flash visual -->
     <script>
         (() => {
             try {
@@ -34,6 +34,13 @@ $pageScripts = $pageScripts ?? [];
                 if (saved === 'dark' || (!saved && prefersDark)) {
                     document.documentElement.classList.add('dark');
                 }
+                const allowedPalettes = ['cyan', 'paper', 'lavender', 'coral', 'emerald'];
+                const savedPalette = localStorage.getItem('neusiireads_palette') || 'cyan';
+                const palette = allowedPalettes.includes(savedPalette) ? savedPalette : 'cyan';
+                document.documentElement.dataset.palette = palette;
+                const themeColors = { cyan: '#27d3f5', paper: '#2f5241', lavender: '#8b5cf6', coral: '#f43f5e', emerald: '#10b981' };
+                const meta = document.getElementById('meta-theme-color');
+                if (meta && themeColors[palette]) meta.setAttribute('content', themeColors[palette]);
             } catch (_) {}
         })();
     </script>
@@ -101,6 +108,29 @@ $pageScripts = $pageScripts ?? [];
                     </svg>
                     <span>A casa</span>
                 </a>
+                <button type="button"
+                        id="global-search-open-btn"
+                        aria-label="Cerca global (Ctrl+K)"
+                        title="Cerca global (Ctrl+K)"
+                        class="h-9 px-2.5 rounded-lg border border-paper-300 bg-paper-100 text-ink-700 hover:bg-paper-200 inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                    </svg>
+                    <kbd class="hidden lg:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-paper-200 text-ink-500">Ctrl K</kbd>
+                </button>
+                <button type="button"
+                        id="appearance-open-btn"
+                        aria-label="Configuració d'aparença i colors"
+                        title="Configuració d'aparença i colors"
+                        class="w-9 h-9 rounded-lg border border-paper-300 bg-paper-100 text-ink-700 hover:bg-paper-200 inline-flex items-center justify-center shrink-0 transition-colors">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+                        <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+                        <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+                        <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+                        <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+                    </svg>
+                </button>
                 <button type="button"
                         id="theme-toggle-btn"
                         aria-label="Canviar a mode nocturn"
@@ -184,6 +214,143 @@ $pageScripts = $pageScripts ?? [];
             </a>
         </div>
     </nav>
+
+    <!-- Modal de Cerca Global (Ctrl+K) -->
+    <div id="global-search-modal"
+         class="hidden no-print fixed inset-0 z-50 flex items-start justify-center pt-12 sm:pt-20 px-3 sm:px-4 bg-ink-900/45 backdrop-blur-[2px]"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="global-search-title">
+        <div class="bg-paper-50 border border-paper-300 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden">
+            <h2 id="global-search-title" class="sr-only">Cerca global</h2>
+            <div class="flex items-center gap-2.5 px-4 py-3 border-b border-paper-200">
+                <svg class="w-5 h-5 text-forest-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+                <input type="search"
+                       id="global-search-input"
+                       autocomplete="off"
+                       placeholder="Cerca llibres, autors, sagues, cites o prestatges..."
+                       class="flex-1 bg-transparent text-base sm:text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none">
+                <button type="button"
+                        id="global-search-close-btn"
+                        class="px-2 py-1 rounded-lg text-xs font-medium text-ink-400 hover:text-ink-900 hover:bg-paper-200">
+                    Esc
+                </button>
+            </div>
+
+            <div id="global-search-results" class="max-h-[65vh] overflow-y-auto p-3 space-y-3 text-sm">
+                <p class="text-xs text-ink-400 px-2 py-4 text-center">
+                    Escriu almenys 2 caràcters per cercar a tota la biblioteca (llibres, sagues, cites i ubicacions de casa).
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Configuració d'Aparença (paletes de color, mode clar/fosc i vista per defecte) -->
+    <div id="appearance-modal"
+         class="hidden no-print fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-900/45 backdrop-blur-[2px]"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="appearance-modal-title">
+        <div class="bg-paper-50 border border-paper-300 rounded-2xl w-full max-w-md p-5 sm:p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-paper-200">
+                <div>
+                    <h2 id="appearance-modal-title" class="font-serif text-xl font-semibold text-ink-900">Aparença i tema</h2>
+                    <p class="text-xs text-ink-400">Personalitza els colors del teu diari (es guarda en aquest dispositiu)</p>
+                </div>
+                <button type="button"
+                        id="appearance-close-btn"
+                        aria-label="Tancar configuració"
+                        class="w-8 h-8 rounded-lg text-ink-400 hover:text-ink-900 hover:bg-paper-200 inline-flex items-center justify-center">
+                    ×
+                </button>
+            </div>
+
+            <!-- Mode Clar / Nocturn -->
+            <div>
+                <span class="block text-xs uppercase tracking-wider text-ink-400 font-semibold mb-2">Mode de pantalla</span>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button"
+                            data-appearance-mode="light"
+                            class="px-3 py-2 rounded-xl border text-xs font-semibold transition-colors">
+                        Clar (dia)
+                    </button>
+                    <button type="button"
+                            data-appearance-mode="dark"
+                            class="px-3 py-2 rounded-xl border text-xs font-semibold transition-colors">
+                        Nocturn (fosc)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Selector de paletes -->
+            <div>
+                <span class="block text-xs uppercase tracking-wider text-ink-400 font-semibold mb-2">Paleta de color</span>
+                <div class="grid grid-cols-1 gap-2">
+                    <button type="button" data-palette-option="cyan"
+                            class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-left transition-all">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-6 h-6 rounded-full shrink-0 shadow-sm" style="background: linear-gradient(135deg, #27d3f5, #0ba3c4);"></span>
+                            <div class="min-w-0">
+                                <span class="block text-xs font-semibold text-ink-900">Turquesa vibrant</span>
+                                <span class="block text-[11px] text-ink-400">Color principal #27D3F5 amb accents vius</span>
+                            </div>
+                        </div>
+                        <span data-palette-check class="text-xs font-bold text-forest-700 hidden">✓</span>
+                    </button>
+
+                    <button type="button" data-palette-option="paper"
+                            class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-left transition-all">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-6 h-6 rounded-full shrink-0 shadow-sm" style="background: linear-gradient(135deg, #2f5241, #b86b47);"></span>
+                            <div class="min-w-0">
+                                <span class="block text-xs font-semibold text-ink-900">Paper i Bosc (clàssic)</span>
+                                <span class="block text-[11px] text-ink-400">Estil quadern càlid original</span>
+                            </div>
+                        </div>
+                        <span data-palette-check class="text-xs font-bold text-forest-700 hidden">✓</span>
+                    </button>
+
+                    <button type="button" data-palette-option="lavender"
+                            class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-left transition-all">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-6 h-6 rounded-full shrink-0 shadow-sm" style="background: linear-gradient(135deg, #a78bfa, #7c3aed);"></span>
+                            <div class="min-w-0">
+                                <span class="block text-xs font-semibold text-ink-900">Lavanda</span>
+                                <span class="block text-[11px] text-ink-400">Violeta lluminós i suau</span>
+                            </div>
+                        </div>
+                        <span data-palette-check class="text-xs font-bold text-forest-700 hidden">✓</span>
+                    </button>
+
+                    <button type="button" data-palette-option="coral"
+                            class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-left transition-all">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-6 h-6 rounded-full shrink-0 shadow-sm" style="background: linear-gradient(135deg, #fb7185, #e11d48);"></span>
+                            <div class="min-w-0">
+                                <span class="block text-xs font-semibold text-ink-900">Corall</span>
+                                <span class="block text-[11px] text-ink-400">Rosa càlid i energia</span>
+                            </div>
+                        </div>
+                        <span data-palette-check class="text-xs font-bold text-forest-700 hidden">✓</span>
+                    </button>
+
+                    <button type="button" data-palette-option="emerald"
+                            class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-left transition-all">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-6 h-6 rounded-full shrink-0 shadow-sm" style="background: linear-gradient(135deg, #34d399, #059669);"></span>
+                            <div class="min-w-0">
+                                <span class="block text-xs font-semibold text-ink-900">Maragda</span>
+                                <span class="block text-[11px] text-ink-400">Verd menta fresc i net</span>
+                            </div>
+                        </div>
+                        <span data-palette-check class="text-xs font-bold text-forest-700 hidden">✓</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Contenidor de notificacions flotants (toasts) -->
     <div id="toast-container"

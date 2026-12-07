@@ -427,6 +427,213 @@ final class Book
     }
 
     /**
+     * Cerca possibles duplicats (per ISBN o per títol/autor normalitzats) entre tots els llibres (inclosos els de la paperera).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function findPossibleDuplicates(?string $isbn, ?string $title, ?string $author = null, ?int $excludeId = null): array
+    {
+        $cleanIsbn = preg_replace('/[^0-9Xx]/', '', trim((string) ($isbn ?? ''))) ?? '';
+        $normTitle = $this->normalizeSearchString((string) ($title ?? ''));
+        $normAuthor = $this->normalizeSearchString((string) ($author ?? ''));
+
+        if (strlen($cleanIsbn) < 10 && mb_strlen($normTitle, 'UTF-8') < 3) {
+            return [];
+        }
+
+        $stmt = $this->pdo->query(
+            'SELECT id, title, author, isbn, status, is_owned, shelf_location, deleted_at FROM books ORDER BY deleted_at IS NOT NULL ASC, updated_at DESC'
+        );
+        $rows = $stmt->fetchAll();
+
+        $matches = [];
+        foreach ($rows as $row) {
+            $id = (int) $row['id'];
+            if ($excludeId !== null && $id === $excludeId) {
+                continue;
+            }
+
+            $reason = null;
+            $rowIsbn = preg_replace('/[^0-9Xx]/', '', trim((string) ($row['isbn'] ?? ''))) ?? '';
+            if (strlen($cleanIsbn) >= 10 && $rowIsbn !== '' && strcasecmp($cleanIsbn, $rowIsbn) === 0) {
+                $reason = 'Mateix ISBN';
+            }
+
+            if ($reason === null && mb_strlen($normTitle, 'UTF-8') >= 3) {
+                $rowTitle = $this->normalizeSearchString((string) $row['title']);
+                $rowAuthor = $this->normalizeSearchString((string) $row['author']);
+
+                if ($rowTitle === $normTitle) {
+                    $reason = ($normAuthor !== '' && $rowAuthor === $normAuthor)
+                        ? 'Mateix títol i autor'
+                        : 'Mateix títol';
+                } elseif (
+                    $normAuthor !== ''
+                    && mb_strlen($normTitle, 'UTF-8') >= 5
+                    && (str_contains($rowTitle, $normTitle) || str_contains($normTitle, $rowTitle))
+                    && (str_contains($rowAuthor, $normAuthor) || str_contains($normAuthor, $rowAuthor))
+                ) {
+                    $reason = 'Títol i autor molt similars';
+                }
+            }
+
+            if ($reason === null) {
+                continue;
+            }
+
+            $status = (string) ($row['status'] ?? 'PER_LLEGIR');
+            $matches[] = [
+                'id'             => $id,
+                'title'          => (string) $row['title'],
+                'author'         => (string) $row['author'],
+                'status'         => $status,
+                'status_label'   => BOOK_STATUSES[$status]['label'] ?? $status,
+                'is_owned'       => !empty($row['is_owned']),
+                'shelf_location' => $row['shelf_location'] !== null ? (string) $row['shelf_location'] : null,
+                'is_trashed'     => $row['deleted_at'] !== null,
+                'match_reason'   => $reason,
+            ];
+
+            if (count($matches) >= 5) {
+                break;
+            }
+        }
+
+        return $matches;
+    }
+
+    /**
+     * Cerca global unificada (llibres, sagues, cites i ubicacions de casa) insensible a accents.
+     *
+     * @return array{books: array<int, array<string, mixed>>, series: array<int, array<string, mixed>>, quotes: array<int, array<string, mixed>>, locations: array<int, array<string, mixed>>}
+     */
+    public function globalSearch(string $query): array
+    {
+        $normQ = $this->normalizeSearchString($query);
+        if (mb_strlen($normQ, 'UTF-8') < 2) {
+            return ['books' => [], 'series' => [], 'quotes' => [], 'locations' => []];
+        }
+
+        $allBooks = $this->all();
+        $booksMatches = [];
+        $seriesMap = [];
+        $locationsMap = [];
+
+        foreach ($allBooks as $book) {
+            $title = (string) $book['title'];
+            $author = (string) $book['author'];
+            $isbn = (string) ($book['isbn'] ?? '');
+            $seriesName = trim((string) ($book['series_name'] ?? ''));
+            $genres = (string) ($book['genres'] ?? '');
+            $shelfLoc = trim((string) ($book['shelf_location'] ?? ''));
+            $lentTo = trim((string) ($book['lent_to'] ?? ''));
+            $borrowedFrom = trim((string) ($book['borrowed_from'] ?? ''));
+
+            $haystack = $this->normalizeSearchString(
+                implode(' ', [$title, $author, $isbn, $seriesName, $genres, $shelfLoc, $lentTo, $borrowedFrom])
+            );
+
+            if (str_contains($haystack, $normQ) && count($booksMatches) < 8) {
+                $status = (string) ($book['status'] ?? 'PER_LLEGIR');
+                $booksMatches[] = [
+                    'id'             => (int) $book['id'],
+                    'title'          => $title,
+                    'author'         => $author,
+                    'cover_url'      => $book['cover_url'],
+                    'status'         => $status,
+                    'status_label'   => BOOK_STATUSES[$status]['label'] ?? $status,
+                    'series_label'   => formatSeriesLabel($seriesName, $book['series_number']),
+                    'is_owned'       => !empty($book['is_owned']),
+                    'shelf_location' => $shelfLoc !== '' ? $shelfLoc : null,
+                    'lent_to'        => $lentTo !== '' ? $lentTo : null,
+                    'borrowed_from'  => $borrowedFrom !== '' ? $borrowedFrom : null,
+                ];
+            }
+
+            if ($seriesName !== '') {
+                $sKey = mb_strtolower($seriesName, 'UTF-8');
+                if (!isset($seriesMap[$sKey])) {
+                    $seriesMap[$sKey] = ['name' => $seriesName, 'count' => 0];
+                }
+                $seriesMap[$sKey]['count']++;
+            }
+
+            if (!empty($book['is_owned']) && $shelfLoc !== '') {
+                $lKey = mb_strtolower($shelfLoc, 'UTF-8');
+                if (!isset($locationsMap[$lKey])) {
+                    $locationsMap[$lKey] = ['name' => $shelfLoc, 'count' => 0];
+                }
+                $locationsMap[$lKey]['count']++;
+            }
+        }
+
+        $seriesMatches = [];
+        foreach ($seriesMap as $item) {
+            if (str_contains($this->normalizeSearchString($item['name']), $normQ)) {
+                $seriesMatches[] = $item;
+                if (count($seriesMatches) >= 4) {
+                    break;
+                }
+            }
+        }
+
+        $locationMatches = [];
+        foreach ($locationsMap as $item) {
+            if (str_contains($this->normalizeSearchString($item['name']), $normQ)) {
+                $locationMatches[] = $item;
+                if (count($locationMatches) >= 4) {
+                    break;
+                }
+            }
+        }
+
+        $quoteModel = new Quote($this->pdo);
+        $quoteMatches = [];
+        foreach ($quoteModel->allWithBooks() as $q) {
+            $qHay = $this->normalizeSearchString($q['text'] . ' ' . $q['book_title'] . ' ' . $q['book_author']);
+            if (str_contains($qHay, $normQ)) {
+                $quoteMatches[] = [
+                    'id'          => (int) $q['id'],
+                    'book_id'     => (int) $q['book_id'],
+                    'book_title'  => (string) $q['book_title'],
+                    'book_author' => (string) $q['book_author'],
+                    'text'        => mb_substr((string) $q['text'], 0, 160, 'UTF-8'),
+                    'page'        => $q['page'],
+                ];
+                if (count($quoteMatches) >= 5) {
+                    break;
+                }
+            }
+        }
+
+        return [
+            'books'     => $booksMatches,
+            'series'    => $seriesMatches,
+            'quotes'    => $quoteMatches,
+            'locations' => $locationMatches,
+        ];
+    }
+
+    /**
+     * Normalitza una cadena per a comparacions insensibles a majúscules, accents i puntuació.
+     */
+    private function normalizeSearchString(string $value): string
+    {
+        $lower = mb_strtolower(trim($value), 'UTF-8');
+        $map = [
+            'à' => 'a', 'á' => 'a', 'â' => 'a', 'ä' => 'a',
+            'è' => 'e', 'é' => 'e', 'ê' => 'e', 'ë' => 'e',
+            'ì' => 'i', 'í' => 'i', 'î' => 'i', 'ï' => 'i',
+            'ò' => 'o', 'ó' => 'o', 'ô' => 'o', 'ö' => 'o',
+            'ù' => 'u', 'ú' => 'u', 'û' => 'u', 'ü' => 'u',
+            'ç' => 'c', 'ñ' => 'n', '·' => '',
+        ];
+        $noAccents = strtr($lower, $map);
+        $clean = preg_replace('/[^\p{L}\p{N}\s]+/u', ' ', $noAccents) ?? $noAccents;
+        return trim(preg_replace('/\s+/', ' ', $clean) ?? $clean);
+    }
+
+    /**
      * Arxiva la lectura actual a `reading_sessions` i inicia una nova rerelectura (`LLEGINT`, data d'inici = avui).
      *
      * @return array{book: array<string, mixed>, session: array<string, mixed>}|null

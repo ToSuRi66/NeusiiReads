@@ -71,8 +71,10 @@ $router->get('/copies/descarregar/{filename}', [BackupController::class, 'downlo
 // --- Servei segur de portades pujades (fora del DocumentRoot) ---
 $router->get('/uploads/{filename}', [UploadController::class, 'show']);
 
-// --- API REST JSON (Llibres, Cerca externa i Paperera) ---
+// --- API REST JSON (Llibres, Cerca externa, Cerca global, Duplicats i Paperera) ---
+$router->get('/api/search', [ApiBookController::class, 'globalSearch']);
 $router->get('/api/books/search', [ApiBookSearchController::class, 'search']);
+$router->get('/api/books/duplicates', [ApiBookController::class, 'duplicates']);
 $router->post('/api/books/bulk-owned', [ApiBookController::class, 'bulkOwned']);
 $router->get('/api/books', [ApiBookController::class, 'index']);
 $router->post('/api/books', [ApiBookController::class, 'store']);
