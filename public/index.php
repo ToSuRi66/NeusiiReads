@@ -75,6 +75,7 @@ $router->get('/uploads/{filename}', [UploadController::class, 'show']);
 $router->get('/api/search', [ApiBookController::class, 'globalSearch']);
 $router->get('/api/books/search', [ApiBookSearchController::class, 'search']);
 $router->get('/api/books/duplicates', [ApiBookController::class, 'duplicates']);
+$router->get('/api/books/roulette', [ApiBookController::class, 'roulette']);
 $router->post('/api/books/bulk-owned', [ApiBookController::class, 'bulkOwned']);
 $router->get('/api/books', [ApiBookController::class, 'index']);
 $router->post('/api/books', [ApiBookController::class, 'store']);

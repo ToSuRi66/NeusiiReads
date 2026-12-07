@@ -188,6 +188,20 @@ final class ApiBookController extends Controller
         ]);
     }
 
+    /**
+     * GET /api/books/roulette -> Retorna candidats per a la ruleta "Què llegeixo ara?".
+     */
+    public function roulette(): void
+    {
+        $data = $this->bookModel->findRouletteCandidates([
+            'pool'   => isset($_GET['pool']) ? (string) $_GET['pool'] : 'to_read',
+            'genre'  => isset($_GET['genre']) ? (string) $_GET['genre'] : '',
+            'length' => isset($_GET['length']) ? (string) $_GET['length'] : '',
+        ]);
+
+        $this->json($data);
+    }
+
     private function saveUpdate(string $id, bool $partial): void
     {
         try {

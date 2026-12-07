@@ -620,6 +620,25 @@ html.dark .quote-card::before {
     animation: toastIn 0.2s ease-out forwards;
 }
 
+@keyframes rouletteWinnerPop {
+    0% {
+        opacity: 0.7;
+        transform: scale(0.95);
+    }
+    65% {
+        opacity: 1;
+        transform: scale(1.02);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.roulette-winner-pop {
+    animation: rouletteWinnerPop 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 .line-clamp-1 {
     display: -webkit-box;
     -webkit-line-clamp: 1;

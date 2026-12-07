@@ -83,7 +83,7 @@ final class HomeLibraryController extends Controller
         $this->render('home-library/index', [
             'pageTitle'      => 'Biblioteca de casa',
             'activeNav'      => 'home-library',
-            'pageScripts'    => ['/assets/js/home-library.js'],
+            'pageScripts'    => ['/assets/js/home-library.js', '/assets/js/roulette.js'],
             'ownedBooks'     => $ownedBooks,
             'borrowedBooks'  => $borrowedBooks,
             'unownedBooks'   => $unownedBooks,

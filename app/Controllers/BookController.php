@@ -49,7 +49,7 @@ final class BookController extends Controller
         $this->render('books/index', [
             'pageTitle'        => 'Prestatgeria',
             'activeNav'        => 'shelf',
-            'pageScripts'      => ['/assets/js/shelf.js'],
+            'pageScripts'      => ['/assets/js/shelf.js', '/assets/js/roulette.js'],
             'books'            => $books,
             'stats'            => $stats,
             'annualGoal'       => $annualGoal,

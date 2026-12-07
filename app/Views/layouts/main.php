@@ -352,6 +352,101 @@ $pageScripts = $pageScripts ?? [];
         </div>
     </div>
 
+    <!-- Modal de la Ruleta "Què llegeixo ara?" -->
+    <div id="roulette-modal"
+         class="hidden no-print fixed inset-0 z-50 flex items-center justify-center p-3.5 sm:p-4 bg-ink-900/45 backdrop-blur-[2px]"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="roulette-modal-title">
+        <div class="bg-paper-50 border border-paper-300 rounded-3xl w-full max-w-lg p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-2 pb-3 border-b border-paper-200">
+                <div>
+                    <p class="text-[11px] uppercase tracking-widest text-forest-600 font-semibold">Selector aleatori</p>
+                    <h2 id="roulette-modal-title" class="font-serif text-2xl font-semibold text-ink-900">Què llegeixo ara?</h2>
+                </div>
+                <button type="button"
+                        id="roulette-close-btn"
+                        aria-label="Tancar ruleta"
+                        class="w-8 h-8 rounded-lg text-ink-400 hover:text-ink-900 hover:bg-paper-200 inline-flex items-center justify-center">
+                    ×
+                </button>
+            </div>
+
+            <!-- Filtres de la ruleta -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div>
+                    <label for="roulette-pool" class="block text-[11px] font-semibold uppercase tracking-wider text-ink-400 mb-1">D'on triem?</label>
+                    <select id="roulette-pool"
+                            class="w-full px-3 py-2 text-base sm:text-xs bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30">
+                        <option value="to_read">Per llegir</option>
+                        <option value="owned_unread">Pendents a casa</option>
+                        <option value="with_wishlist">Per llegir + Desitjats</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="roulette-genre" class="block text-[11px] font-semibold uppercase tracking-wider text-ink-400 mb-1">Gènere</label>
+                    <select id="roulette-genre"
+                            class="w-full px-3 py-2 text-base sm:text-xs bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30">
+                        <option value="">Qualsevol</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="roulette-length" class="block text-[11px] font-semibold uppercase tracking-wider text-ink-400 mb-1">Extensió</label>
+                    <select id="roulette-length"
+                            class="w-full px-3 py-2 text-base sm:text-xs bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30">
+                        <option value="">Qualsevol</option>
+                        <option value="short">Curt (&lt; 250 pàg.)</option>
+                        <option value="medium">Mitjà (250–450 pàg.)</option>
+                        <option value="long">Llarg (&gt; 450 pàg.)</option>
+                    </select>
+                </div>
+            </div>
+
+            <p id="roulette-pool-count" class="text-xs text-ink-500 text-center">Carregant candidats...</p>
+
+            <!-- Escenari del resultat / animació -->
+            <div id="roulette-stage"
+                 class="rounded-2xl border border-paper-300 bg-paper-100/80 p-4 sm:p-5 min-h-[168px] flex items-center justify-center">
+                <div id="roulette-idle" class="text-center space-y-2 py-2">
+                    <div class="w-12 h-12 rounded-2xl bg-forest-50 text-forest-600 border border-forest-200 flex items-center justify-center mx-auto">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect width="12" height="12" x="2" y="10" rx="2" ry="2"/>
+                            <path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/>
+                            <path d="M6 18h.01"/><path d="M10 14h.01"/><path d="M15 6h.01"/><path d="M18 9h.01"/>
+                        </svg>
+                    </div>
+                    <p class="font-serif text-base text-ink-700">Clica «Girar la ruleta» i deixa que l'atzar triï la teva pròxima lectura!</p>
+                </div>
+
+                <div id="roulette-result-card" class="hidden w-full flex items-center gap-4"></div>
+            </div>
+
+            <!-- Botons d'acció -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-1">
+                <button type="button"
+                        id="roulette-spin-btn"
+                        class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-forest-600 text-paper-50 text-sm font-semibold hover:bg-forest-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm transition-all">
+                    <span>Girar la ruleta!</span>
+                </button>
+
+                <div id="roulette-winner-actions" class="hidden flex items-center gap-2">
+                    <button type="button"
+                            id="roulette-start-reading-btn"
+                            class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-amberstar-500 text-paper-50 text-xs sm:text-sm font-semibold hover:opacity-95 shadow-sm transition-opacity">
+                        Començar ara
+                    </button>
+                    <a id="roulette-open-link"
+                       href="#"
+                       class="px-3.5 py-2.5 rounded-xl border border-paper-300 bg-paper-100 text-ink-700 text-xs sm:text-sm font-medium hover:bg-paper-200 transition-colors text-center">
+                        Fitxa →
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Contenidor de notificacions flotants (toasts) -->
     <div id="toast-container"
          class="fixed bottom-20 sm:bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none"

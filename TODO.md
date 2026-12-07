@@ -37,6 +37,7 @@ Full de ruta d'idees, millores i tasques pendents per evolucionar el diari de le
 - [x] **Selector de paletes i configuració d'aparença:** modal accessible des de la capçalera per triar entre 5 paletes de color (*Turquesa `#27D3F5`*, *Paper i Bosc*, *Lavanda*, *Corall* i *Maragda*) i mode clar/nocturn amb aplicació instantània sense flash.
 - [x] **Cerca global ràpida (`Ctrl+K`):** cercador unificat des de qualsevol pàgina per trobar alhora llibres, sagues, cites i ubicacions de casa (`GET /api/search`) amb navegació per teclat.
 - [x] **Detecció automàtica de duplicats (`/llibres/nou`):** avís discret en temps real en escriure o importar un llibre si ja existeix el mateix ISBN o títol/autor al diari, a `/casa` o a la paperera (`GET /api/books/duplicates`).
+- [x] **Ruleta «Què llegeixo ara?»:** selector aleatori animat des de la prestatgeria i `/casa` (`GET /api/books/roulette`) amb filtres per origen (*Per llegir*, *Pendents a casa*, *Inclou Desitjats*), gènere i extensió, i botó d'1 clic **«Començar ara»**.
 
 ## Tècnic, manteniment i qualitat
 

@@ -615,6 +615,94 @@ final class Book
     }
 
     /**
+     * Retorna els llibres candidats per a la ruleta "Què llegeixo ara?" segons els filtres triats.
+     *
+     * @param array{pool?: string, genre?: string, length?: string} $filters
+     * @return array{candidates: array<int, array<string, mixed>>, available_genres: array<int, string>}
+     */
+    public function findRouletteCandidates(array $filters = []): array
+    {
+        $pool = (string) ($filters['pool'] ?? 'to_read');
+        $genreFilter = mb_strtolower(trim((string) ($filters['genre'] ?? '')), 'UTF-8');
+        $lengthFilter = (string) ($filters['length'] ?? '');
+
+        $allBooks = $this->all();
+        $poolBooks = [];
+        $genresSet = [];
+
+        foreach ($allBooks as $book) {
+            $status = (string) ($book['status'] ?? 'PER_LLEGIR');
+            $isOwned = !empty($book['is_owned']);
+
+            $inPool = match ($pool) {
+                'owned_unread' => $isOwned && $status === 'PER_LLEGIR',
+                'with_wishlist' => in_array($status, ['PER_LLEGIR', 'DESITJAT'], true),
+                default => $status === 'PER_LLEGIR',
+            };
+
+            if (!$inPool) {
+                continue;
+            }
+
+            $poolBooks[] = $book;
+            foreach (parseGenres((string) ($book['genres'] ?? '')) as $g) {
+                $gKey = mb_strtolower($g, 'UTF-8');
+                if (!isset($genresSet[$gKey])) {
+                    $genresSet[$gKey] = $g;
+                }
+            }
+        }
+
+        $candidates = [];
+        foreach ($poolBooks as $book) {
+            if ($genreFilter !== '') {
+                $bookGenres = array_map(
+                    static fn(string $g): string => mb_strtolower($g, 'UTF-8'),
+                    parseGenres((string) ($book['genres'] ?? ''))
+                );
+                if (!in_array($genreFilter, $bookGenres, true)) {
+                    continue;
+                }
+            }
+
+            $pages = $book['page_count'] !== null ? (int) $book['page_count'] : null;
+            if ($lengthFilter === 'short' && ($pages === null || $pages >= 250)) {
+                continue;
+            }
+            if ($lengthFilter === 'medium' && ($pages === null || $pages < 250 || $pages > 450)) {
+                continue;
+            }
+            if ($lengthFilter === 'long' && ($pages === null || $pages <= 450)) {
+                continue;
+            }
+
+            $status = (string) ($book['status'] ?? 'PER_LLEGIR');
+            $candidates[] = [
+                'id'             => (int) $book['id'],
+                'title'          => (string) $book['title'],
+                'author'         => (string) $book['author'],
+                'cover_url'      => $book['cover_url'],
+                'status'         => $status,
+                'status_label'   => BOOK_STATUSES[$status]['label'] ?? $status,
+                'format_label'   => BOOK_FORMATS[(string) ($book['format'] ?? 'PAPER')] ?? 'Paper',
+                'page_count'     => $pages,
+                'genres'         => parseGenres((string) ($book['genres'] ?? '')),
+                'series_label'   => formatSeriesLabel($book['series_name'] ?? null, $book['series_number'] ?? null),
+                'is_owned'       => !empty($book['is_owned']),
+                'shelf_location' => $book['shelf_location'],
+            ];
+        }
+
+        $availableGenres = array_values($genresSet);
+        natcasesort($availableGenres);
+
+        return [
+            'candidates'       => $candidates,
+            'available_genres' => array_values($availableGenres),
+        ];
+    }
+
+    /**
      * Normalitza una cadena per a comparacions insensibles a majúscules, accents i puntuació.
      */
     private function normalizeSearchString(string $value): string

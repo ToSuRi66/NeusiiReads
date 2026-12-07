@@ -9,16 +9,28 @@ declare(strict_types=1);
 
 <!-- Capçalera de la prestatgeria i estadístiques -->
 <section class="mb-6 sm:mb-8">
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-2 sm:gap-4 mb-4 sm:mb-6">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-2.5 sm:gap-4 mb-4 sm:mb-6">
         <div>
             <p class="text-[11px] sm:text-xs uppercase tracking-[0.2em] text-forest-600 font-semibold mb-1">La teva biblioteca</p>
             <h1 class="font-serif text-2xl sm:text-4xl font-semibold text-ink-900 tracking-tight">
                 Prestatgeria de lectura
             </h1>
         </div>
-        <p class="text-xs sm:text-sm text-ink-500 max-w-md hidden sm:block">
-            Guarda les teves lectures, ressenyes, cites preferides i sensacions en un únic diari personal.
-        </p>
+        <div class="flex items-center gap-2.5 self-start md:self-end">
+            <button type="button"
+                    data-open-roulette="to_read"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-forest-200 bg-forest-50 text-forest-700 text-xs sm:text-sm font-semibold hover:bg-forest-100 shadow-sm transition-colors">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="12" height="12" x="2" y="10" rx="2" ry="2"/>
+                    <path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/>
+                    <path d="M6 18h.01"/>
+                    <path d="M10 14h.01"/>
+                    <path d="M15 6h.01"/>
+                    <path d="M18 9h.01"/>
+                </svg>
+                <span>Què llegeixo ara?</span>
+            </button>
+        </div>
     </div>
 
     <!-- Targetes de resum estadístic -->
