@@ -427,7 +427,10 @@ final class StatsService
         } else {
             $byYear = [];
             foreach ($readBooksAll as $book) {
-                $y = $book['_read_year'] ?? $currentYear;
+                $y = $book['_read_year'];
+                if ($y === null) {
+                    continue;
+                }
                 if (!isset($byYear[$y])) {
                     $byYear[$y] = ['year' => $y, 'books' => 0, 'pages' => 0];
                 }
@@ -551,41 +554,25 @@ final class StatsService
     }
 
     /**
-     * Extreu l'any, el mes i la data de referència d'un llibre llegit (`end_date` o `created_at` local).
+     * Extreu l'any, el mes i la data de referència d'un llibre llegit només a partir de les dates de lectura
+     * (`end_date` o, subsidiàriament, `start_date`). Si no té data de lectura, no s'assigna a cap any concret.
      *
      * @param array<string, mixed> $book
      * @return array{year: ?int, month: ?int, date: string}
      */
     private function extractReadingYearMonth(array $book): array
     {
-        $endDate = trim((string) ($book['end_date'] ?? ''));
-        if ($endDate !== '' && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $endDate, $m)) {
+        $readingDate = trim((string) ($book['end_date'] ?? ''));
+        if ($readingDate === '') {
+            $readingDate = trim((string) ($book['start_date'] ?? ''));
+        }
+
+        if ($readingDate !== '' && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $readingDate, $m)) {
             return [
                 'year'  => (int) $m[1],
                 'month' => (int) $m[2],
-                'date'  => $endDate,
+                'date'  => $readingDate,
             ];
-        }
-
-        $createdAt = trim((string) ($book['created_at'] ?? ''));
-        if ($createdAt !== '') {
-            try {
-                $dt = new DateTimeImmutable($createdAt, new DateTimeZone('UTC'));
-                $local = $dt->setTimezone(new DateTimeZone(date_default_timezone_get()));
-                return [
-                    'year'  => (int) $local->format('Y'),
-                    'month' => (int) $local->format('n'),
-                    'date'  => $local->format('Y-m-d'),
-                ];
-            } catch (Throwable) {
-                if (preg_match('/^(\d{4})-(\d{2})/', $createdAt, $m)) {
-                    return [
-                        'year'  => (int) $m[1],
-                        'month' => (int) $m[2],
-                        'date'  => substr($createdAt, 0, 10),
-                    ];
-                }
-            }
         }
 
         return ['year' => null, 'month' => null, 'date' => ''];

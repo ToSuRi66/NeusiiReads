@@ -647,10 +647,6 @@ final class Book
 
         $this->pdo->beginTransaction();
         try {
-            $fallbackEnd = !empty($existing['end_date'])
-                ? (string) $existing['end_date']
-                : substr((string) ($existing['created_at'] ?? date('Y-m-d')), 0, 10);
-
             $stmt = $this->pdo->prepare("
                 INSERT INTO reading_sessions (book_id, start_date, end_date, rating, notes)
                 VALUES (:book_id, :start_date, :end_date, :rating, :notes)
@@ -658,7 +654,7 @@ final class Book
             $stmt->execute([
                 ':book_id'    => $bookId,
                 ':start_date' => $existing['start_date'],
-                ':end_date'   => sanitizeDate($fallbackEnd) ?? date('Y-m-d'),
+                ':end_date'   => $existing['end_date'],
                 ':rating'     => $existing['rating'],
                 ':notes'      => '',
             ]);
@@ -760,7 +756,7 @@ final class Book
 
                 $refDate = !empty($book['end_date'])
                     ? (string) $book['end_date']
-                    : (string) ($book['created_at'] ?? '');
+                    : (!empty($book['start_date']) ? (string) $book['start_date'] : '');
                 if ($refDate !== '' && (int) substr($refDate, 0, 4) === $currentYear) {
                     $readThisYear++;
                 }
