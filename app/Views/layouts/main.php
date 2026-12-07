@@ -16,6 +16,7 @@ $fullTitle = isset($pageTitle) && $pageTitle !== ''
     : 'NeusiiReads · Diari de lectura';
 $activeNav = $activeNav ?? '';
 $pageScripts = $pageScripts ?? [];
+$mainMaxWidth = !empty($wideLayout) ? 'max-w-[1480px]' : 'max-w-6xl';
 ?>
 <!DOCTYPE html>
 <html lang="ca">
@@ -149,7 +150,7 @@ $pageScripts = $pageScripts ?? [];
     </header>
 
     <!-- Contingut dinàmic de cada vista -->
-    <main class="flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-5 pb-24 sm:py-9">
+    <main class="flex-1 w-full <?= e($mainMaxWidth) ?> mx-auto px-3.5 sm:px-6 lg:px-8 pt-5 pb-24 sm:py-8">
         <?= $content ?>
     </main>
 

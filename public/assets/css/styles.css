@@ -719,46 +719,297 @@ html.dark .quote-card::before {
     }
 }
 
-/* Estils d'impressió / PDF nets per al Recap i les estadístiques */
+/* Estils d'impressió / PDF nets en A4 per al Recap i les estadístiques */
 @media print {
-    :root,
-    html.dark {
-        --color-paper-50:  255 255 255;
-        --color-paper-100: 241 251 254;
-        --color-paper-200: 223 245 252;
-        --color-paper-300: 190 233 247;
-        --color-ink-900:   14 34 48;
-        --color-ink-700:   38 66 84;
-        --color-ink-500:   78 109 128;
-        --color-ink-400:   118 147 166;
-        --color-forest-600: 11 163 196;
-        --color-forest-700: 10 116 146;
+    @page {
+        size: A4 portrait;
+        margin: 10mm 11mm;
     }
 
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    /* Força sempre paper blanc i tinta fosca en imprimir, fins i tot des del mode nocturn */
+    :root,
+    html.dark,
+    html.dark[data-palette="cyan"],
+    html.dark[data-palette="paper"],
+    html.dark[data-palette="lavender"],
+    html.dark[data-palette="coral"],
+    html.dark[data-palette="emerald"] {
+        color-scheme: light !important;
+        --color-paper-50:  255 255 255;
+        --color-paper-100: 248 250 252;
+        --color-paper-200: 235 241 245;
+        --color-paper-300: 210 222 230;
+        --color-paper-400: 168 186 198;
+        --color-ink-900:   20 33 44;
+        --color-ink-700:   47 68 84;
+        --color-ink-500:   86 108 124;
+        --color-ink-400:   122 142 156;
+    }
+
+    html,
     body {
+        display: block !important;
+        min-height: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
         background: #ffffff !important;
         background-image: none !important;
-        color: #2B2520 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+        color: rgb(var(--color-ink-900)) !important;
     }
 
     header,
     footer,
     .mobile-bottom-nav,
     #toast-container,
+    #global-search-modal,
+    #appearance-modal,
+    #roulette-modal,
     .no-print {
         display: none !important;
     }
 
     main {
+        display: block !important;
         max-width: 100% !important;
+        width: 100% !important;
         padding: 0 !important;
         margin: 0 !important;
+    }
+
+    body.print-recap-only .stats-print-extended {
+        display: none !important;
     }
 
     .print-avoid-break {
         break-inside: avoid;
         page-break-inside: avoid;
+    }
+
+    #stats-page {
+        display: block !important;
+    }
+
+    #stats-page > :not([hidden]) ~ :not([hidden]) {
+        margin-top: 10px !important;
+    }
+
+    /* Repte anual compacte */
+    #stats-goal-card {
+        padding: 10px 14px !important;
+        border-radius: 12px !important;
+        box-shadow: none !important;
+    }
+
+    #stats-goal-value-display {
+        font-size: 18px !important;
+        line-height: 1.2 !important;
+        margin-top: 2px !important;
+    }
+
+    #stats-goal-progress-wrap {
+        margin-top: 8px !important;
+    }
+
+    #stats-goal-status-text {
+        margin-top: 5px !important;
+        font-size: 11px !important;
+    }
+
+    /* Targeta Recap (Pàgina 1) — maquetació fixa en 2 columnes independent de l'amplada A4 */
+    #recap-card {
+        overflow: visible !important;
+        border-radius: 14px !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    #recap-card .recap-hero-banner {
+        padding: 12px 16px !important;
+        border-radius: 13px 13px 0 0 !important;
+        color: #ffffff !important;
+    }
+
+    #recap-card .recap-hero-banner h2 {
+        font-size: 22px !important;
+        line-height: 1.15 !important;
+    }
+
+    #recap-card .recap-print-body {
+        padding: 12px 14px !important;
+    }
+
+    #recap-card .recap-print-main {
+        display: grid !important;
+        grid-template-columns: 1.32fr 1fr !important;
+        gap: 14px !important;
+        align-items: start !important;
+    }
+
+    #recap-card .recap-print-left {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 10px !important;
+    }
+
+    #recap-card .recap-print-left > :not([hidden]) ~ :not([hidden]) {
+        margin-top: 0 !important;
+    }
+
+    #recap-card .recap-print-podium {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+
+    #recap-card .recap-print-podium-card {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 6px !important;
+        padding: 8px !important;
+        border-radius: 10px !important;
+    }
+
+    #recap-card .recap-print-podium-cover {
+        width: 100% !important;
+        max-width: 92px !important;
+        margin: 0 auto !important;
+        border-radius: 8px !important;
+    }
+
+    #recap-card .recap-print-podium-card p.font-serif {
+        font-size: 11.5px !important;
+        line-height: 1.25 !important;
+    }
+
+    #recap-card .recap-print-highlights {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+        padding-top: 0 !important;
+    }
+
+    #recap-card .recap-print-highlights > div {
+        padding: 7px 9px !important;
+        border-radius: 10px !important;
+    }
+
+    #recap-card .recap-print-highlights .font-serif {
+        font-size: 13px !important;
+        line-height: 1.25 !important;
+    }
+
+    #recap-card .recap-print-right {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-start !important;
+        gap: 10px !important;
+    }
+
+    #recap-card .recap-print-collage {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 5px !important;
+    }
+
+    #recap-card .recap-print-collage a {
+        box-shadow: none !important;
+        border-radius: 6px !important;
+    }
+
+    #recap-card .recap-print-right blockquote {
+        padding: 10px 12px 10px 30px !important;
+        border-radius: 10px !important;
+    }
+
+    #recap-card .recap-print-right blockquote p {
+        font-size: 11.5px !important;
+        line-height: 1.4 !important;
+    }
+
+    /* Graella KPIs (Pàgina 1 — 3x2 compacta) */
+    #stats-page .stats-print-kpis {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+
+    #stats-page .stats-print-kpis > div {
+        padding: 9px 11px !important;
+        border-radius: 10px !important;
+        box-shadow: none !important;
+    }
+
+    #stats-page .stats-print-kpis p.font-serif,
+    #stats-page .stats-print-kpis a.font-serif {
+        font-size: 18px !important;
+        line-height: 1.2 !important;
+        margin-top: 2px !important;
+    }
+
+    /* Pàgina 2 — Salt net abans del gràfic + graella 2x2 de desglossaments */
+    #stats-page .stats-print-page-break {
+        break-before: page !important;
+        page-break-before: always !important;
+        margin-top: 0 !important;
+    }
+
+    #stats-page .stats-print-chart {
+        padding: 12px 14px !important;
+        border-radius: 12px !important;
+        box-shadow: none !important;
+    }
+
+    #stats-page .stats-print-chart h2 {
+        font-size: 16px !important;
+    }
+
+    #stats-page .stats-print-chart .mb-5 {
+        margin-bottom: 10px !important;
+    }
+
+    #stats-page .stats-print-bars {
+        height: 132px !important;
+        padding-top: 14px !important;
+    }
+
+    #stats-page .stats-print-bars-yearly {
+        overflow: visible !important;
+        justify-content: center !important;
+    }
+
+    #stats-page .stats-print-breakdowns {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        align-items: stretch !important;
+    }
+
+    #stats-page .stats-print-breakdowns > section {
+        padding: 11px 13px !important;
+        border-radius: 12px !important;
+        box-shadow: none !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+    #stats-page .stats-print-breakdowns h2 {
+        font-size: 15px !important;
+        margin-bottom: 8px !important;
+    }
+
+    #stats-page .stats-print-breakdowns .space-y-3 > :not([hidden]) ~ :not([hidden]),
+    #stats-page .stats-print-breakdowns .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) {
+        margin-top: 6px !important;
+    }
+
+    #stats-page .stats-print-breakdowns ol li {
+        padding: 5px 8px !important;
     }
 }

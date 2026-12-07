@@ -40,7 +40,7 @@ $podiumMedals = [
 ];
 ?>
 
-<div id="stats-page" class="space-y-6 sm:space-y-8">
+<div id="stats-page" class="space-y-5 sm:space-y-6">
     <!-- Capçalera i selectors de període -->
     <section class="flex flex-col md:flex-row md:items-end justify-between gap-4 no-print">
         <div>
@@ -55,6 +55,15 @@ $podiumMedals = [
 
         <div class="flex flex-wrap items-center gap-2">
             <button type="button"
+                    id="print-recap-only-btn"
+                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-paper-300 bg-paper-50 text-ink-700 text-xs sm:text-sm font-medium hover:bg-paper-200 shadow-sm transition-colors">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="18" height="18" x="3" y="3" rx="2"/>
+                    <path d="M7 8h10M7 12h6M7 16h8"/>
+                </svg>
+                <span>Només Recap (1 pàg.)</span>
+            </button>
+            <button type="button"
                     id="print-recap-btn"
                     class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-forest-600 text-paper-50 text-xs sm:text-sm font-medium hover:bg-forest-700 shadow-sm transition-colors">
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -62,7 +71,7 @@ $podiumMedals = [
                     <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
                     <rect width="12" height="8" x="6" y="14"/>
                 </svg>
-                <span>Imprimir / Desar Recap</span>
+                <span>Imprimir / Desar PDF</span>
             </button>
         </div>
     </section>
@@ -113,9 +122,9 @@ $podiumMedals = [
         <section id="stats-goal-card"
                  data-goal-year="<?= $goalYear ?>"
                  data-read-count="<?= $goalRead ?>"
-                 class="bg-paper-50 border border-paper-300/90 rounded-2xl p-4 sm:p-6 shadow-sm print-avoid-break">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
+                 class="bg-paper-50 border border-paper-300/90 rounded-2xl p-4 sm:px-5 sm:py-4 shadow-sm print-avoid-break">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 lg:gap-6">
+                <div class="shrink-0">
                     <div class="flex items-center gap-2">
                         <span class="text-xs uppercase tracking-wider text-forest-700 font-semibold">
                             Repte de lectura <?= $goalYear ?>
@@ -126,39 +135,41 @@ $podiumMedals = [
                             </span>
                         <?php endif; ?>
                     </div>
-                    <p id="stats-goal-value-display" class="font-serif text-2xl sm:text-3xl font-semibold text-ink-900 mt-1">
+                    <p id="stats-goal-value-display" class="font-serif text-2xl font-semibold text-ink-900 mt-0.5">
                         <?php if ($goalTarget !== null): ?>
-                            <?= $goalRead ?> <span class="text-lg font-normal text-ink-400">/ <?= (int) $goalTarget ?> llibres</span>
+                            <?= $goalRead ?> <span class="text-base font-normal text-ink-400">/ <?= (int) $goalTarget ?> llibres</span>
                         <?php else: ?>
-                            <?= $goalRead ?> <span class="text-lg font-normal text-ink-400">llibres llegits el <?= $goalYear ?></span>
+                            <?= $goalRead ?> <span class="text-base font-normal text-ink-400">llibres llegits el <?= $goalYear ?></span>
+                        <?php endif; ?>
+                    </p>
+                </div>
+
+                <div class="flex-1 min-w-0">
+                    <div id="stats-goal-progress-wrap" class="<?= $goalTarget !== null ? '' : 'hidden' ?>">
+                        <div class="h-2.5 w-full rounded-full bg-paper-200 overflow-hidden">
+                            <div id="stats-goal-progress-bar"
+                                 class="h-full rounded-full bg-forest-600 transition-all duration-300"
+                                 style="width: <?= $goalPercent ?>%"></div>
+                        </div>
+                    </div>
+
+                    <p id="stats-goal-status-text" class="<?= $goalTarget !== null ? 'mt-1.5' : '' ?> text-xs <?= $goalTarget !== null ? ($goalReached ? 'font-medium text-forest-700' : 'font-medium text-ink-500') : 'text-ink-400' ?>">
+                        <?php if ($goalTarget !== null): ?>
+                            <?= $goalReached
+                                ? sprintf('Repte del %d aconseguit! (%d%%)', $goalYear, $goalPercent)
+                                : sprintf('%d%% completat · Et falten %d %s', $goalPercent, $goalRemaining, $goalRemaining === 1 ? 'llibre' : 'llibres') ?>
+                        <?php else: ?>
+                            Encara no has definit un objectiu per a aquest any.
                         <?php endif; ?>
                     </p>
                 </div>
 
                 <button type="button"
                         id="stats-goal-edit-btn"
-                        class="no-print self-start sm:self-center px-3.5 py-2 rounded-xl border border-paper-300 bg-paper-100 text-xs font-semibold text-forest-700 hover:bg-forest-50 hover:border-forest-200 transition-colors">
+                        class="no-print self-start lg:self-center shrink-0 px-3.5 py-2 rounded-xl border border-paper-300 bg-paper-100 text-xs font-semibold text-forest-700 hover:bg-forest-50 hover:border-forest-200 transition-colors">
                     <?= $goalTarget !== null ? 'Canviar repte' : 'Definir repte' ?>
                 </button>
             </div>
-
-            <div id="stats-goal-progress-wrap" class="mt-3.5 <?= $goalTarget !== null ? '' : 'hidden' ?>">
-                <div class="h-2.5 w-full rounded-full bg-paper-200 overflow-hidden">
-                    <div id="stats-goal-progress-bar"
-                         class="h-full rounded-full bg-forest-600 transition-all duration-300"
-                         style="width: <?= $goalPercent ?>%"></div>
-                </div>
-            </div>
-
-            <p id="stats-goal-status-text" class="mt-2 text-xs <?= $goalTarget !== null ? ($goalReached ? 'font-medium text-forest-700' : 'font-medium text-ink-500') : 'text-ink-400' ?>">
-                <?php if ($goalTarget !== null): ?>
-                    <?= $goalReached
-                        ? sprintf('Repte del %d aconseguit! (%d%%)', $goalYear, $goalPercent)
-                        : sprintf('%d%% completat · Et falten %d %s', $goalPercent, $goalRemaining, $goalRemaining === 1 ? 'llibre' : 'llibres') ?>
-                <?php else: ?>
-                    Encara no has definit un objectiu per a aquest any.
-                <?php endif; ?>
-            </p>
 
             <form id="stats-goal-form" class="hidden no-print mt-4 pt-4 border-t border-paper-200 flex flex-wrap items-center gap-2">
                 <label for="stats-goal-input" class="text-xs font-medium text-ink-700">
@@ -187,9 +198,9 @@ $podiumMedals = [
     <?php endif; ?>
 
     <!-- Bloc Recap (estil Wrapped imprimible) -->
-    <section id="recap-card" class="bg-paper-50 border border-paper-300 rounded-3xl overflow-hidden shadow-sm print-avoid-break">
+    <section id="recap-card" class="recap-print-card bg-paper-50 border border-paper-300 rounded-3xl overflow-hidden shadow-sm">
         <!-- Banda editorial superior -->
-        <div class="recap-hero-banner text-paper-50 px-5 sm:px-8 py-6 sm:py-7">
+        <div class="recap-hero-banner text-paper-50 px-5 sm:px-6 py-4 sm:py-5">
             <div class="flex flex-wrap items-start justify-between gap-4">
                 <div>
                     <p class="text-[11px] uppercase tracking-[0.22em] opacity-80 font-medium">
@@ -221,7 +232,7 @@ $podiumMedals = [
             </div>
         </div>
 
-        <div class="p-5 sm:p-8">
+        <div class="recap-print-body p-4 sm:p-6">
             <?php if (!$hasPeriodBooks): ?>
                 <div class="text-center py-8 sm:py-10">
                     <div class="w-14 h-14 rounded-2xl bg-paper-200 text-ink-400 flex items-center justify-center mx-auto mb-3">
@@ -241,9 +252,9 @@ $podiumMedals = [
                     </a>
                 </div>
             <?php else: ?>
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
+                <div class="recap-print-main grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
                     <!-- Podi dels millors llibres -->
-                    <div class="lg:col-span-7 space-y-4">
+                    <div class="recap-print-left lg:col-span-7 space-y-3.5">
                         <div class="flex items-center justify-between gap-2">
                             <h3 class="text-xs uppercase tracking-wider text-ink-400 font-semibold">
                                 Podi del període
@@ -251,12 +262,12 @@ $podiumMedals = [
                             <span class="text-xs text-ink-400">Millor puntuats</span>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="recap-print-podium grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <?php foreach ($recap['podium'] as $idx => $pBook): ?>
                                 <?php $medal = $podiumMedals[$idx] ?? $podiumMedals[2]; ?>
                                 <a href="/llibres/<?= (int) $pBook['id'] ?>"
-                                   class="group flex sm:flex-col items-center sm:items-stretch gap-3 p-3 rounded-2xl border border-paper-300/80 bg-paper-100/70 hover:border-forest-500 transition-colors">
-                                    <div class="relative w-14 sm:w-full shrink-0 aspect-[2/3] rounded-xl overflow-hidden bg-paper-200 book-cover-frame">
+                                   class="recap-print-podium-card group flex sm:flex-col items-center sm:items-stretch gap-3 p-3 rounded-2xl border border-paper-300/80 bg-paper-100/70 hover:border-forest-500 transition-colors">
+                                    <div class="recap-print-podium-cover relative w-14 sm:w-full sm:max-w-[128px] sm:mx-auto shrink-0 aspect-[2/3] rounded-xl overflow-hidden bg-paper-200 book-cover-frame">
                                         <?php if (!empty($pBook['cover_url'])): ?>
                                             <img src="<?= e($pBook['cover_url']) ?>"
                                                  alt="<?= e($pBook['title']) ?>"
@@ -289,7 +300,7 @@ $podiumMedals = [
                         </div>
 
                         <!-- Destacats de gènere, autor i cites -->
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                        <div class="recap-print-highlights grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
                             <div class="rounded-2xl bg-paper-100 border border-paper-300/80 px-3.5 py-3">
                                 <span class="block text-[11px] uppercase tracking-wider text-ink-400 font-semibold">Gènere estrella</span>
                                 <span class="block font-serif text-base font-semibold text-ink-900 mt-0.5 truncate">
@@ -327,7 +338,7 @@ $podiumMedals = [
                     </div>
 
                     <!-- Collage de portades i Cita destacada -->
-                    <div class="lg:col-span-5 flex flex-col justify-between gap-5">
+                    <div class="recap-print-right lg:col-span-5 flex flex-col justify-between gap-5">
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-3">
                                 <h3 class="text-xs uppercase tracking-wider text-ink-400 font-semibold">
@@ -339,7 +350,7 @@ $podiumMedals = [
                                     </span>
                                 <?php endif; ?>
                             </div>
-                            <div class="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-4 gap-2">
+                            <div class="recap-print-collage grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-4 xl:grid-cols-6 gap-2">
                                 <?php foreach ($recap['collage'] as $cBook): ?>
                                     <a href="/llibres/<?= (int) $cBook['id'] ?>"
                                        title="<?= e($cBook['title']) ?> — <?= e($cBook['author']) ?>"
@@ -383,7 +394,7 @@ $podiumMedals = [
     </section>
 
     <!-- Graella de KPIs detallats -->
-    <section class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 print-avoid-break">
+    <section class="stats-print-kpis grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 print-avoid-break">
         <div class="bg-paper-50 border border-paper-300/90 rounded-2xl p-4 shadow-sm">
             <span class="text-[11px] uppercase tracking-wider text-ink-400 font-semibold">Llibres llegits</span>
             <p class="font-serif text-2xl sm:text-3xl font-semibold text-ink-900 mt-1"><?= (int) $kpis['books_read'] ?></p>
@@ -476,7 +487,7 @@ $podiumMedals = [
     </section>
 
     <!-- Gràfic d'evolució mensual (o anual si Històric total) -->
-    <section class="bg-paper-50 border border-paper-300/90 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-sm print-avoid-break">
+    <section class="stats-print-extended stats-print-chart <?= $hasPeriodBooks ? 'stats-print-page-break' : '' ?> bg-paper-50 border border-paper-300/90 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm print-avoid-break">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div>
                 <h2 class="font-serif text-xl sm:text-2xl font-semibold text-ink-900">
@@ -512,7 +523,7 @@ $podiumMedals = [
             $maxBooks = max(1, (int) $charts['max_books']);
             $maxPages = max(1, (int) $charts['max_pages']);
             ?>
-            <div class="grid grid-cols-12 gap-1.5 sm:gap-3 items-end h-48 sm:h-56 pt-6">
+            <div class="stats-print-bars grid grid-cols-12 gap-1.5 sm:gap-3 items-end h-40 sm:h-48 pt-4">
                 <?php foreach ($charts['monthly'] as $item): ?>
                     <?php
                     $booksPct = $item['books'] > 0 ? (int) round(($item['books'] / $maxBooks) * 100) : 0;
@@ -554,7 +565,7 @@ $podiumMedals = [
                 $maxBooks = max(1, (int) $charts['max_books']);
                 $maxPages = max(1, (int) $charts['max_pages']);
                 ?>
-                <div class="flex items-end justify-start sm:justify-center gap-3 sm:gap-5 h-48 sm:h-56 pt-6 overflow-x-auto pb-1">
+                <div class="stats-print-bars stats-print-bars-yearly flex items-end justify-start sm:justify-center gap-3 sm:gap-5 h-40 sm:h-48 pt-4 overflow-x-auto pb-1">
                     <?php foreach ($charts['yearly'] as $item): ?>
                         <?php
                         $booksPct = $item['books'] > 0 ? (int) round(($item['books'] / $maxBooks) * 100) : 0;
@@ -589,9 +600,9 @@ $podiumMedals = [
     </section>
 
     <!-- Graella de desglossaments: Gèneres, Puntuacions, Formats i Autors -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
+    <div class="stats-print-extended stats-print-breakdowns grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         <!-- Gèneres més llegits -->
-        <section class="bg-paper-50 border border-paper-300/90 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-sm print-avoid-break">
+        <section class="bg-paper-50 border border-paper-300/90 rounded-2xl p-4 sm:p-5 shadow-sm print-avoid-break">
             <h2 class="font-serif text-xl font-semibold text-ink-900 mb-4">Gèneres més llegits</h2>
             <?php if (empty($topGenres)): ?>
                 <p class="text-sm text-ink-400 italic py-4">Sense gèneres registrats en aquest període.</p>
@@ -615,7 +626,7 @@ $podiumMedals = [
         </section>
 
         <!-- Distribució de puntuacions -->
-        <section class="bg-paper-50 border border-paper-300/90 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-sm print-avoid-break">
+        <section class="bg-paper-50 border border-paper-300/90 rounded-2xl p-4 sm:p-5 shadow-sm print-avoid-break">
             <h2 class="font-serif text-xl font-semibold text-ink-900 mb-4">Distribució de puntuacions</h2>
             <?php if ((int) $kpis['rated_count'] === 0): ?>
                 <p class="text-sm text-ink-400 italic py-4">Encara no has puntuat cap llibre d'aquest període.</p>
@@ -637,7 +648,7 @@ $podiumMedals = [
         </section>
 
         <!-- Formats de lectura -->
-        <section class="bg-paper-50 border border-paper-300/90 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-sm print-avoid-break">
+        <section class="bg-paper-50 border border-paper-300/90 rounded-2xl p-4 sm:p-5 shadow-sm print-avoid-break">
             <h2 class="font-serif text-xl font-semibold text-ink-900 mb-4">Formats de lectura</h2>
             <?php if (!$hasPeriodBooks): ?>
                 <p class="text-sm text-ink-400 italic py-4">Sense lectures acabades en aquest període.</p>
@@ -653,9 +664,9 @@ $podiumMedals = [
                     <?php endforeach; ?>
                 </div>
 
-                <div class="grid grid-cols-3 gap-2.5">
+                <div class="grid grid-cols-3 gap-2">
                     <?php foreach ($formats as $fmt): ?>
-                        <div class="rounded-xl bg-paper-100 border border-paper-300/80 p-3">
+                        <div class="rounded-xl bg-paper-100 border border-paper-300/80 p-2.5">
                             <div class="flex items-center gap-1.5 text-xs text-ink-500">
                                 <span class="w-2.5 h-2.5 rounded-full shrink-0 <?= e($formatDotColors[$fmt['code']] ?? 'bg-forest-600') ?>"></span>
                                 <span class="truncate font-medium"><?= e($fmt['label']) ?></span>
@@ -671,7 +682,7 @@ $podiumMedals = [
         </section>
 
         <!-- Autors més llegits -->
-        <section class="bg-paper-50 border border-paper-300/90 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-sm print-avoid-break">
+        <section class="bg-paper-50 border border-paper-300/90 rounded-2xl p-4 sm:p-5 shadow-sm print-avoid-break">
             <h2 class="font-serif text-xl font-semibold text-ink-900 mb-4">Autors més llegits</h2>
             <?php if (empty($topAuthors)): ?>
                 <p class="text-sm text-ink-400 italic py-4">Sense autors registrats en aquest període.</p>

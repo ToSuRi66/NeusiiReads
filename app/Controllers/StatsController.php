@@ -46,6 +46,7 @@ final class StatsController extends Controller
         $this->render('stats/index', [
             'pageTitle'   => 'Estadístiques i Recap',
             'activeNav'   => 'stats',
+            'wideLayout'  => true,
             'dashboard'   => $dashboard,
             'pageScripts' => ['/assets/js/stats.js'],
         ]);

@@ -14,11 +14,95 @@
     const pageRoot = document.getElementById('stats-page');
     if (!pageRoot) return;
 
-    // 1. Impressió / Desat a PDF del Recap
+    // 1. Impressió / Desat a PDF del Recap (complet en 2 pàgines o Només Recap en 1 pàgina)
     const printBtn = document.getElementById('print-recap-btn');
+    const printRecapOnlyBtn = document.getElementById('print-recap-only-btn');
+    const recapTitleEl = document.querySelector('#recap-card .recap-hero-banner h2');
+
+    let wasDarkBeforePrint = false;
+    let originalTitleBeforePrint = document.title;
+    let printStateActive = false;
+
+    const enterPrintState = (recapOnly) => {
+        if (!printStateActive) {
+            wasDarkBeforePrint = document.documentElement.classList.contains('dark');
+            originalTitleBeforePrint = document.title;
+            printStateActive = true;
+        }
+        if (wasDarkBeforePrint) {
+            document.documentElement.classList.remove('dark');
+        }
+        document.body.classList.toggle('print-recap-only', Boolean(recapOnly));
+        const recapHeading = recapTitleEl ? recapTitleEl.textContent.trim() : 'Recap';
+        document.title = recapOnly
+            ? `${recapHeading} — NeusiiReads`
+            : `${recapHeading} i Estadístiques — NeusiiReads`;
+    };
+
+    const restoreAfterPrint = () => {
+        if (!printStateActive) return;
+        document.body.classList.remove('print-recap-only');
+        if (wasDarkBeforePrint) {
+            document.documentElement.classList.add('dark');
+        }
+        document.title = originalTitleBeforePrint;
+        wasDarkBeforePrint = false;
+        printStateActive = false;
+    };
+
+    const waitForImages = async () => {
+        const imgs = Array.from(pageRoot.querySelectorAll('img'));
+        const pending = imgs.map((img) => {
+            if (img.loading === 'lazy') {
+                img.loading = 'eager';
+            }
+            if (img.complete && img.naturalWidth > 0) {
+                return Promise.resolve();
+            }
+            return new Promise((resolve) => {
+                const done = () => resolve();
+                img.addEventListener('load', done, { once: true });
+                img.addEventListener('error', done, { once: true });
+            });
+        });
+
+        await Promise.race([
+            Promise.all(pending),
+            new Promise((resolve) => setTimeout(resolve, 1200)),
+        ]);
+    };
+
+    const triggerPrint = async (recapOnly) => {
+        if (printBtn) printBtn.disabled = true;
+        if (printRecapOnlyBtn) printRecapOnlyBtn.disabled = true;
+        try {
+            await waitForImages();
+            enterPrintState(recapOnly);
+            await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            window.print();
+        } finally {
+            if (printBtn) printBtn.disabled = false;
+            if (printRecapOnlyBtn) printRecapOnlyBtn.disabled = false;
+        }
+    };
+
+    window.addEventListener('beforeprint', () => {
+        if (!printStateActive) {
+            enterPrintState(false);
+        }
+    });
+
+    window.addEventListener('afterprint', restoreAfterPrint);
+
     if (printBtn) {
         printBtn.addEventListener('click', () => {
-            window.print();
+            triggerPrint(false);
+        });
+    }
+
+    if (printRecapOnlyBtn) {
+        printRecapOnlyBtn.addEventListener('click', () => {
+            triggerPrint(true);
         });
     }
 

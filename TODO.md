@@ -25,6 +25,7 @@ Full de ruta d'idees, millores i tasques pendents per evolucionar el diari de le
 - [x] **Rerelectures:** taula `reading_sessions` (migració `006_afegir_rerelectures_i_inventari`), botó «Tornar a llegir» per arxivar automàticament la lectura anterior, registre manual de lectures passades i inclusió automàtica al repte anual i a `/estadistiques`.
 - [ ] **Importació des de Goodreads / StoryGraph (`.csv`):** facilitar portar una biblioteca existent cap a NeusiiReads.
 - [ ] **Exportació bonica d'una fitxa (Markdown / imprimir a PDF):** botó per exportar una fitxa individual de llibre llesta per imprimir o guardar *(el resum anual ja es pot imprimir des del Recap)*.
+- [ ] **Exportar Recap i estadístiques com a imatge (`.png`, estil captura/targeta compartible):** a banda del PDF, generar en 1 clic una imatge `.png` nítida (100% offline, format quadrat o vertical tipus *Stories* / captura) del Recap mensual/anual, podi, collage i cita destacada per guardar-la o compartir-la fàcilment.
 - [x] **Cercador alternatiu per a llibres en català/castellà:** afegit **Apple Books (`country=ES`)** en paral·lel amb **Open Library** (amb deduplicació i enriquiment automàtic de pàgines/ISBN).
 
 ## Experiència d'usuari i disseny
