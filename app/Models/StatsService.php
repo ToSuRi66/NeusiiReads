@@ -138,12 +138,12 @@ final class StatsService
             $readBooksAll[] = $book;
         }
 
-        // Incloem també rerelectures arxivades amb data de finalització a les estadístiques anuals/mensuals
+        // Incloem també rerelectures arxivades (només s'assignen a un any concret si tenen data de lectura)
         try {
             $sessionModel = new ReadingSession($this->pdo);
             foreach ($sessionModel->allForActiveBooks() as $session) {
                 $parent = $booksById[(int) $session['book_id']] ?? null;
-                if ($parent === null || empty($session['end_date'])) {
+                if ($parent === null) {
                     continue;
                 }
                 $virtualBook = $parent;
@@ -201,6 +201,8 @@ final class StatsService
         // Càlcul de KPIs del període
         $booksReadCount = count($periodBooks);
         $totalPages = 0;
+        $pagedBooksCount = 0;
+        $undatedReadCount = 0;
         $ratingSum = 0.0;
         $ratedCount = 0;
         $daysSum = 0;
@@ -225,9 +227,13 @@ final class StatsService
         ];
 
         foreach ($periodBooks as $book) {
+            if ($book['_read_year'] === null) {
+                $undatedReadCount++;
+            }
             $pages = (int) ($book['page_count'] ?? 0);
             if ($pages > 0) {
                 $totalPages += $pages;
+                $pagedBooksCount++;
                 if ($longestBook === null || $pages > (int) $longestBook['page_count']) {
                     $longestBook = $this->slimBook($book);
                 }
@@ -519,6 +525,8 @@ final class StatsService
             'kpis'                => [
                 'books_read'        => $booksReadCount,
                 'total_pages'       => $totalPages,
+                'paged_books_count' => $pagedBooksCount,
+                'undated_read_count'=> $undatedReadCount,
                 'avg_rating'        => $avgRating,
                 'rated_count'       => $ratedCount,
                 'avg_days_per_book' => $avgDaysPerBook,

@@ -402,8 +402,8 @@ $podiumMedals = [
                 <?= number_format((int) $kpis['total_pages'], 0, ',', '.') ?>
             </p>
             <p class="text-xs text-ink-400 mt-1">
-                <?php if ((int) $kpis['books_read'] > 0 && (int) $kpis['total_pages'] > 0): ?>
-                    ~<?= number_format((int) round((int) $kpis['total_pages'] / (int) $kpis['books_read']), 0, ',', '.') ?> pàg. de mitjana
+                <?php if ((int) ($kpis['paged_books_count'] ?? 0) > 0 && (int) $kpis['total_pages'] > 0): ?>
+                    ~<?= number_format((int) round((int) $kpis['total_pages'] / (int) $kpis['paged_books_count']), 0, ',', '.') ?> pàg. de mitjana
                 <?php else: ?>
                     Afegeix pàgines a les fitxes
                 <?php endif; ?>
@@ -483,9 +483,11 @@ $podiumMedals = [
                     <?= $isAllTime ? 'Evolució per any' : 'Ritme mensual del ' . (int) $selectedYear ?>
                 </h2>
                 <p class="text-xs text-ink-400 mt-0.5">
-                    <?= $isAllTime
-                        ? 'Clica un any per veure el seu detall mensual'
-                        : 'Clica qualsevol mes per obrir el seu Recap mensual' ?>
+                    <?php if ($isAllTime): ?>
+                        Clica un any per veure el seu detall mensual<?php if ((int) ($kpis['undated_read_count'] ?? 0) > 0): ?> · <?= (int) $kpis['undated_read_count'] ?> llibres llegits sense data no s'assignen a cap any<?php endif; ?>
+                    <?php else: ?>
+                        Clica qualsevol mes per obrir el seu Recap mensual
+                    <?php endif; ?>
                 </p>
             </div>
 

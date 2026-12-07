@@ -793,7 +793,9 @@ final class Book
                 if ($pages > 0) {
                     $totalPagesRead += $pages;
                 }
-                $sDate = (string) ($session['end_date'] ?? '');
+                $sDate = !empty($session['end_date'])
+                    ? (string) $session['end_date']
+                    : (!empty($session['start_date']) ? (string) $session['start_date'] : '');
                 if ($sDate !== '' && (int) substr($sDate, 0, 4) === $currentYear) {
                     $readThisYear++;
                 }
