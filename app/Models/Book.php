@@ -616,9 +616,14 @@ final class Book
 
     /**
      * Retorna els llibres candidats per a la ruleta "Què llegeixo ara?" segons els filtres triats.
+     * Exclou automàticament volums d'una saga si hi ha un volum anterior no llegit (o si és > #1 sense cap anterior llegit).
      *
      * @param array{pool?: string, genre?: string, length?: string} $filters
-     * @return array{candidates: array<int, array<string, mixed>>, available_genres: array<int, string>}
+     * @return array{
+     *     candidates: array<int, array<string, mixed>>,
+     *     available_genres: array<int, string>,
+     *     skipped_series_count: int
+     * }
      */
     public function findRouletteCandidates(array $filters = []): array
     {
@@ -627,33 +632,78 @@ final class Book
         $lengthFilter = (string) ($filters['length'] ?? '');
 
         $allBooks = $this->all();
+
+        // Índex de volums i comptadors per saga (case-insensitive UTF-8)
+        $seriesIndex = [];
+        $seriesStats = [];
+        foreach ($allBooks as $book) {
+            $sName = trim((string) ($book['series_name'] ?? ''));
+            if ($sName === '') {
+                continue;
+            }
+            $sKey = mb_strtolower($sName, 'UTF-8');
+            $bStatus = (string) ($book['status'] ?? 'PER_LLEGIR');
+            if (!isset($seriesStats[$sKey])) {
+                $seriesStats[$sKey] = ['read' => 0, 'reading' => 0, 'total' => 0];
+            }
+            $seriesStats[$sKey]['total']++;
+            if ($bStatus === 'LLEGIT') {
+                $seriesStats[$sKey]['read']++;
+            } elseif ($bStatus === 'LLEGINT') {
+                $seriesStats[$sKey]['reading']++;
+            }
+
+            $sNum = $book['series_number'] ?? null;
+            if ($sNum !== null) {
+                $seriesIndex[$sKey][] = [
+                    'number' => (float) $sNum,
+                    'status' => $bStatus,
+                ];
+            }
+        }
+
         $poolBooks = [];
         $genresSet = [];
 
         foreach ($allBooks as $book) {
             $status = (string) ($book['status'] ?? 'PER_LLEGIR');
             $isOwned = !empty($book['is_owned']);
+            $sName = trim((string) ($book['series_name'] ?? ''));
+            $sKey = $sName !== '' ? mb_strtolower($sName, 'UTF-8') : '';
+            $sStat = $sKey !== '' ? ($seriesStats[$sKey] ?? ['read' => 0, 'reading' => 0, 'total' => 0]) : ['read' => 0, 'reading' => 0, 'total' => 0];
+            $isSeriesStarted = $sKey !== '' && ($sStat['read'] > 0 || $sStat['reading'] > 0);
 
             $inPool = match ($pool) {
-                'owned_unread' => $isOwned && $status === 'PER_LLEGIR',
-                'with_wishlist' => in_array($status, ['PER_LLEGIR', 'DESITJAT'], true),
-                default => $status === 'PER_LLEGIR',
+                'owned_unread'    => $isOwned && $status === 'PER_LLEGIR',
+                'with_wishlist'   => in_array($status, ['PER_LLEGIR', 'DESITJAT'], true),
+                'continue_series' => $status === 'PER_LLEGIR' && $isSeriesStarted,
+                default           => $status === 'PER_LLEGIR',
             };
 
             if (!$inPool) {
                 continue;
             }
 
+            $isSeriesBlocked = $this->isBlockedByUnreadSeriesPredecessor($book, $seriesIndex);
+            $book['_series_blocked'] = $isSeriesBlocked;
+            $book['_series_started'] = $isSeriesStarted;
+            $book['_series_read_count'] = $sStat['read'];
+            $book['_series_total_count'] = $sStat['total'];
             $poolBooks[] = $book;
-            foreach (parseGenres((string) ($book['genres'] ?? '')) as $g) {
-                $gKey = mb_strtolower($g, 'UTF-8');
-                if (!isset($genresSet[$gKey])) {
-                    $genresSet[$gKey] = $g;
+
+            if (!$isSeriesBlocked) {
+                foreach (parseGenres((string) ($book['genres'] ?? '')) as $g) {
+                    $gKey = mb_strtolower($g, 'UTF-8');
+                    if (!isset($genresSet[$gKey])) {
+                        $genresSet[$gKey] = $g;
+                    }
                 }
             }
         }
 
         $candidates = [];
+        $skippedSeriesCount = 0;
+
         foreach ($poolBooks as $book) {
             if ($genreFilter !== '') {
                 $bookGenres = array_map(
@@ -676,20 +726,28 @@ final class Book
                 continue;
             }
 
+            if (!empty($book['_series_blocked'])) {
+                $skippedSeriesCount++;
+                continue;
+            }
+
             $status = (string) ($book['status'] ?? 'PER_LLEGIR');
             $candidates[] = [
-                'id'             => (int) $book['id'],
-                'title'          => (string) $book['title'],
-                'author'         => (string) $book['author'],
-                'cover_url'      => $book['cover_url'],
-                'status'         => $status,
-                'status_label'   => BOOK_STATUSES[$status]['label'] ?? $status,
-                'format_label'   => BOOK_FORMATS[(string) ($book['format'] ?? 'PAPER')] ?? 'Paper',
-                'page_count'     => $pages,
-                'genres'         => parseGenres((string) ($book['genres'] ?? '')),
-                'series_label'   => formatSeriesLabel($book['series_name'] ?? null, $book['series_number'] ?? null),
-                'is_owned'       => !empty($book['is_owned']),
-                'shelf_location' => $book['shelf_location'],
+                'id'                 => (int) $book['id'],
+                'title'              => (string) $book['title'],
+                'author'             => (string) $book['author'],
+                'cover_url'          => $book['cover_url'],
+                'status'             => $status,
+                'status_label'       => BOOK_STATUSES[$status]['label'] ?? $status,
+                'format_label'       => BOOK_FORMATS[(string) ($book['format'] ?? 'PAPER')] ?? 'Paper',
+                'page_count'         => $pages,
+                'genres'             => parseGenres((string) ($book['genres'] ?? '')),
+                'series_label'       => formatSeriesLabel($book['series_name'] ?? null, $book['series_number'] ?? null),
+                'series_started'     => !empty($book['_series_started']),
+                'series_read_count'  => (int) ($book['_series_read_count'] ?? 0),
+                'series_total_count' => (int) ($book['_series_total_count'] ?? 0),
+                'is_owned'           => !empty($book['is_owned']),
+                'shelf_location'     => $book['shelf_location'],
             ];
         }
 
@@ -697,8 +755,168 @@ final class Book
         natcasesort($availableGenres);
 
         return [
-            'candidates'       => $candidates,
-            'available_genres' => array_values($availableGenres),
+            'candidates'           => $candidates,
+            'available_genres'     => array_values($availableGenres),
+            'skipped_series_count' => $skippedSeriesCount,
+        ];
+    }
+
+    /**
+     * Comprova si un volum d'una saga queda bloquejat a la ruleta perquè té algun volum anterior
+     * pendent de llegir (o perquè és un volum > #1 sense cap volum anterior llegit a la biblioteca).
+     *
+     * @param array<string, mixed> $book
+     * @param array<string, array<int, array{number: float, status: string}>> $seriesIndex
+     */
+    private function isBlockedByUnreadSeriesPredecessor(array $book, array $seriesIndex): bool
+    {
+        $seriesName = trim((string) ($book['series_name'] ?? ''));
+        $seriesNumber = $book['series_number'] ?? null;
+        if ($seriesName === '' || $seriesNumber === null) {
+            return false;
+        }
+
+        $num = (float) $seriesNumber;
+        $seriesKey = mb_strtolower($seriesName, 'UTF-8');
+        $entries = $seriesIndex[$seriesKey] ?? [];
+
+        $hasReadPredecessor = false;
+        foreach ($entries as $entry) {
+            if ($entry['number'] < $num - 0.0001) {
+                if ($entry['status'] !== 'LLEGIT') {
+                    return true;
+                }
+                $hasReadPredecessor = true;
+            }
+        }
+
+        return $num > 1.0 + 0.0001 && !$hasReadPredecessor;
+    }
+
+    /**
+     * Detecta les sagues començades (amb almenys 1 volum llegit o llegint) que encara tenen
+     * volums pendents o en curs, indicant exactament per quin volum continuar.
+     *
+     * @param array<int, array<string, mixed>> $books
+     * @return array<int, array<string, mixed>>
+     */
+    public function computeInProgressSeries(array $books): array
+    {
+        $grouped = [];
+        foreach ($books as $book) {
+            $sName = trim((string) ($book['series_name'] ?? ''));
+            if ($sName === '') {
+                continue;
+            }
+            $sKey = mb_strtolower($sName, 'UTF-8');
+            if (!isset($grouped[$sKey])) {
+                $grouped[$sKey] = [
+                    'name'  => $sName,
+                    'books' => [],
+                ];
+            }
+            $grouped[$sKey]['books'][] = $book;
+        }
+
+        $inProgress = [];
+        foreach ($grouped as $group) {
+            $items = $group['books'];
+            usort($items, static function (array $a, array $b): int {
+                $aHasNum = $a['series_number'] !== null ? 0 : 1;
+                $bHasNum = $b['series_number'] !== null ? 0 : 1;
+                if ($aHasNum !== $bHasNum) {
+                    return $aHasNum <=> $bHasNum;
+                }
+                if ($aHasNum === 0 && (float) $a['series_number'] !== (float) $b['series_number']) {
+                    return (float) $a['series_number'] <=> (float) $b['series_number'];
+                }
+                $aYear = $a['published_year'] ?? 99999;
+                $bYear = $b['published_year'] ?? 99999;
+                if ($aYear !== $bYear) {
+                    return $aYear <=> $bYear;
+                }
+                return ((int) $a['id']) <=> ((int) $b['id']);
+            });
+
+            $summary = $this->summarizeSeries($items);
+            if (!$summary['is_started']) {
+                continue;
+            }
+
+            $targetBook = $summary['reading_book'] ?? $summary['next_book'];
+            if ($targetBook === null) {
+                continue;
+            }
+
+            $inProgress[] = [
+                'series_name'      => $group['name'],
+                'read_count'       => $summary['read_count'],
+                'total_count'      => $summary['total_count'],
+                'progress_percent' => $summary['progress_percent'],
+                'mode'             => $summary['reading_book'] !== null ? 'reading' : 'next',
+                'target_book'      => $targetBook,
+                'next_after_book'  => $summary['reading_book'] !== null ? $summary['next_book'] : null,
+            ];
+        }
+
+        usort($inProgress, static function (array $a, array $b): int {
+            $aMode = $a['mode'] === 'reading' ? 0 : 1;
+            $bMode = $b['mode'] === 'reading' ? 0 : 1;
+            if ($aMode !== $bMode) {
+                return $aMode <=> $bMode;
+            }
+            if ($b['read_count'] !== $a['read_count']) {
+                return $b['read_count'] <=> $a['read_count'];
+            }
+            return strcasecmp((string) $a['series_name'], (string) $b['series_name']);
+        });
+
+        return $inProgress;
+    }
+
+    /**
+     * Resumeix l'estat d'una saga ordenada per volums: quants llegits, si està començada/completada,
+     * el volum en lectura actual i el següent volum recomanat per continuar.
+     *
+     * @param array<int, array<string, mixed>> $orderedSeriesBooks
+     * @return array<string, mixed>
+     */
+    public function summarizeSeries(array $orderedSeriesBooks): array
+    {
+        $totalCount = count($orderedSeriesBooks);
+        $readCount = 0;
+        $readingBook = null;
+        $nextToRead = null;
+        $nextWishlist = null;
+
+        foreach ($orderedSeriesBooks as $sb) {
+            $st = (string) ($sb['status'] ?? 'PER_LLEGIR');
+            if ($st === 'LLEGIT') {
+                $readCount++;
+            } elseif ($st === 'LLEGINT' && $readingBook === null) {
+                $readingBook = $sb;
+            } elseif ($st === 'PER_LLEGIR' && $nextToRead === null) {
+                $nextToRead = $sb;
+            } elseif ($st === 'DESITJAT' && $nextWishlist === null) {
+                $nextWishlist = $sb;
+            }
+        }
+
+        $nextBook = $nextToRead ?? $nextWishlist;
+        $isStarted = ($readCount > 0 || $readingBook !== null);
+        $isCompleted = ($totalCount > 0 && $readCount === $totalCount);
+        $progressPercent = $totalCount > 0 ? (int) round(($readCount / $totalCount) * 100) : 0;
+
+        return [
+            'total_count'      => $totalCount,
+            'read_count'       => $readCount,
+            'progress_percent' => $progressPercent,
+            'is_started'       => $isStarted,
+            'is_completed'     => $isCompleted,
+            'reading_book'     => $readingBook,
+            'next_book'        => $nextBook,
+            'reading_book_id'  => $readingBook !== null ? (int) $readingBook['id'] : null,
+            'next_book_id'     => $nextBook !== null ? (int) $nextBook['id'] : null,
         ];
     }
 

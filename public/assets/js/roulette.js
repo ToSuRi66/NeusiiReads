@@ -57,13 +57,22 @@ document.addEventListener('DOMContentLoaded', () => {
                </div>`
             : '';
 
+        const seriesBadgeHtml = book.series_started
+            ? `<span class="inline-block text-[10px] font-semibold text-amber-900 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">Saga començada · ${Number(book.series_read_count || 0)} ${Number(book.series_read_count || 0) === 1 ? 'llegit' : 'llegits'}</span>`
+            : '';
+
+        const headerBadges = [
+            isFinal ? '<span class="inline-block text-[10px] uppercase tracking-wider font-bold text-forest-700 bg-forest-50 border border-forest-200 px-2 py-0.5 rounded-full">Pròxima lectura!</span>' : '',
+            seriesBadgeHtml,
+        ].filter(Boolean).join(' ');
+
         resultCard.className = `w-full flex items-center gap-4 ${isFinal ? 'roulette-winner-pop' : ''}`;
         resultCard.innerHTML = `
             <div class="w-20 sm:w-24 aspect-[2/3] rounded-xl overflow-hidden bg-paper-200 book-cover-frame shrink-0 shadow-md">
                 ${coverHtml}
             </div>
             <div class="min-w-0 flex-1">
-                ${isFinal ? '<span class="inline-block text-[10px] uppercase tracking-wider font-bold text-forest-700 bg-forest-50 border border-forest-200 px-2 py-0.5 rounded-full mb-1">Pròxima lectura!</span>' : ''}
+                ${headerBadges ? `<div class="flex flex-wrap items-center gap-1.5 mb-1">${headerBadges}</div>` : ''}
                 ${book.series_label ? `<p class="text-[11px] font-medium text-forest-700 truncate">${escapeHtml(book.series_label)}</p>` : ''}
                 <h3 class="font-serif text-lg sm:text-xl font-semibold text-ink-900 leading-snug line-clamp-2">${escapeHtml(book.title)}</h3>
                 <p class="text-xs sm:text-sm text-ink-500 truncate mt-0.5">${escapeHtml(book.author)}</p>
@@ -104,13 +113,19 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             const data = await apiRequest(`/api/books/roulette?${params.toString()}`);
             candidates = Array.isArray(data.candidates) ? data.candidates : [];
+            const skippedSeries = Number(data.skipped_series_count || 0);
+            const skippedNote = skippedSeries > 0
+                ? (skippedSeries === 1
+                    ? ' (1 volum posterior de saga omès)'
+                    : ` (${skippedSeries} volums posteriors de sagues omesos)`)
+                : '';
 
             if (!preserveGenres && Array.isArray(data.available_genres)) {
                 updateGenreOptions(data.available_genres);
             }
 
             if (candidates.length === 0) {
-                if (poolCountEl) poolCountEl.textContent = 'No hi ha cap llibre candidat amb aquests filtres.';
+                if (poolCountEl) poolCountEl.textContent = `No hi ha cap llibre candidat amb aquests filtres${skippedNote}.`;
                 if (spinBtn) {
                     spinBtn.disabled = true;
                     spinBtn.textContent = 'Sense candidats';
@@ -118,8 +133,8 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 if (poolCountEl) {
                     poolCountEl.textContent = candidates.length === 1
-                        ? 'Hi ha 1 llibre candidat amb aquests filtres.'
-                        : `Hi ha ${candidates.length} llibres candidats amb aquests filtres.`;
+                        ? `Hi ha 1 llibre candidat amb aquests filtres${skippedNote}.`
+                        : `Hi ha ${candidates.length} llibres candidats amb aquests filtres${skippedNote}.`;
                 }
                 if (spinBtn) {
                     spinBtn.disabled = false;

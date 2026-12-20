@@ -45,6 +45,7 @@ final class BookController extends Controller
         $backupStatus = $this->backupService->getExternalBackupStatus(count($books));
         $randomQuote = $this->quoteModel->findRandomWithBook();
         $totalQuotesCount = $randomQuote !== null ? $this->quoteModel->countActive() : 0;
+        $inProgressSeries = $this->bookModel->computeInProgressSeries($books);
 
         $this->render('books/index', [
             'pageTitle'        => 'Prestatgeria',
@@ -56,6 +57,7 @@ final class BookController extends Controller
             'backupStatus'     => $backupStatus,
             'randomQuote'      => $randomQuote,
             'totalQuotesCount' => $totalQuotesCount,
+            'inProgressSeries' => $inProgressSeries,
         ]);
     }
 
@@ -102,6 +104,9 @@ final class BookController extends Controller
         $seriesBooks = !empty($book['series_name'])
             ? $this->bookModel->findBySeries((string) $book['series_name'])
             : [];
+        $seriesSummary = !empty($seriesBooks)
+            ? $this->bookModel->summarizeSeries($seriesBooks)
+            : null;
 
         $this->render('books/show', [
             'pageTitle'       => $book['title'],
@@ -111,6 +116,7 @@ final class BookController extends Controller
             'quotes'          => $quotes,
             'readingSessions' => $readingSessions,
             'seriesBooks'     => $seriesBooks,
+            'seriesSummary'   => $seriesSummary,
             'usedLocations'   => $this->bookModel->allUsedShelfLocations(),
         ]);
     }

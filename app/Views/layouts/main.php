@@ -381,6 +381,7 @@ $mainMaxWidth = !empty($wideLayout) ? 'max-w-[1480px]' : 'max-w-6xl';
                             class="w-full px-3 py-2 text-base sm:text-xs bg-paper-100 border border-paper-300 rounded-xl text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-600/30">
                         <option value="to_read">Per llegir</option>
                         <option value="owned_unread">Pendents a casa</option>
+                        <option value="continue_series">Continuar sagues començades</option>
                         <option value="with_wishlist">Per llegir + Desitjats</option>
                     </select>
                 </div>

@@ -221,6 +221,80 @@ declare(strict_types=1);
     </section>
 <?php endif; ?>
 
+<!-- Sagues començades · Per on seguir -->
+<?php if (!empty($inProgressSeries)): ?>
+    <section class="mb-5 sm:mb-6 bg-paper-50 border border-paper-300/90 rounded-2xl p-3.5 sm:p-4 shadow-sm" aria-label="Sagues començades">
+        <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="w-6 h-6 rounded-lg bg-forest-50 text-forest-700 border border-forest-200 inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                    </svg>
+                </span>
+                <h2 class="font-serif text-base sm:text-lg font-semibold text-ink-900 truncate">
+                    Sagues començades
+                </h2>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-paper-200 text-ink-700 shrink-0">
+                    <?= count($inProgressSeries) ?>
+                </span>
+            </div>
+            <span class="hidden sm:inline text-xs text-ink-400">Per on continuar cada saga</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
+            <?php foreach ($inProgressSeries as $sItem): ?>
+                <?php
+                $tBook = $sItem['target_book'];
+                $tNum = formatSeriesNumber($tBook['series_number'] !== null ? (float) $tBook['series_number'] : null);
+                $isReadingNow = ($sItem['mode'] === 'reading');
+                $isWishlistNext = (($tBook['status'] ?? '') === 'DESITJAT');
+                ?>
+                <div class="flex items-center gap-3 p-2.5 sm:p-3 rounded-xl border border-paper-300/80 bg-paper-100/75 hover:border-forest-500 transition-colors">
+                    <a href="/llibres/<?= (int) $tBook['id'] ?>"
+                       class="w-11 aspect-[2/3] rounded-lg overflow-hidden bg-paper-200 book-cover-frame shrink-0 shadow-sm block">
+                        <?php if (!empty($tBook['cover_url'])): ?>
+                            <img src="<?= e($tBook['cover_url']) ?>"
+                                 alt="<?= e($tBook['title']) ?>"
+                                 loading="lazy"
+                                 class="w-full h-full object-cover">
+                        <?php else: ?>
+                            <div class="w-full h-full bg-gradient-to-br from-forest-700 to-forest-600 text-paper-50 p-1 flex items-end">
+                                <span class="font-serif text-[8px] leading-tight line-clamp-2"><?= e($tBook['title']) ?></span>
+                            </div>
+                        <?php endif; ?>
+                    </a>
+
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <a href="/?saga=<?= e(rawurlencode((string) $sItem['series_name'])) ?>"
+                               class="text-xs font-semibold text-forest-700 hover:underline truncate">
+                                <?= e($sItem['series_name']) ?>
+                            </a>
+                            <span class="text-[11px] text-ink-400 shrink-0">
+                                <?= (int) $sItem['read_count'] ?>/<?= (int) $sItem['total_count'] ?> llegits
+                            </span>
+                        </div>
+
+                        <div class="w-full h-1 rounded-full bg-paper-200 overflow-hidden mt-1 mb-1.5">
+                            <div class="h-full rounded-full bg-forest-600" style="width: <?= (int) $sItem['progress_percent'] ?>%"></div>
+                        </div>
+
+                        <a href="/llibres/<?= (int) $tBook['id'] ?>" class="group block">
+                            <span class="inline-flex items-center gap-1 text-[10px] uppercase tracking-wider font-semibold <?= $isReadingNow ? 'text-amberstar-500' : ($isWishlistNext ? 'text-rose-700' : 'text-ink-500') ?>">
+                                <?= $isReadingNow ? 'Llegint ara' : ($isWishlistNext ? 'Següent (Desitjat)' : 'Seguir per') ?>
+                                <?= $tNum !== '' ? ' · #' . e($tNum) : '' ?>
+                            </span>
+                            <p class="font-serif text-sm font-semibold text-ink-900 group-hover:text-forest-700 transition-colors truncate leading-snug">
+                                <?= e($tBook['title']) ?>
+                            </p>
+                        </a>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </section>
+<?php endif; ?>
+
 <!-- Barra de filtres i cerca en temps real -->
 <section class="bg-paper-50 border border-paper-300/90 rounded-2xl p-3.5 sm:p-5 shadow-sm mb-5 sm:mb-7" aria-label="Filtres de la prestatgeria">
     <div class="flex items-center justify-between gap-2 pb-3.5 border-b border-paper-200">

@@ -491,19 +491,66 @@ $borrowedFrom = !$isOwned ? trim((string) ($book['borrowed_from'] ?? '')) : '';
             </section>
 
             <?php if ($seriesName !== '' && count($seriesBooks) > 1): ?>
+                <?php
+                $sSummary = $seriesSummary ?? [
+                    'total_count'      => count($seriesBooks),
+                    'read_count'       => 0,
+                    'progress_percent' => 0,
+                    'is_started'       => false,
+                    'is_completed'     => false,
+                    'reading_book'     => null,
+                    'next_book'        => null,
+                    'reading_book_id'  => null,
+                    'next_book_id'     => null,
+                ];
+                $sTargetBook = $sSummary['reading_book'] ?? $sSummary['next_book'];
+                $sTargetNum = ($sTargetBook !== null && $sTargetBook['series_number'] !== null)
+                    ? formatSeriesNumber((float) $sTargetBook['series_number'])
+                    : '';
+                ?>
                 <!-- Altres volums de la mateixa saga -->
                 <section class="bg-paper-50 border border-paper-300/90 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm">
                     <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-paper-200 mb-3.5">
-                        <div>
-                            <h2 class="font-serif text-lg sm:text-xl font-semibold text-ink-900">
-                                Saga: <?= e($seriesName) ?>
-                            </h2>
-                            <p class="text-xs text-ink-400 mt-0.5">
-                                <?= count($seriesBooks) ?> volums a la teva biblioteca
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h2 class="font-serif text-lg sm:text-xl font-semibold text-ink-900">
+                                    Saga: <?= e($seriesName) ?>
+                                </h2>
+                                <?php if (!empty($sSummary['is_completed'])): ?>
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-forest-50 text-forest-700 border border-forest-200">
+                                        Completada
+                                    </span>
+                                <?php elseif (!empty($sSummary['is_started'])): ?>
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-900 border border-amber-200">
+                                        Començada · <?= (int) $sSummary['read_count'] ?>/<?= (int) $sSummary['total_count'] ?> llegits
+                                    </span>
+                                <?php else: ?>
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-paper-200 text-ink-700">
+                                        Per començar
+                                    </span>
+                                <?php endif; ?>
+                            </div>
+                            <p class="text-xs text-ink-500 mt-1">
+                                <?php if (!empty($sSummary['is_completed'])): ?>
+                                    Has llegit tots els <?= (int) $sSummary['total_count'] ?> volums registrats d'aquesta saga.
+                                <?php elseif ($sTargetBook !== null): ?>
+                                    <?php if (!empty($sSummary['reading_book'])): ?>
+                                        Ara estàs llegint
+                                    <?php elseif (!empty($sSummary['is_started'])): ?>
+                                        Per continuar, segueix per
+                                    <?php else: ?>
+                                        Comença per
+                                    <?php endif; ?>
+                                    <a href="/llibres/<?= (int) $sTargetBook['id'] ?>" class="font-semibold text-forest-700 hover:underline">
+                                        <?= $sTargetNum !== '' ? '#' . e($sTargetNum) . ' ' : '' ?><?= e($sTargetBook['title']) ?>
+                                    </a>
+                                <?php else: ?>
+                                    <?= count($seriesBooks) ?> volums a la teva biblioteca
+                                <?php endif; ?>
                             </p>
                         </div>
                         <a href="/?saga=<?= e(rawurlencode($seriesName)) ?>"
-                           class="text-xs font-medium text-forest-700 hover:underline">
+                           class="text-xs font-medium text-forest-700 hover:underline shrink-0">
                             Veure a la prestatgeria →
                         </a>
                     </div>
@@ -511,18 +558,25 @@ $borrowedFrom = !$isOwned ? trim((string) ($book['borrowed_from'] ?? '')) : '';
                     <ol class="space-y-1.5">
                         <?php foreach ($seriesBooks as $sb): ?>
                             <?php
-                            $isCurrentVol = ((int) $sb['id'] === (int) $book['id']);
+                            $sbId = (int) $sb['id'];
+                            $isCurrentVol = ($sbId === (int) $book['id']);
+                            $isNextVol = (empty($sSummary['reading_book_id']) && $sSummary['next_book_id'] === $sbId);
                             $sbStatus = BOOK_STATUSES[(string) ($sb['status'] ?? 'PER_LLEGIR')] ?? BOOK_STATUSES['PER_LLEGIR'];
                             $sbVolNum = formatSeriesNumber($sb['series_number'] !== null ? (float) $sb['series_number'] : null);
                             ?>
                             <li>
-                                <a href="/llibres/<?= (int) $sb['id'] ?>"
+                                <a href="/llibres/<?= $sbId ?>"
                                    class="flex items-center justify-between gap-3 px-3 py-2 rounded-xl border transition-colors <?= $isCurrentVol ? 'bg-forest-50 border-forest-200 font-semibold' : 'bg-paper-100/70 border-paper-300/70 hover:border-forest-500' ?>">
                                     <div class="flex items-center gap-2.5 min-w-0">
                                         <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold shrink-0 <?= $isCurrentVol ? 'bg-forest-600 text-paper-50' : 'bg-paper-200 text-ink-700' ?>">
                                             <?= $sbVolNum !== '' ? '#' . e($sbVolNum) : '·' ?>
                                         </span>
                                         <span class="text-sm text-ink-900 truncate"><?= e($sb['title']) ?></span>
+                                        <?php if ($isNextVol): ?>
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-forest-600 text-paper-50 shrink-0">
+                                                <?= !empty($sSummary['is_started']) ? 'Següent' : 'Començar' ?>
+                                            </span>
+                                        <?php endif; ?>
                                     </div>
                                     <div class="flex items-center gap-2 shrink-0">
                                         <?php if ($sb['rating'] !== null): ?>
